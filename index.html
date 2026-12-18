@@ -4,19 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>English Test Practice</title>
+<meta name="description" content="Free practice for every current English proficiency test question type, with a full timed mock test and an estimated score.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%232f6fed'/%3E%3Cpath d='M11 13h12M11 20h8' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M20 27l4 4 8-9' fill='none' stroke='%23ffb020' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <a href="#" class="brand" onclick="home();return false;">English Test Practice</a>
-  <span class="tag">Free · test-style practice + grammar</span>
-</header>
+<nav class="topnav">
+  <div class="navin">
+    <a href="#/" class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f6fed"/><path d="M11 13h12M11 20h8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M20 27l4 4 8-9" fill="none" stroke="#ffb020" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>English Test <b>Practice</b></span>
+    </a>
+    <button class="burger" aria-label="Menu" onclick="document.body.classList.toggle('menu-open')"><span></span><span></span><span></span></button>
+    <ul class="menu" id="menu"></ul>
+  </div>
+</nav>
 
 <main id="app"></main>
 
-<footer>
-  The test-style questions are original and written for practice. They are not real exam questions, and this site is not affiliated with Duolingo or any testing organization.
-  Grammar exercises are adapted from <a href="https://github.com/Areso/English-exercises">English-exercises</a> by Areso. This site is licensed under <a href="LICENSE">AGPL-3.0</a>; source on <a href="https://github.com/hammadashraf96/english-test-practice">GitHub</a>. Photos are CC0 or public domain (<a href="#" onclick="credits();return false;">photo credits</a>). Your progress is saved only in this browser.
+<footer class="sitefoot">
+  <div class="footin">
+    <div class="fcol about">
+      <a href="#/" class="logo small">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f6fed"/><path d="M11 13h12M11 20h8" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M20 27l4 4 8-9" fill="none" stroke="#ffb020" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>English Test <b>Practice</b></span>
+      </a>
+      <p>Free, open-source practice for English proficiency test question types. No account needed: your progress stays in your browser.</p>
+    </div>
+    <div class="fcol"><h4>Practice</h4><a href="#/mock">Full mock test</a><a href="#/practice">Practice by section</a><a href="#/grammar">Grammar</a><a href="#/progress">My progress</a></div>
+    <div class="fcol"><h4>Resources</h4><a href="https://englishtest.duolingo.com" target="_blank" rel="noopener">Official practice test</a><a href="https://github.com/hammadashraf96/english-test-practice" target="_blank" rel="noopener">Source on GitHub</a><a href="#/credits">Photo credits</a></div>
+  </div>
+  <p class="legal">An independent practice site. The test-style questions are original and are not real exam questions. This site is not affiliated with, endorsed by or connected to Duolingo or any testing organization; "Duolingo English Test" is a trademark of Duolingo, Inc. Grammar exercises are adapted from <a href="https://github.com/Areso/English-exercises">English-exercises</a> by Areso. Licensed under <a href="LICENSE">AGPL-3.0</a>. Photos are CC0 or public domain.</p>
 </footer>
 
 <script src="data.js"></script>

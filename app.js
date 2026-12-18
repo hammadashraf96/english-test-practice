@@ -83,7 +83,7 @@ function saveScore(id, pct) {
 function shell(title, inner) {
   app.innerHTML = `
     <div class="bar">
-      ${MOCK ? `<button class="btn ghost" onclick="exitMock()">✕ Exit test</button>` : `<button class="btn ghost" onclick="home()">← All sections</button>`}
+      ${MOCK ? `<button class="btn ghost" onclick="exitMock()">✕ Exit test</button>` : `<a class="btn ghost" href="#/practice">← Section practice</a>`}
       ${MOCK ? `<span class="mocktag">Task ${MOCK.step + 1} of ${MOCK_STEPS.length}</span>` : ""}
       <span class="progress" id="progress"></span>
       <span class="timer">0:00</span>
@@ -114,49 +114,165 @@ function diffWords(target, typed) {
   return { pct, html: `<div class="diff">${html.join(" ")}</div>` };
 }
 
-// ---------- home ----------
-function home() {
+// ---------- Pages and navigation ----------
+const ICON = { Reading: "📖", Listening: "🎧", Writing: "✍️", Speaking: "🎤", "Extra practice (older task formats)": "➕" };
+const CHECK = `<svg viewBox="0 0 24 24" class="tick" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const WAVE = `<svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C 240 10, 420 10, 620 40 S 1000 80, 1200 40 S 1380 20, 1440 30 L1440 80 L0 80 Z"/></svg>`;
+function go(h) { if (location.hash === h) route(); else location.hash = h; }
+function home() { go("#/"); }
+const grammarTotal = () => GRAMMAR.reduce((n, d) => n + d.cards.length, 0);
+const taskCount = () => SECTIONS.slice(0, 4).reduce((n, g) => n + g.items.length, 0);
+function findTask(id) { for (const g of SECTIONS) for (const s of g.items) if (s.id === id) return s; return null; }
+
+function buildMenu() {
+  const groups = SECTIONS.slice(0, 4);
+  $("#menu").innerHTML = `
+    <li><a data-k="mock" href="#/mock">Mock test</a></li>
+    <li class="dd"><a data-k="practice" href="#/practice">Section practice <i>▾</i></a>
+      <div class="drop">${groups.map(g => `<a href="#/practice/${g.group.toLowerCase()}">${ICON[g.group]} ${g.group}</a>`).join("")}<a href="#/practice">All sections</a></div></li>
+    <li class="dd"><a data-k="types" href="#/practice">Question types <i>▾</i></a>
+      <div class="drop wide">${groups.map(g => `<div><h5>${g.group}</h5>${g.items.map(t => `<a href="#/task/${t.id}">${t.name}</a>`).join("")}</div>`).join("")}</div></li>
+    <li><a data-k="grammar" href="#/grammar">Grammar</a></li>
+    <li><a data-k="progress" href="#/progress">My progress</a></li>`;
+  $("#menu").onclick = e => { if (e.target.closest("a")) document.body.classList.remove("menu-open"); };
+}
+function setActive(path) {
+  const key = path.startsWith("/task") ? "types" : (path.split("/")[1] || "home");
+  document.querySelectorAll("#menu > li > a").forEach(a => a.classList.toggle("active", a.dataset.k === key));
+}
+function page(cls, html) {
+  document.body.className = cls;
+  app.className = cls === "landing" ? "" : "wrap";
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+function taskMode() { document.body.className = "task"; app.className = "wrap"; window.scrollTo(0, 0); }
+
+function route() {
+  const path = (location.hash.slice(1) || "/").replace(/\/+$/, "") || "/";
+  if (MOCK && path !== "/mock") {
+    if (!confirm("Leave the mock test? Your progress in this test will be lost.")) { history.replaceState(null, "", "#/mock"); return; }
+    MOCK = null;
+  }
   stopAll();
+  setActive(path);
+  document.body.classList.remove("menu-open");
+  const [, a, b] = path.split("/");
+  if (a === "practice") return practicePage(b);
+  if (a === "task" && findTask(b)) { taskMode(); return findTask(b).run(); }
+  if (a === "grammar" && b && GRAMMAR.some(d => d.id === b)) { taskMode(); return grammarDeck(b); }
+  if (a === "grammar") return grammarPage();
+  if (a === "progress") return progressPage();
+  if (a === "mock") { taskMode(); return startMock(); }
+  if (a === "credits") { page("plain", ""); return credits(); }
+  landing();
+}
+
+function landing() {
+  const groups = SECTIONS.slice(0, 4);
+  page("landing", `
+    <section class="hero">
+      <div class="heroin">
+        <div class="herotext">
+          <p class="eyebrow">Free English proficiency test practice</p>
+          <h1>Walk into test day <span>already knowing every task</span></h1>
+          <p class="lead">Practice all ${taskCount()} current question types with real-style timers, then sit a full ${MOCK_STEPS.length}-task mock test. You get an estimated 10–160 score, four skill scores and four combined scores, so you know exactly what to work on.</p>
+          <div class="cta">
+            <a class="bigbtn primary" href="#/mock">Take a mock test</a>
+            <a class="bigbtn secondary" href="#/practice">Practice by section</a>
+          </div>
+          <p class="fine">Free · no sign-up · works in your browser</p>
+        </div>
+        <div class="featcard">
+          <h3>What you get</h3>
+          <ul>
+            <li><span>Every current question type, with matching timers</span>${CHECK}</li>
+            <li><span>A full ${MOCK_STEPS.length}-task timed mock test</span>${CHECK}</li>
+            <li><span>Rubric feedback on writing and speaking</span>${CHECK}</li>
+            <li><span>Four skill scores and four combined scores</span>${CHECK}</li>
+            <li><span>${grammarTotal()} grammar questions in ${GRAMMAR.length} topics</span>${CHECK}</li>
+            <li><span>Private: your progress stays on your device</span>${CHECK}</li>
+          </ul>
+        </div>
+      </div>
+      ${WAVE}
+    </section>
+    <section class="band">
+      <div class="bandin">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div><b>1</b><h4>Take a mock test</h4><p>About an hour, every task type in a row, no pauses, like the real thing.</p></div>
+          <div><b>2</b><h4>Find your weak skills</h4><p>See your Reading, Writing, Listening and Speaking scores side by side.</p></div>
+          <div><b>3</b><h4>Drill those tasks</h4><p>Practice one question type at a time until it feels easy, then test again.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="types">
+      <div class="wrapin">
+        <h2>Practice any question type</h2>
+        <p class="sub">Each one opens on its own, with new questions every time.</p>
+        <div class="typegrid">${groups.map(g => `
+          <div class="typecol"><h3>${ICON[g.group]} ${g.group}</h3>${g.items.map(t => `<a href="#/task/${t.id}"><b>${t.name}</b><small>${t.desc}</small></a>`).join("")}</div>`).join("")}
+        </div>
+      </div>
+    </section>
+    <section class="more">
+      <div class="wrapin twocol">
+        <div class="card"><h3>📚 Grammar drills</h3><p class="meta">${grammarTotal()} questions on articles, prepositions, phrasal verbs, irregular verbs and more.</p><a class="bigbtn secondary small" href="#/grammar">Open grammar</a></div>
+        <div class="card"><h3>🎯 Check with the official test</h3><p class="meta">The test maker offers free practice tests with an estimated score. Use them to confirm your level before test day.</p><a class="bigbtn secondary small" href="https://englishtest.duolingo.com" target="_blank" rel="noopener">Official practice ↗</a></div>
+      </div>
+    </section>`);
+}
+
+function practicePage(focus) {
   const best = getBest();
-  app.innerHTML = `
-    <h1>English Test Practice</h1>
-    <div class="card mockcard">
-      <div><b>Full mock test</b><br><span class="meta">17 tasks covering all 13 current question types, with real-style timers, about 60–70 minutes. You get an estimated 10–160 score with 4 skill scores and 4 combined scores.</span></div>
-      <button class="btn" onclick="startMock()">Start mock test</button>
-    </div>
-    <p class="sub">Free practice in the format of common English proficiency test questions, plus grammar drills. Pick a section. Every attempt draws new questions, and your best score is saved in this browser.</p>
-    ${SECTIONS.map(g => `
-      <div class="group">${g.group}</div>
+  const match = focus ? SECTIONS.filter(g => g.group.toLowerCase() === focus) : [];
+  const groups = match.length ? match : SECTIONS;
+  page("plain", `
+    <div class="pagehead"><h1>${match.length ? `${ICON[match[0].group]} ${match[0].group} practice` : "Section practice"}</h1>
+      <p class="sub">Pick a question type. Every attempt draws new questions, and your best score is saved in this browser.</p>
+      ${match.length ? `<p><a href="#/practice">← All sections</a></p>` : ""}</div>
+    ${groups.map(g => `
+      <div class="group">${ICON[g.group] || ""} ${g.group}</div>
       <div class="grid">
         ${g.items.map(s => `
-          <button class="tile" onclick="openSection('${s.id}')">
+          <a class="tile" href="#/task/${s.id}">
             <b>${s.name}</b><small>${s.desc}</small>
             ${best[s.id] !== undefined ? `<div class="best">Best: ${best[s.id]}%</div>` : ""}
-          </button>`).join("")}
-      </div>`).join("")}
-    ${lastMockHtml()}
-    <div class="group">Grammar · ${GRAMMAR.reduce((n, d) => n + d.cards.length, 0)} questions</div>
+          </a>`).join("")}
+      </div>`).join("")}`);
+}
+
+function grammarPage() {
+  const best = getBest();
+  page("plain", `
+    <div class="pagehead"><h1>📚 Grammar</h1><p class="sub">${grammarTotal()} questions in ${GRAMMAR.length} topics. Each round is 10 random questions with instant feedback.</p></div>
     <div class="grid">
       ${GRAMMAR.map(d => `
-        <button class="tile" onclick="grammarDeck('${d.id}')">
+        <a class="tile" href="#/grammar/${d.id}">
           <b>${esc(prettyTopic(d.topic))}</b><small>${d.cards.length} questions</small>
           ${best["g-" + d.id] !== undefined ? `<div class="best">Best: ${best["g-" + d.id]}%</div>` : ""}
-        </button>`).join("")}
+        </a>`).join("")}
     </div>
-    <p class="meta">Grammar exercises adapted from <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso (AGPL-3.0).</p>
-    <div class="group">More free practice</div>
-    <div class="card resources">
-      <p><a href="https://englishtest.duolingo.com" target="_blank" rel="noopener"><b>Official Duolingo English Test practice</b></a><br><span class="meta">Free practice tests from the test maker, with an estimated score. Sign in with a free account. Best for full mock tests.</span></p>
-      <p><a href="https://github.com/SerenityUxxX/Duolingo-Practice" target="_blank" rel="noopener"><b>Duolingo-Practice by SerenityUxxX</b></a><br><span class="meta">Community study files (PDF and Word): missing letters, reading, writing tips. Third-party and unofficial.</span></p>
-      <p><a href="https://english.areso.pro/" target="_blank" rel="noopener"><b>english.areso.pro</b></a><br><span class="meta">The original site for the grammar exercises above.</span></p>
-    </div>
-    <div class="actions"><button class="btn ghost" onclick="if(confirm('Clear all saved scores?')){localStorage.removeItem('etp-best');home();}">Reset scores</button></div>`;
-  window.scrollTo(0, 0);
+    <p class="meta" style="margin-top:18px">Grammar exercises adapted from <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso (AGPL-3.0).</p>`);
+}
+
+function progressPage() {
+  const best = getBest();
+  const rows = SECTIONS.flatMap(g => g.items.map(s => ({ g: g.group, s, v: best[s.id] })));
+  const tried = rows.filter(r => r.v !== undefined);
+  page("plain", `
+    <div class="pagehead"><h1>My progress</h1><p class="sub">Saved only in this browser. Clearing your browser data removes it.</p></div>
+    ${lastMockHtml() || `<div class="group">Your mock tests</div><div class="card"><p>You haven't taken a mock test yet.</p><a class="bigbtn primary small" href="#/mock">Take a mock test</a></div>`}
+    <div class="group">Best score by question type</div>
+    <div class="card">${tried.length ? `<table class="tbl">${rows.map(r => `<tr><td><a href="#/task/${r.s.id}">${r.s.name}</a></td><td class="meta">${r.g.replace(" (older task formats)", "")}</td><td class="mcell">${r.v !== undefined ? `<div class="meter"><i style="width:${r.v}%"></i></div>` : ""}</td><td><b>${r.v !== undefined ? r.v + "%" : "—"}</b></td></tr>`).join("")}</table>` : `<p class="meta">No practice yet. <a href="#/practice">Start practicing</a>.</p>`}</div>
+    <div class="actions"><button class="btn ghost" onclick="if(confirm('Clear all saved scores and mock test results?')){localStorage.removeItem('etp-best');localStorage.removeItem('etp-mock');progressPage();}">Reset all progress</button></div>`);
 }
 
 function openSection(id) {
+  if (location.hash !== "#/task/" + id) { location.hash = "#/task/" + id; return; }
   stopAll();
-  for (const g of SECTIONS) for (const s of g.items) if (s.id === id) { s.run(); window.scrollTo(0, 0); return; }
+  const t = findTask(id); if (t) { t.run(); window.scrollTo(0, 0); }
 }
 
 // ---------- Read and Select ----------
@@ -680,8 +796,8 @@ function photoHtml(p) {
 }
 function credits() {
   stopAll(); window.scrollTo(0, 0);
-  app.innerHTML = `<div class="bar"><button class="btn ghost" onclick="home()">← All sections</button></div>
-    <div class="card"><h2>Photo credits</h2>
+  app.innerHTML = `<div class="pagehead"><h1>Photo credits</h1></div>
+    <div class="card">
     <p class="meta">Every photo is CC0 or in the public domain, from Wikimedia Commons.</p>
     <table class="tbl"><tr><th>Photo</th><th>By</th><th>License</th></tr>
     ${DATA.writePhoto.map(p => `<tr><td><a href="${p.source}" target="_blank" rel="noopener"><img src="${p.img}" alt="" class="thumb"></a></td><td>${esc(p.artist)}</td><td>${esc(p.license)}</td></tr>`).join("")}
@@ -851,7 +967,7 @@ function grammarDeck(id) {
       const pct = Math.round(correct / cards.length * 100);
       saveScore("g-" + id, pct);
       shell(esc(prettyTopic(deck.topic)), resultBox(pct, `${correct} of ${cards.length} correct.`) +
-        `<div class="actions"><button class="btn" onclick="grammarDeck('${id}')">New set</button><button class="btn ghost" onclick="home()">All sections</button></div>`);
+        `<div class="actions"><button class="btn" onclick="grammarDeck('${id}')">New set</button><a class="btn ghost" href="#/grammar">All topics</a></div>`);
       $(".timer").style.display = "none";
       return;
     }
@@ -931,7 +1047,7 @@ function startMock() {
       <li>The Writing Sample and Speaking Sample at the end are <b>not scored</b>, as in the real test, but you'll still see feedback.</li>
     </ul>
     <p class="meta">You'll get an estimated overall score on the 10–160 scale, four skill scores and four combined scores. It's an estimate from this site's own questions and grading, not an official score.</p>
-    <div class="actions"><button class="btn" onclick="mockNext()">Begin</button><button class="btn ghost" onclick="MOCK=null;home()">Cancel</button></div>
+    <div class="actions"><button class="btn" onclick="mockNext()">Begin</button><button class="btn ghost" onclick="MOCK=null;go('#/')">Cancel</button></div>
   </div>`;
   window.scrollTo(0, 0);
 }
@@ -998,7 +1114,7 @@ function mockResults() {
     <h3>Task by task</h3>
     <table class="tbl">${MOCK_STEPS.map((s, i) => `<tr><td>${s.name}</td><td>${s.skills.split("").map(k => SKILLS[k]).join(", ") || "—"}</td><td>${typeof res[i] === "number" ? res[i] + "%" : "—"}</td></tr>`).join("")}</table>
     <p class="meta">How this works: each task gets a percentage. A skill's score is the average of the tasks that test it, converted to the 10–160 scale. Each combined score is the average of its two skills, and the overall score is the average of the four skills, rounded to the nearest 5. Writing and speaking are graded by this site's automatic rubric. This is an estimate, not an official score: use the official free practice test at englishtest.duolingo.com to check your level.</p>
-    <div class="actions"><button class="btn" onclick="startMock()">Take another mock test</button><button class="btn ghost" onclick="home()">Home</button></div>
+    <div class="actions"><button class="btn" onclick="startMock()">Take another mock test</button><a class="btn ghost" href="#/progress">My progress</a><a class="btn ghost" href="#/practice">Practice weak skills</a></div>
   </div>`;
   window.scrollTo(0, 0);
 }
@@ -1017,12 +1133,11 @@ function lastMockHtml() {
     <div class="card"><table class="tbl"><tr><th>Date</th><th>Overall</th>${names.map(k => `<th>${k}</th>`).join("")}</tr>
     ${h.slice(0, 5).map(r => `<tr><td>${r.date}</td><td><b>${r.overall}</b></td>${names.map(k => `<td>${(r.skills || {})[k] ?? "—"}</td>`).join("")}</tr>`).join("")}</table></div>`;
 }
-function exitMock() {
-  if (!confirm("Leave the mock test? Your progress in this test will be lost.")) return;
-  MOCK = null; home();
-}
+function exitMock() { go("#/"); }
 
 const recogAvailable = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
-home();
+buildMenu();
+window.addEventListener("hashchange", route);
+route();
