@@ -1,34 +1,69 @@
 # English Test Practice
 
-A free, static practice site for English proficiency test question types.
+**Free practice for every current English proficiency test question type, with a full timed mock test and an estimated score.**
 
-**Full mock test:** 17 tasks covering all 13 current question types, with real-style timers (about 60–70 minutes). It ends with an estimated 10–160 score, four skill scores (Reading, Writing, Listening, Speaking) and four combined scores (Literacy, Comprehension, Conversation, Production). The Writing and Speaking Samples at the end are unscored, as in the real test. The estimate uses this site's own automatic grading and isn't an official score.
+**Live site: https://hammadashraf96.github.io/english-test-practice/**
 
-**Grading:** objective tasks are marked right or wrong. Writing and speaking are graded by a rubric (length, vocabulary, sentence structure, linking words, mechanics, relevance), with a breakdown after each answer.
+![Landing page](docs/landing.png)
 
-**Practice by section:**
+## Features
+
+- **Full mock test.** 17 tasks covering all 13 current question types, with real-style timers (about 60–70 minutes). No pausing and no going back, like the real exam.
+- **Estimated score.** An overall score on the 10–160 scale, four skill scores (Reading, Writing, Listening, Speaking) and four combined scores (Literacy, Comprehension, Conversation, Production).
+- **Grading on every task.** Objective tasks are marked right or wrong, with the correct answer shown. Writing and speaking are graded by a rubric covering length, vocabulary, sentence structure, linking words, mechanics and relevance, with a breakdown and tips after each answer.
+- **Practice one question type at a time,** with new questions on every attempt.
+- **674 grammar questions** in 22 topics: articles, prepositions, phrasal verbs, irregular verbs and more.
+- **Private by design.** No account and no server. Progress is kept only while the tab is open and cleared when it closes.
+
+| Interactive Reading | Mock test results |
+|---|---|
+| ![Interactive Reading task](docs/interactive-reading.png) | ![Mock test results](docs/mock-results.png) |
+
+<img src="docs/mobile.png" alt="The site on a phone" width="260" align="right">
+
+## Question types
 
 - **Reading:** Read and Select, Fill in the Blanks, Read and Complete, Interactive Reading
-- **Listening:** Listen and Type, Interactive Listening (uses your browser's text-to-speech)
+- **Listening:** Listen and Type, Interactive Listening
 - **Writing:** Write About the Photo, Interactive Writing, Writing Sample
-- **Speaking:** Read, Then Speak, Speak About the Photo, Interactive Speaking, Speaking Sample (speech recognition in Chrome or Edge)
-- **Extra practice:** Listen and Select, Read Aloud, Listen then Speak, Read then Write
-- **Grammar:** 674 questions in 22 topics (articles, prepositions, phrasal verbs, irregular verbs and more)
+- **Speaking:** Read, Then Speak, Speak About the Photo, Interactive Speaking, Speaking Sample
+- **Extra practice (older formats):** Listen and Select, Read Aloud, Listen then Speak, Read then Write
 
-Each attempt draws random questions, and progress is kept only while the tab is open (it's cleared when the tab closes).
+Listening tasks use the browser's built-in text-to-speech. Speaking tasks use the browser's speech recognition, which works in Chrome and Edge.
 
-The test-style questions are original and written for practice. They are not real exam questions. This project is not affiliated with Duolingo or any testing organization.
+## How scoring works
+
+Each task gets a percentage. A skill's score is the average of the tasks that test it, converted to the 10–160 scale. Each combined score is the average of its two skills, and the overall score is the average of the four skills, rounded to the nearest 5. The Writing and Speaking Samples at the end of the mock test get feedback but aren't scored, as in the real test.
+
+This is an estimate from the site's own questions and grading, not an official score. The rubric doesn't check full grammar or pronunciation.
+
+<br clear="right">
+
+## Built with
+
+Plain HTML, CSS and JavaScript, with no framework, no build step and no backend. It's hosted on GitHub Pages and uses the Web Speech API.
+
+| File | What it is |
+|---|---|
+| `index.html` | Page shell: navigation and footer |
+| `app.js` | Pages, routing, every task type, grading and the mock test |
+| `data.js`, `data2.js` | Test-style questions, one list per task type |
+| `grammar.js` | Grammar exercises |
+| `style.css` | Styling, including dark mode and mobile layouts |
+| `images/` | Photos for the picture tasks |
 
 ## Run locally
 
-Open `index.html` in a browser. There's no build step.
+Open `index.html` in a browser, or run `python3 -m http.server` and go to http://localhost:8000.
 
-## Add questions
+To add questions, edit `data.js` and `data2.js`.
 
-Edit `data.js` and `data2.js`. Each task type has its own list.
+## Disclaimer
+
+The test-style questions are original and written for practice. They are not real exam questions. This project is an independent practice site and is not affiliated with, endorsed by or connected to Duolingo or any testing organization. "Duolingo English Test" is a trademark of Duolingo, Inc.
 
 ## Credits and license
 
 The grammar exercises in `grammar.js` are adapted from [English-exercises](https://github.com/Areso/English-exercises) by Areso, licensed under the GNU AGPL v3.0. This whole project is therefore also licensed under the [GNU AGPL v3.0](LICENSE).
 
-Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photographer and source link is listed on the site's photo credits page (link in the footer).
+Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photographer and source link is listed on the site's photo credits page.
