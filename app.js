@@ -1,0 +1,473 @@
+const app = document.getElementById("app");
+let timerId = null;
+let recog = null;
+
+const SECTIONS = [
+  { group: "Reading", items: [
+    { id: "readSelect", name: "Read and Select", desc: "Pick the real English words. 1 min.", run: readSelect },
+    { id: "cloze", name: "Fill in the Blanks", desc: "Finish the missing letters of each word. 3 min.", run: cloze },
+    { id: "interactive", name: "Interactive Reading", desc: "Complete a passage, answer a question, pick a title. 7 min.", run: interactive },
+  ]},
+  { group: "Listening", items: [
+    { id: "listenSelect", name: "Listen and Select", desc: "Hear words and pick the real ones. 1.5 min.", run: listenSelect },
+    { id: "listenType", name: "Listen and Type", desc: "Type the sentence you hear. 1 min each.", run: listenType },
+  ]},
+  { group: "Writing", items: [
+    { id: "writePhoto", name: "Write About the Picture", desc: "Write one or more sentences about a scene. 1 min.", run: writePhoto },
+    { id: "writing", name: "Writing Sample", desc: "Write a full answer to a question. 5 min.", run: writing },
+  ]},
+  { group: "Speaking", items: [
+    { id: "readAloud", name: "Read Aloud", desc: "Read a sentence out loud. Uses your microphone. 20 s each.", run: readAloud },
+    { id: "speaking", name: "Speaking Sample", desc: "Prepare for 30 s, then speak for up to 90 s.", run: speaking },
+  ]},
+];
+
+// ---------- helpers ----------
+const $ = (sel, root = document) => root.querySelector(sel);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = s => s.toLowerCase().replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter(Boolean);
+const wordCount = s => (s.trim().match(/\S+/g) || []).length;
+
+function stopAll() {
+  clearInterval(timerId); timerId = null;
+  if (recog) { try { recog.abort(); } catch (e) {} recog = null; }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+
+function startTimer(seconds, onEnd) {
+  clearInterval(timerId);
+  let left = seconds;
+  const el = $(".timer");
+  const draw = () => {
+    if (!el) return;
+    el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    el.classList.toggle("low", left <= 10);
+  };
+  draw();
+  timerId = setInterval(() => {
+    left--; draw();
+    if (left <= 0) { clearInterval(timerId); timerId = null; onEnd(); }
+  }, 1000);
+}
+
+function speak(text, rate = 0.9) {
+  if (!window.speechSynthesis) { alert("Your browser can't play speech. Try Chrome, Edge or Safari."); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = rate;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("en"));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+function getBest() { try { return JSON.parse(localStorage.getItem("etp-best") || "{}"); } catch (e) { return {}; } }
+function saveScore(id, pct) {
+  const best = getBest();
+  if (best[id] === undefined || pct > best[id]) { best[id] = pct; localStorage.setItem("etp-best", JSON.stringify(best)); }
+}
+
+function shell(title, inner) {
+  app.innerHTML = `
+    <div class="bar">
+      <button class="btn ghost" onclick="home()">← All sections</button>
+      <span class="progress" id="progress"></span>
+      <span class="timer">0:00</span>
+    </div>
+    <div class="card"><h2>${title}</h2>${inner}</div>`;
+}
+
+function resultBox(pct, extra = "") {
+  const cls = pct >= 70 ? "good" : pct < 40 ? "bad" : "";
+  return `<div class="result ${cls}"><b>Score: ${pct}%</b>${extra ? "<br>" + extra : ""}</div>`;
+}
+
+// Word-level comparison of what the user typed/said against the target.
+function diffWords(target, typed) {
+  const t = norm(target), u = norm(typed);
+  const dp = Array.from({ length: t.length + 1 }, () => Array(u.length + 1).fill(0));
+  for (let i = t.length - 1; i >= 0; i--)
+    for (let j = u.length - 1; j >= 0; j--)
+      dp[i][j] = t[i] === u[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  let i = 0, j = 0, html = [];
+  while (i < t.length || j < u.length) {
+    if (i < t.length && j < u.length && t[i] === u[j]) { html.push(`<span class="ok">${esc(t[i])}</span>`); i++; j++; }
+    else if (j < u.length && (i >= t.length || dp[i][j + 1] >= dp[i + 1][j])) { html.push(`<span class="no">${esc(u[j])}</span>`); j++; }
+    else { html.push(`<span class="add">${esc(t[i])}</span>`); i++; }
+  }
+  const matched = dp[0][0];
+  const pct = Math.round((2 * matched) / (t.length + u.length || 1) * 100);
+  return { pct, html: `<div class="diff">${html.join(" ")}</div>` };
+}
+
+// ---------- home ----------
+function home() {
+  stopAll();
+  const best = getBest();
+  app.innerHTML = `
+    <h1>Practice by question type</h1>
+    <p class="sub">Free practice in the format of common English proficiency test questions. Pick a section. Every attempt draws new questions, and your best score is saved in this browser.</p>
+    ${SECTIONS.map(g => `
+      <div class="group">${g.group}</div>
+      <div class="grid">
+        ${g.items.map(s => `
+          <button class="tile" onclick="openSection('${s.id}')">
+            <b>${s.name}</b><small>${s.desc}</small>
+            ${best[s.id] !== undefined ? `<div class="best">Best: ${best[s.id]}%</div>` : ""}
+          </button>`).join("")}
+      </div>`).join("")}
+    <div class="actions"><button class="btn ghost" onclick="if(confirm('Clear all saved scores?')){localStorage.removeItem('etp-best');home();}">Reset scores</button></div>`;
+  window.scrollTo(0, 0);
+}
+
+function openSection(id) {
+  stopAll();
+  for (const g of SECTIONS) for (const s of g.items) if (s.id === id) { s.run(); window.scrollTo(0, 0); return; }
+}
+
+// ---------- Read and Select ----------
+function wordSelectRound(id, title, instructions, seconds, count, audio) {
+  const nReal = Math.floor(count / 2) + Math.floor(Math.random() * 3) - 1;
+  const items = shuffle([
+    ...pick(DATA.realWords, nReal).map(w => ({ w, real: true })),
+    ...pick(DATA.fakeWords, count - nReal).map(w => ({ w, real: false })),
+  ]);
+  shell(title, `
+    <p class="meta">${instructions}</p>
+    <div class="words">${items.map((it, i) => `
+      <button class="word" data-i="${i}">${audio ? `🔊 ${i + 1}` : esc(it.w)}</button>`).join("")}
+    </div>
+    <div class="actions"><button class="btn" id="submit">Submit</button></div>
+    <div id="out"></div>`);
+  const sel = new Set();
+  app.querySelectorAll(".word").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (audio) speak(items[i].w, 0.85);
+    if (done) return;
+    sel.has(i) ? sel.delete(i) : sel.add(i);
+    b.classList.toggle("on");
+  });
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true; stopAll();
+    let correct = 0;
+    app.querySelectorAll(".word").forEach(b => {
+      const i = +b.dataset.i, it = items[i], s = sel.has(i);
+      b.classList.remove("on");
+      if (audio) b.textContent = it.w;
+      if (s && it.real) { b.classList.add("good"); correct++; }
+      else if (s && !it.real) b.classList.add("bad");
+      else if (!s && it.real) b.classList.add("miss");
+      else correct++;
+    });
+    const pct = Math.round(correct / items.length * 100);
+    saveScore(id, pct);
+    $("#submit").disabled = true;
+    $("#out").innerHTML = resultBox(pct, "Green = real word you picked. Red = not a real word. Dashed = real word you missed.") +
+      `<div class="actions"><button class="btn" onclick="openSection('${id}')">New set</button></div>`;
+  };
+  $("#submit").onclick = finish;
+  startTimer(seconds, finish);
+}
+function readSelect() { wordSelectRound("readSelect", "Read and Select", "Select all the <b>real English words</b> in this list.", 60, 15, false); }
+function listenSelect() { wordSelectRound("listenSelect", "Listen and Select", "Click a button to hear the word (you can replay it). Select all the buttons that say a <b>real English word</b>.", 90, 15, true); }
+
+// ---------- Fill in the Blanks (C-test) ----------
+function cloze() {
+  const text = pick(DATA.cloze, 1)[0];
+  const firstEnd = text.indexOf(". ") + 2;
+  const first = text.slice(0, firstEnd), rest = text.slice(firstEnd);
+  const tokens = rest.split(/([A-Za-z]+)/);
+  let wordIdx = 0;
+  const blanks = [];
+  const html = tokens.map(tok => {
+    if (!/^[A-Za-z]+$/.test(tok)) return esc(tok);
+    const isBlank = wordIdx++ % 2 === 1 && tok.length >= 2;
+    if (!isBlank) return esc(tok);
+    const keep = Math.ceil(tok.length / 2);
+    const missing = tok.slice(keep);
+    blanks.push(missing);
+    return `${esc(tok.slice(0, keep))}<input data-b="${blanks.length - 1}" maxlength="${missing.length}" style="width:${missing.length + 1.6}ch" autocomplete="off" spellcheck="false">`;
+  }).join("");
+  shell("Fill in the Blanks", `
+    <p class="meta">Type the missing letters to complete the text below.</p>
+    <div class="cloze">${esc(first)}${html}</div>
+    <div class="actions"><button class="btn" id="submit">Submit</button></div>
+    <div id="out"></div>`);
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true; stopAll();
+    let correct = 0;
+    app.querySelectorAll(".cloze input").forEach(inp => {
+      const ans = blanks[+inp.dataset.b];
+      inp.disabled = true;
+      if (inp.value.trim().toLowerCase() === ans.toLowerCase()) { inp.classList.add("good"); correct++; }
+      else { inp.classList.add("bad"); inp.insertAdjacentHTML("afterend", `<span class="fix">${esc(ans)}</span>`); }
+    });
+    const pct = Math.round(correct / blanks.length * 100);
+    saveScore("cloze", pct);
+    $("#submit").disabled = true;
+    $("#out").innerHTML = resultBox(pct, `${correct} of ${blanks.length} words correct.`) +
+      `<div class="actions"><button class="btn" onclick="openSection('cloze')">New passage</button></div>`;
+  };
+  $("#submit").onclick = finish;
+  startTimer(180, finish);
+}
+
+// ---------- Listen and Type ----------
+function listenType() {
+  const items = pick(DATA.listen, 5);
+  let idx = 0, total = 0;
+  const next = () => {
+    if (idx >= items.length) {
+      stopAll();
+      const pct = Math.round(total / items.length);
+      saveScore("listenType", pct);
+      shell("Listen and Type", resultBox(pct, `Average across ${items.length} sentences.`) +
+        `<div class="actions"><button class="btn" onclick="openSection('listenType')">New set</button></div>`);
+      $(".timer").textContent = "done";
+      return;
+    }
+    const target = items[idx];
+    let plays = 3;
+    shell("Listen and Type", `
+      <p class="meta">Type the statement that you hear. You can play it up to 3 times.</p>
+      <button class="btn ghost" id="play">🔊 Play (3 left)</button>
+      <div style="margin-top:14px"><input class="text" id="ans" placeholder="Type what you hear" autocomplete="off"></div>
+      <div class="actions"><button class="btn" id="submit">Submit</button></div>
+      <div id="out"></div>`);
+    $("#progress").textContent = `Question ${idx + 1} of ${items.length}`;
+    $("#play").onclick = () => {
+      if (plays <= 0) return;
+      plays--; speak(target);
+      $("#play").textContent = `🔊 Play (${plays} left)`;
+      if (!plays) $("#play").disabled = true;
+    };
+    $("#ans").onkeydown = e => { if (e.key === "Enter") finish(); };
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true; clearInterval(timerId);
+      const d = diffWords(target, $("#ans").value);
+      total += d.pct; idx++;
+      $("#ans").disabled = true; $("#submit").disabled = true; $("#play").disabled = true;
+      $("#out").innerHTML = resultBox(d.pct, `<b>Correct:</b> ${esc(target)}`) + `<div class="meta">Your answer compared with the correct one:</div>${d.html}` +
+        `<div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button></div>`;
+      $("#next").onclick = next;
+    };
+    $("#submit").onclick = finish;
+    startTimer(60, finish);
+    setTimeout(() => $("#play").click(), 300);
+  };
+  next();
+}
+
+// ---------- Interactive Reading ----------
+function interactive() {
+  const it = pick(DATA.interactive, 1)[0];
+  const orders = it.blanks.map(b => shuffle(b.options.map((o, i) => i)));
+  const passage = esc(it.passage).replace(/\{(\d)\}/g, (_, n) =>
+    `<select data-b="${n}"><option value="">Select a word</option>${orders[n].map(i => `<option value="${i}">${esc(it.blanks[n].options[i])}</option>`).join("")}</select>`);
+  const qOrder = shuffle(it.choices.map((c, i) => i));
+  const tOrder = shuffle(it.titles.map((c, i) => i));
+  shell("Interactive Reading", `
+    <p class="meta"><b>Part 1.</b> Choose the best word for each gap.</p>
+    <div class="passage">${passage}</div>
+    <p class="meta" style="margin-top:22px"><b>Part 2.</b> ${esc(it.question)}</p>
+    <div class="choices" id="q">${qOrder.map(i => `<label><input type="radio" name="q" value="${i}"> ${esc(it.choices[i])}</label>`).join("")}</div>
+    <p class="meta" style="margin-top:22px"><b>Part 3.</b> Select the best title for the passage.</p>
+    <div class="choices" id="t">${tOrder.map(i => `<label><input type="radio" name="t" value="${i}"> ${esc(it.titles[i])}</label>`).join("")}</div>
+    <div class="actions"><button class="btn" id="submit">Submit</button></div>
+    <div id="out"></div>`);
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true; stopAll();
+    let correct = 0, max = it.blanks.length + 2;
+    app.querySelectorAll("select").forEach(s => {
+      const b = it.blanks[+s.dataset.b];
+      s.disabled = true;
+      if (+s.value === b.answer && s.value !== "") { s.classList.add("good"); correct++; }
+      else { s.classList.add("bad"); s.insertAdjacentHTML("afterend", ` <span class="fix">${esc(b.options[b.answer])}</span>`); }
+    });
+    const mark = (name, answer) => {
+      let ok = false;
+      app.querySelectorAll(`input[name=${name}]`).forEach(r => {
+        r.disabled = true;
+        if (+r.value === answer) r.parentElement.classList.add("good");
+        else if (r.checked) r.parentElement.classList.add("bad");
+        if (r.checked && +r.value === answer) ok = true;
+      });
+      if (ok) correct++;
+    };
+    mark("q", it.questionAnswer); mark("t", it.titleAnswer);
+    const pct = Math.round(correct / max * 100);
+    saveScore("interactive", pct);
+    $("#submit").disabled = true;
+    $("#out").innerHTML = resultBox(pct, `${correct} of ${max} correct.`) +
+      `<div class="actions"><button class="btn" onclick="openSection('interactive')">Another passage</button></div>`;
+  };
+  $("#submit").onclick = finish;
+  startTimer(420, finish);
+}
+
+// ---------- Writing ----------
+const CHECKS = [
+  "I answered every part of the question",
+  "I gave reasons or examples",
+  "I used a range of vocabulary (not the same words again and again)",
+  "I used linking words (however, because, for example, as a result)",
+  "I checked spelling, capital letters and punctuation",
+];
+function writingTask(id, title, promptHtml, seconds, minWords) {
+  shell(title, `
+    ${promptHtml}
+    <textarea id="ans" placeholder="Start writing here…" spellcheck="false"></textarea>
+    <div class="meta" id="wc">0 words · aim for at least ${minWords}</div>
+    <div class="actions"><button class="btn" id="submit">Submit</button></div>
+    <div id="out"></div>`);
+  const ta = $("#ans");
+  ta.oninput = () => $("#wc").textContent = `${wordCount(ta.value)} words · aim for at least ${minWords}`;
+  ta.focus();
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true; stopAll();
+    ta.disabled = true; $("#submit").disabled = true;
+    const n = wordCount(ta.value);
+    const sentences = (ta.value.match(/[.!?](\s|$)/g) || []).length;
+    const unique = new Set(norm(ta.value)).size;
+    const variety = n ? Math.round(unique / n * 100) : 0;
+    $("#out").innerHTML = `
+      <div class="result ${n >= minWords ? "good" : "bad"}">
+        <b>${n} words</b>, ${sentences} sentences, ${variety}% different words.
+        ${n < minWords ? `<br>Try to write at least ${minWords} words. Longer, well-organized answers score higher.` : ""}
+      </div>
+      <p class="meta" style="margin-top:16px"><b>Check your own answer:</b></p>
+      <ul class="checklist">${CHECKS.map(c => `<li><label><input type="checkbox"> ${c}</label></li>`).join("")}</ul>
+      <div class="actions"><button class="btn" onclick="openSection('${id}')">New prompt</button></div>`;
+    saveScore(id, Math.min(100, Math.round(n / minWords * 100)));
+  };
+  $("#submit").onclick = finish;
+  startTimer(seconds, finish);
+}
+function writePhoto() {
+  const p = pick(DATA.writePhoto, 1)[0];
+  writingTask("writePhoto", "Write About the Picture",
+    `<p class="meta">Write one or more sentences that describe the scene.</p><div class="scene">${p.scene}</div><p class="meta">Scene: ${esc(p.hint)}</p>`, 60, 25);
+}
+function writing() {
+  const p = pick(DATA.writing, 1)[0];
+  writingTask("writing", "Writing Sample", `<p class="prompt">${esc(p)}</p>`, 300, 120);
+}
+
+// ---------- Speaking ----------
+function makeRecognizer(onText) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.lang = "en-US"; r.continuous = true; r.interimResults = true;
+  let finalText = "";
+  r.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalText += e.results[i][0].transcript + " ";
+      else interim += e.results[i][0].transcript;
+    }
+    onText(finalText + interim);
+  };
+  r.onerror = e => { if (e.error === "not-allowed") alert("Microphone access was blocked. Allow it in your browser to get a transcript."); };
+  return r;
+}
+
+function readAloud() {
+  const items = pick(DATA.readAloud, 4);
+  let idx = 0, total = 0, scored = 0;
+  const next = () => {
+    stopAll();
+    if (idx >= items.length) {
+      const pct = scored ? Math.round(total / scored) : 0;
+      if (scored) saveScore("readAloud", pct);
+      shell("Read Aloud", (scored ? resultBox(pct, "Based on how many words the speech recognizer understood.") : `<p>Done. Your browser doesn't support speech recognition, so there is no score. Try Chrome or Edge.</p>`) +
+        `<div class="actions"><button class="btn" onclick="openSection('readAloud')">New set</button></div>`);
+      $(".timer").textContent = "done";
+      return;
+    }
+    const target = items[idx];
+    shell("Read Aloud", `
+      <p class="meta">Press Start, then read the sentence out loud clearly.</p>
+      <div class="big">${esc(target)}</div>
+      <div class="actions"><button class="btn" id="start">🎤 Start</button><button class="btn ghost" id="stop" disabled>Stop</button><button class="btn ghost" id="hear">🔊 Hear it</button></div>
+      <div class="meta" id="live"></div>
+      <div id="out"></div>`);
+    $("#progress").textContent = `Sentence ${idx + 1} of ${items.length}`;
+    $("#hear").onclick = () => speak(target);
+    let said = "", done = false;
+    const finish = () => {
+      if (done) return; done = true; stopAll();
+      $("#start").disabled = true; $("#stop").disabled = true;
+      idx++;
+      let body = "";
+      if (said.trim()) {
+        const d = diffWords(target, said);
+        total += d.pct; scored++;
+        body = resultBox(d.pct) + `<div class="meta">What the recognizer heard, compared with the sentence:</div>${d.html}`;
+      } else body = `<div class="result">No speech captured.</div>`;
+      $("#out").innerHTML = body + `<div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button></div>`;
+      $("#next").onclick = next;
+    };
+    $("#start").onclick = () => {
+      recog = makeRecognizer(t => { said = t; $("#live").textContent = "Heard: " + t; });
+      if (!recog) { $("#live").textContent = "Speech recognition isn't available in this browser (try Chrome or Edge). Read it aloud anyway for practice."; }
+      else recog.start();
+      $("#start").disabled = true; $("#stop").disabled = false;
+      startTimer(20, finish);
+    };
+    $("#stop").onclick = finish;
+    $(".timer").textContent = "0:20";
+  };
+  next();
+}
+
+function speaking() {
+  const p = pick(DATA.speaking, 1)[0];
+  shell("Speaking Sample", `
+    <p class="prompt">${esc(p)}</p>
+    <p class="meta" id="phase">Prepare your answer. You can make notes below. Speaking starts when the timer ends, or press Start now.</p>
+    <textarea id="notes" placeholder="Notes (optional)" style="min-height:90px"></textarea>
+    <div class="actions"><button class="btn" id="start">🎤 Start speaking</button><button class="btn ghost" id="stop" disabled>Finish</button></div>
+    <div class="meta" id="live"></div>
+    <div id="out"></div>`);
+  let said = "", speakingNow = false, done = false;
+  const finish = () => {
+    if (done || !speakingNow) return; done = true; stopAll();
+    $("#stop").disabled = true;
+    const n = wordCount(said);
+    $("#out").innerHTML = (recogAvailable() ?
+      `<div class="result ${n >= 120 ? "good" : n < 60 ? "bad" : ""}"><b>About ${n} words spoken.</b> Strong answers for 90 seconds are usually 130–200 words.</div>` :
+      `<div class="result">Speech recognition isn't available in this browser, so no word count. Try Chrome or Edge.</div>`) +
+      `<p class="meta" style="margin-top:16px"><b>Check yourself:</b></p>
+      <ul class="checklist">
+        <li><label><input type="checkbox"> I kept speaking for most of the time</label></li>
+        <li><label><input type="checkbox"> I gave at least two reasons or examples</label></li>
+        <li><label><input type="checkbox"> I didn't pause for long or repeat myself</label></li>
+        <li><label><input type="checkbox"> I used linking words (first, also, however, in the end)</label></li>
+      </ul>
+      <div class="actions"><button class="btn" onclick="openSection('speaking')">New prompt</button></div>`;
+    if (recogAvailable()) saveScore("speaking", Math.min(100, Math.round(n / 150 * 100)));
+  };
+  const begin = () => {
+    if (speakingNow) return; speakingNow = true;
+    clearInterval(timerId);
+    $("#start").disabled = true; $("#stop").disabled = false;
+    $("#phase").textContent = "Speak now. Answer for at least 30 seconds and up to 90 seconds.";
+    recog = makeRecognizer(t => { said = t; $("#live").textContent = "Transcript: " + t; });
+    if (recog) recog.start();
+    startTimer(90, finish);
+  };
+  $("#start").onclick = begin;
+  $("#stop").onclick = finish;
+  startTimer(30, begin);
+}
+const recogAvailable = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
+home();
