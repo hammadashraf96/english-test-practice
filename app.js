@@ -107,7 +107,7 @@ function home() {
   const best = getBest();
   app.innerHTML = `
     <h1>Practice by question type</h1>
-    <p class="sub">Free practice in the format of common English proficiency test questions. Pick a section. Every attempt draws new questions, and your best score is saved in this browser.</p>
+    <p class="sub">Free practice in the format of common English proficiency test questions, plus grammar drills. Pick a section. Every attempt draws new questions, and your best score is saved in this browser.</p>
     ${SECTIONS.map(g => `
       <div class="group">${g.group}</div>
       <div class="grid">
@@ -117,6 +117,21 @@ function home() {
             ${best[s.id] !== undefined ? `<div class="best">Best: ${best[s.id]}%</div>` : ""}
           </button>`).join("")}
       </div>`).join("")}
+    <div class="group">Grammar · ${GRAMMAR.reduce((n, d) => n + d.cards.length, 0)} questions</div>
+    <div class="grid">
+      ${GRAMMAR.map(d => `
+        <button class="tile" onclick="grammarDeck('${d.id}')">
+          <b>${esc(prettyTopic(d.topic))}</b><small>${d.cards.length} questions</small>
+          ${best["g-" + d.id] !== undefined ? `<div class="best">Best: ${best["g-" + d.id]}%</div>` : ""}
+        </button>`).join("")}
+    </div>
+    <p class="meta">Grammar exercises adapted from <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso (AGPL-3.0).</p>
+    <div class="group">More free practice</div>
+    <div class="card resources">
+      <p><a href="https://englishtest.duolingo.com" target="_blank" rel="noopener"><b>Official Duolingo English Test practice</b></a><br><span class="meta">Free practice tests from the test maker, with an estimated score. Sign in with a free account. Best for full mock tests.</span></p>
+      <p><a href="https://github.com/SerenityUxxX/Duolingo-Practice" target="_blank" rel="noopener"><b>Duolingo-Practice by SerenityUxxX</b></a><br><span class="meta">Community study files (PDF and Word): missing letters, reading, writing tips. Third-party and unofficial.</span></p>
+      <p><a href="https://english.areso.pro/" target="_blank" rel="noopener"><b>english.areso.pro</b></a><br><span class="meta">The original site for the grammar exercises above.</span></p>
+    </div>
     <div class="actions"><button class="btn ghost" onclick="if(confirm('Clear all saved scores?')){localStorage.removeItem('etp-best');home();}">Reset scores</button></div>`;
   window.scrollTo(0, 0);
 }
@@ -467,6 +482,70 @@ function speaking() {
   $("#stop").onclick = finish;
   startTimer(30, begin);
 }
+// ---------- Grammar (data in grammar.js, AGPL-3.0, by Areso) ----------
+function prettyTopic(t) { t = t.trim().replace(/\.$/, ""); return t.charAt(0).toUpperCase() + t.slice(1); }
+const gNorm = s => String(s).toLowerCase().replace(/\s+/g, " ").trim();
+function fillCard(c) {
+  let q = c.q;
+  const i = c.arg1 ? Math.floor(Math.random() * c.arg1.length) : 0;
+  if (c.arg1) q = q.replace("%arg1", c.arg1[i]);
+  if (c.arg2) q = q.replace("%arg2", c.tied ? c.arg2[i] : c.arg2[Math.floor(Math.random() * c.arg2.length)]);
+  return q.replace(/%arg\d/g, "").replace(/\s+/g, " ").trim();
+}
+const accepted = c => (Array.isArray(c.a) ? c.a : [c.a]).map(gNorm);
+const shownAnswer = c => (Array.isArray(c.a) ? c.a.filter(x => x && x !== "-")[0] || "no word needed" : c.a);
+const fmtQ = q => esc(q).replace(/_([^_]+)_/g, "<b>$1</b>").replace(/\.\.\./g, "<span class=\"gap\">____</span>");
+
+function grammarDeck(id) {
+  stopAll(); window.scrollTo(0, 0);
+  const deck = GRAMMAR.find(d => d.id === id);
+  const cards = pick(deck.cards, Math.min(10, deck.cards.length));
+  let idx = 0, correct = 0;
+  const notes = deck.notes ? `<details class="notes"><summary>Grammar notes</summary><div>${deck.notes.replace(/_([^_]+)_/g, "<b>$1</b>")}</div></details>` : "";
+  const next = () => {
+    if (idx >= cards.length) {
+      const pct = Math.round(correct / cards.length * 100);
+      saveScore("g-" + id, pct);
+      shell(esc(prettyTopic(deck.topic)), resultBox(pct, `${correct} of ${cards.length} correct.`) +
+        `<div class="actions"><button class="btn" onclick="grammarDeck('${id}')">New set</button><button class="btn ghost" onclick="home()">All sections</button></div>`);
+      $(".timer").style.display = "none";
+      return;
+    }
+    const c = cards[idx], q = fillCard(c);
+    const typed = !c.opts;
+    shell(esc(prettyTopic(deck.topic)), `${notes}
+      <p class="prompt">${fmtQ(q)}</p>
+      ${typed ? `<input class="text" id="ans" placeholder="${id === "irregular_verbs" ? "Type both forms, e.g. went gone" : "Type the missing word"}" autocomplete="off" spellcheck="false">
+        <div class="actions"><button class="btn" id="submit">Check</button></div>`
+      : `<div class="words">${c.opts.map(o => `<button class="word opt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
+      <div id="out"></div>`);
+    $(".timer").style.display = "none";
+    $("#progress").textContent = `Question ${idx + 1} of ${cards.length}`;
+    let done = false;
+    const check = val => {
+      if (done) return; done = true;
+      const ok = accepted(c).includes(gNorm(val));
+      if (ok) correct++;
+      idx++;
+      app.querySelectorAll(".opt").forEach(b => {
+        b.disabled = true;
+        if (accepted(c).includes(gNorm(b.dataset.v))) b.classList.add("good");
+        else if (b.dataset.v === val) b.classList.add("bad");
+      });
+      if (typed) { $("#ans").disabled = true; $("#submit").disabled = true; }
+      $("#out").innerHTML = `<div class="result ${ok ? "good" : "bad"}">${ok ? "Correct!" : `Answer: <b>${esc(shownAnswer(c))}</b>`}</div>
+        <div class="actions"><button class="btn" id="next">${idx < cards.length ? "Next" : "See results"}</button></div>`;
+      $("#next").onclick = next; $("#next").focus();
+    };
+    if (typed) {
+      $("#ans").focus();
+      $("#ans").onkeydown = e => { if (e.key === "Enter") check($("#ans").value); };
+      $("#submit").onclick = () => check($("#ans").value);
+    } else app.querySelectorAll(".opt").forEach(b => b.onclick = () => check(b.dataset.v));
+  };
+  next();
+}
+
 const recogAvailable = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};

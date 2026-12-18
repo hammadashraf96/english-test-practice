@@ -68,3 +68,9 @@ select.bad { border-color: var(--bad); background: var(--bad-soft); }
 .checklist li { margin: 4px 0; }
 .passage { font-size: 17px; line-height: 1.9; }
 .big { font-size: 20px; line-height: 1.6; padding: 16px; background: var(--bg); border-radius: 10px; }
+.gap { display: inline-block; min-width: 3em; border-bottom: 2px solid var(--accent); color: transparent; }
+.notes { margin-bottom: 16px; color: var(--muted); font-size: 14px; }
+.notes summary { cursor: pointer; color: var(--accent); }
+.resources p { margin: 0 0 14px; }
+.resources p:last-child { margin: 0; }
+a { color: var(--accent); }
