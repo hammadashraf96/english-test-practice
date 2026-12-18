@@ -1,11 +1,16 @@
 # English Test Practice
 
-A free, static practice site for English proficiency test question types, grouped by section:
+A free, static practice site for English proficiency test question types.
+
+**Full mock test:** all 12 task types back to back with real-style timers (about 40 minutes), ending with an estimated score on a 10–160 scale and four subscores. The estimate uses simple automatic scoring and isn't an official score.
+
+**Practice by section:**
+
 
 - **Reading:** Read and Select, Fill in the Blanks, Interactive Reading
 - **Listening:** Listen and Select, Listen and Type (uses your browser's text-to-speech)
-- **Writing:** Write About the Picture, Writing Sample (timer, word count, self-check)
-- **Speaking:** Read Aloud, Speaking Sample (uses speech recognition in Chrome or Edge)
+- **Writing:** Write About the Picture, Read then Write, Writing Sample (timer, word count, self-check)
+- **Speaking:** Read Aloud, Speak About the Picture, Listen then Speak, Speaking Sample (uses speech recognition in Chrome or Edge)
 - **Grammar:** 674 questions in 22 topics (articles, prepositions, phrasal verbs, irregular verbs and more)
 
 Each attempt draws random questions, and best scores are saved in your browser.

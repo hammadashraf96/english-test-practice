@@ -14,10 +14,13 @@ const SECTIONS = [
   ]},
   { group: "Writing", items: [
     { id: "writePhoto", name: "Write About the Picture", desc: "Write one or more sentences about a scene. 1 min.", run: writePhoto },
+    { id: "readWrite", name: "Read then Write", desc: "Write a short answer to a question. 5 min.", run: readWrite },
     { id: "writing", name: "Writing Sample", desc: "Write a full answer to a question. 5 min.", run: writing },
   ]},
   { group: "Speaking", items: [
     { id: "readAloud", name: "Read Aloud", desc: "Read a sentence out loud. Uses your microphone. 20 s each.", run: readAloud },
+    { id: "speakPhoto", name: "Speak About the Picture", desc: "Prepare for 20 s, then describe a scene for up to 90 s.", run: speakPhoto },
+    { id: "listenSpeak", name: "Listen then Speak", desc: "Hear a question, then answer out loud for up to 90 s.", run: listenSpeak },
     { id: "speaking", name: "Speaking Sample", desc: "Prepare for 30 s, then speak for up to 90 s.", run: speaking },
   ]},
 ];
@@ -64,6 +67,8 @@ function speak(text, rate = 0.9) {
 
 function getBest() { try { return JSON.parse(localStorage.getItem("etp-best") || "{}"); } catch (e) { return {}; } }
 function saveScore(id, pct) {
+  if (MOCK) mockRecord(pct);
+  if (pct === null || pct === undefined) return;
   const best = getBest();
   if (best[id] === undefined || pct > best[id]) { best[id] = pct; localStorage.setItem("etp-best", JSON.stringify(best)); }
 }
@@ -71,7 +76,8 @@ function saveScore(id, pct) {
 function shell(title, inner) {
   app.innerHTML = `
     <div class="bar">
-      <button class="btn ghost" onclick="home()">← All sections</button>
+      ${MOCK ? `<button class="btn ghost" onclick="exitMock()">✕ Exit test</button>` : `<button class="btn ghost" onclick="home()">← All sections</button>`}
+      ${MOCK ? `<span class="mocktag">Task ${MOCK.step + 1} of ${MOCK_STEPS.length}</span>` : ""}
       <span class="progress" id="progress"></span>
       <span class="timer">0:00</span>
     </div>
@@ -106,7 +112,11 @@ function home() {
   stopAll();
   const best = getBest();
   app.innerHTML = `
-    <h1>Practice by question type</h1>
+    <h1>English Test Practice</h1>
+    <div class="card mockcard">
+      <div><b>Full mock test</b><br><span class="meta">All 12 task types back to back with real-style timers, about 40 minutes. You get an estimated score on a 10–160 scale at the end.</span></div>
+      <button class="btn" onclick="startMock()">Start mock test</button>
+    </div>
     <p class="sub">Free practice in the format of common English proficiency test questions, plus grammar drills. Pick a section. Every attempt draws new questions, and your best score is saved in this browser.</p>
     ${SECTIONS.map(g => `
       <div class="group">${g.group}</div>
@@ -117,6 +127,7 @@ function home() {
             ${best[s.id] !== undefined ? `<div class="best">Best: ${best[s.id]}%</div>` : ""}
           </button>`).join("")}
       </div>`).join("")}
+    ${lastMockHtml()}
     <div class="group">Grammar · ${GRAMMAR.reduce((n, d) => n + d.cards.length, 0)} questions</div>
     <div class="grid">
       ${GRAMMAR.map(d => `
@@ -231,8 +242,8 @@ function cloze() {
 }
 
 // ---------- Listen and Type ----------
-function listenType() {
-  const items = pick(DATA.listen, 5);
+function listenType(n = 5) {
+  const items = pick(DATA.listen, n);
   let idx = 0, total = 0;
   const next = () => {
     if (idx >= items.length) {
@@ -272,7 +283,7 @@ function listenType() {
     };
     $("#submit").onclick = finish;
     startTimer(60, finish);
-    setTimeout(() => $("#play").click(), 300);
+    setTimeout(() => { const b = $("#play"); if (b && !b.disabled && plays === 3) b.click(); }, 300);
   };
   next();
 }
@@ -369,6 +380,10 @@ function writePhoto() {
   writingTask("writePhoto", "Write About the Picture",
     `<p class="meta">Write one or more sentences that describe the scene.</p><div class="scene">${p.scene}</div><p class="meta">Scene: ${esc(p.hint)}</p>`, 60, 25);
 }
+function readWrite() {
+  const p = pick(DATA.writing, 1)[0];
+  writingTask("readWrite", "Read then Write", `<p class="meta">Read the question and write your answer.</p><p class="prompt">${esc(p)}</p>`, 300, 80);
+}
 function writing() {
   const p = pick(DATA.writing, 1)[0];
   writingTask("writing", "Writing Sample", `<p class="prompt">${esc(p)}</p>`, 300, 120);
@@ -393,14 +408,14 @@ function makeRecognizer(onText) {
   return r;
 }
 
-function readAloud() {
-  const items = pick(DATA.readAloud, 4);
+function readAloud(n = 4) {
+  const items = pick(DATA.readAloud, n);
   let idx = 0, total = 0, scored = 0;
   const next = () => {
     stopAll();
     if (idx >= items.length) {
       const pct = scored ? Math.round(total / scored) : 0;
-      if (scored) saveScore("readAloud", pct);
+      saveScore("readAloud", scored ? pct : null);
       shell("Read Aloud", (scored ? resultBox(pct, "Based on how many words the speech recognizer understood.") : `<p>Done. Your browser doesn't support speech recognition, so there is no score. Try Chrome or Edge.</p>`) +
         `<div class="actions"><button class="btn" onclick="openSection('readAloud')">New set</button></div>`);
       $(".timer").textContent = "done";
@@ -442,12 +457,11 @@ function readAloud() {
   next();
 }
 
-function speaking() {
-  const p = pick(DATA.speaking, 1)[0];
-  shell("Speaking Sample", `
-    <p class="prompt">${esc(p)}</p>
+function speakTask(id, title, promptHtml, prepSec, speakSec, goodWords, onShow) {
+  shell(title, `
+    ${promptHtml}
     <p class="meta" id="phase">Prepare your answer. You can make notes below. Speaking starts when the timer ends, or press Start now.</p>
-    <textarea id="notes" placeholder="Notes (optional)" style="min-height:90px"></textarea>
+    <textarea id="notes" placeholder="Notes (optional)" style="min-height:80px"></textarea>
     <div class="actions"><button class="btn" id="start">🎤 Start speaking</button><button class="btn ghost" id="stop" disabled>Finish</button></div>
     <div class="meta" id="live"></div>
     <div id="out"></div>`);
@@ -457,30 +471,48 @@ function speaking() {
     $("#stop").disabled = true;
     const n = wordCount(said);
     $("#out").innerHTML = (recogAvailable() ?
-      `<div class="result ${n >= 120 ? "good" : n < 60 ? "bad" : ""}"><b>About ${n} words spoken.</b> Strong answers for 90 seconds are usually 130–200 words.</div>` :
+      `<div class="result ${n >= goodWords ? "good" : n < goodWords / 2 ? "bad" : ""}"><b>About ${n} words spoken.</b> Strong answers for ${speakSec} seconds are usually ${goodWords}+ words.</div>` :
       `<div class="result">Speech recognition isn't available in this browser, so no word count. Try Chrome or Edge.</div>`) +
       `<p class="meta" style="margin-top:16px"><b>Check yourself:</b></p>
       <ul class="checklist">
         <li><label><input type="checkbox"> I kept speaking for most of the time</label></li>
-        <li><label><input type="checkbox"> I gave at least two reasons or examples</label></li>
+        <li><label><input type="checkbox"> I gave details, reasons or examples</label></li>
         <li><label><input type="checkbox"> I didn't pause for long or repeat myself</label></li>
         <li><label><input type="checkbox"> I used linking words (first, also, however, in the end)</label></li>
       </ul>
-      <div class="actions"><button class="btn" onclick="openSection('speaking')">New prompt</button></div>`;
-    if (recogAvailable()) saveScore("speaking", Math.min(100, Math.round(n / 150 * 100)));
+      <div class="actions"><button class="btn" onclick="openSection('${id}')">New prompt</button></div>`;
+    saveScore(id, recogAvailable() ? Math.min(100, Math.round(n / goodWords * 100)) : null);
   };
   const begin = () => {
     if (speakingNow) return; speakingNow = true;
     clearInterval(timerId);
+    if (window.speechSynthesis) speechSynthesis.cancel();
     $("#start").disabled = true; $("#stop").disabled = false;
-    $("#phase").textContent = "Speak now. Answer for at least 30 seconds and up to 90 seconds.";
+    $("#phase").textContent = `Speak now. Answer for at least 30 seconds and up to ${speakSec} seconds.`;
     recog = makeRecognizer(t => { said = t; $("#live").textContent = "Transcript: " + t; });
     if (recog) recog.start();
-    startTimer(90, finish);
+    startTimer(speakSec, finish);
   };
   $("#start").onclick = begin;
   $("#stop").onclick = finish;
-  startTimer(30, begin);
+  if (onShow) onShow();
+  startTimer(prepSec, begin);
+}
+function speaking() {
+  speakTask("speaking", "Speaking Sample", `<p class="prompt">${esc(pick(DATA.speaking, 1)[0])}</p>`, 30, 90, 130);
+}
+function speakPhoto() {
+  const p = pick(DATA.writePhoto, 1)[0];
+  speakTask("speakPhoto", "Speak About the Picture",
+    `<p class="meta">Describe the scene out loud. Say who is there, what is happening and what you think about it.</p><div class="scene">${p.scene}</div><p class="meta">Scene: ${esc(p.hint)}</p>`, 20, 90, 120);
+}
+function listenSpeak() {
+  const q = pick(DATA.speaking, 1)[0];
+  speakTask("listenSpeak", "Listen then Speak",
+    `<p class="meta">Listen to the question, then answer it out loud.</p>
+     <button class="btn ghost" id="replay">🔊 Play question</button>
+     <details class="notes" style="margin-top:10px"><summary>Show the question as text</summary><div>${esc(q)}</div></details>`, 20, 90, 120,
+    () => { $("#replay").onclick = () => speak(q); setTimeout(() => speak(q), 300); });
 }
 // ---------- Grammar (data in grammar.js, AGPL-3.0, by Areso) ----------
 function prettyTopic(t) { t = t.trim().replace(/\.$/, ""); return t.charAt(0).toUpperCase() + t.slice(1); }
@@ -544,6 +576,108 @@ function grammarDeck(id) {
     } else app.querySelectorAll(".opt").forEach(b => b.onclick = () => check(b.dataset.v));
   };
   next();
+}
+
+// ---------- Full mock test ----------
+let MOCK = null;
+const MOCK_STEPS = [
+  { id: "readSelect", name: "Read and Select", run: () => readSelect() },
+  { id: "cloze", name: "Fill in the Blanks", run: () => cloze() },
+  { id: "readAloud", name: "Read Aloud", run: () => readAloud(2) },
+  { id: "listenSelect", name: "Listen and Select", run: () => listenSelect() },
+  { id: "listenType", name: "Listen and Type", run: () => listenType(3) },
+  { id: "writePhoto", name: "Write About the Picture", run: () => writePhoto() },
+  { id: "speakPhoto", name: "Speak About the Picture", run: () => speakPhoto() },
+  { id: "readWrite", name: "Read then Write", run: () => readWrite() },
+  { id: "interactive", name: "Interactive Reading", run: () => interactive() },
+  { id: "listenSpeak", name: "Listen then Speak", run: () => listenSpeak() },
+  { id: "writing", name: "Writing Sample", run: () => writing() },
+  { id: "speaking", name: "Speaking Sample", run: () => speaking() },
+];
+// Which tasks feed each subscore (modeled on the skill pairs the real test reports).
+const SUBSCORES = {
+  Literacy: ["readSelect", "cloze", "interactive", "writePhoto", "readWrite", "writing"],
+  Comprehension: ["readSelect", "cloze", "interactive", "listenSelect", "listenType"],
+  Conversation: ["listenSelect", "listenType", "listenSpeak", "speaking", "readAloud"],
+  Production: ["writePhoto", "readWrite", "writing", "speakPhoto", "listenSpeak", "speaking", "readAloud"],
+};
+const toScale = pct => Math.max(10, Math.min(160, Math.round((10 + pct * 1.5) / 5) * 5));
+
+function startMock() {
+  stopAll();
+  MOCK = { step: -1, scores: {} };
+  app.innerHTML = `<div class="card">
+    <h2>Full mock test</h2>
+    <p>You'll do ${MOCK_STEPS.length} tasks in a row, about 40 minutes in total. Each task has its own timer and moves on when time runs out.</p>
+    <ul class="checklist">
+      <li>Use <b>Chrome or Edge</b> and allow the <b>microphone</b>, so the speaking tasks can be scored.</li>
+      <li>Turn your <b>sound on</b> for the listening tasks.</li>
+      <li>Find a quiet place and don't pause between tasks, just like the real test.</li>
+    </ul>
+    <p class="meta">Your score is a rough estimate from this site's own questions. It isn't an official score and can't predict your real result exactly.</p>
+    <div class="actions"><button class="btn" onclick="mockNext()">Begin</button><button class="btn ghost" onclick="MOCK=null;home()">Cancel</button></div>
+  </div>`;
+  window.scrollTo(0, 0);
+}
+function mockNext() {
+  stopAll();
+  MOCK.step++;
+  if (MOCK.step >= MOCK_STEPS.length) return mockResults();
+  const st = MOCK_STEPS[MOCK.step];
+  st.run();
+  window.scrollTo(0, 0);
+}
+function mockRecord(pct) {
+  const st = MOCK_STEPS[MOCK.step];
+  if (!st) return;
+  MOCK.scores[st.id] = pct;
+  // After the task's result screen renders, swap its "try again" buttons for Continue.
+  setTimeout(() => {
+    if (!MOCK) return;
+    app.querySelectorAll(".actions").forEach(a => a.querySelectorAll("button").forEach(b => { if (!/Exit test/.test(b.textContent)) b.remove(); }));
+    const holder = app.querySelectorAll(".actions");
+    const last = holder.length ? holder[holder.length - 1] : (() => { const d = document.createElement("div"); d.className = "actions"; $(".card").appendChild(d); return d; })();
+    last.innerHTML = `<button class="btn" id="mockcont">${MOCK.step + 1 < MOCK_STEPS.length ? "Continue to next task →" : "See my score"}</button>`;
+    $("#mockcont").onclick = mockNext;
+    $("#mockcont").focus();
+    $(".timer").textContent = "done";
+  }, 0);
+}
+function mockResults() {
+  const sc = MOCK.scores;
+  const avg = ids => { const v = ids.map(i => sc[i]).filter(x => typeof x === "number"); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const all = avg(Object.keys(sc));
+  const subs = Object.entries(SUBSCORES).map(([k, ids]) => [k, avg(ids)]);
+  const overall = all === null ? null : toScale(all);
+  const skipped = MOCK_STEPS.filter(s => typeof sc[s.id] !== "number").map(s => s.name);
+  const result = { date: new Date().toISOString().slice(0, 10), overall, subs: Object.fromEntries(subs.map(([k, v]) => [k, v === null ? null : toScale(v)])) };
+  if (overall !== null) {
+    const hist = getMockHistory(); hist.unshift(result); localStorage.setItem("etp-mock", JSON.stringify(hist.slice(0, 20)));
+  }
+  MOCK = null;
+  app.innerHTML = `<div class="card">
+    <h2>Your estimated score</h2>
+    <div class="bigscore">${overall ?? "—"}<span> / 160</span></div>
+    <div class="subs">${subs.map(([k, v]) => `<div><b>${v === null ? "—" : toScale(v)}</b><span>${k}</span></div>`).join("")}</div>
+    ${skipped.length ? `<p class="meta">Not scored (no answer or no speech recognition): ${skipped.join(", ")}. These were left out of the estimate.</p>` : ""}
+    <h3>Task by task</h3>
+    <table class="tbl">${MOCK_STEPS.map(s => `<tr><td>${s.name}</td><td>${typeof sc[s.id] === "number" ? sc[s.id] + "%" : "—"}</td></tr>`).join("")}</table>
+    <p class="meta">This estimate comes from this site's own questions and simple automatic scoring (for example, word counts for writing and speaking). It isn't an official score. Use the official free practice test at englishtest.duolingo.com to check your level.</p>
+    <div class="actions"><button class="btn" onclick="startMock()">Take another mock test</button><button class="btn ghost" onclick="home()">Home</button></div>
+  </div>`;
+  window.scrollTo(0, 0);
+}
+function getMockHistory() { try { return JSON.parse(localStorage.getItem("etp-mock") || "[]"); } catch (e) { return []; } }
+function lastMockHtml() {
+  const h = getMockHistory();
+  if (!h.length) return "";
+  return `<div class="group">Your mock tests</div>
+    <div class="card"><table class="tbl"><tr><th>Date</th><th>Overall</th>${Object.keys(SUBSCORES).map(k => `<th>${k}</th>`).join("")}</tr>
+    ${h.slice(0, 5).map(r => `<tr><td>${r.date}</td><td><b>${r.overall}</b></td>${Object.keys(SUBSCORES).map(k => `<td>${r.subs[k] ?? "—"}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
+function exitMock() {
+  if (!confirm("Leave the mock test? Your progress in this test will be lost.")) return;
+  MOCK = null; home();
 }
 
 const recogAvailable = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);

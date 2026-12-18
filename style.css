@@ -74,3 +74,16 @@ select.bad { border-color: var(--bad); background: var(--bad-soft); }
 .resources p { margin: 0 0 14px; }
 .resources p:last-child { margin: 0; }
 a { color: var(--accent); }
+.mockcard { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 16px 0 20px; border-color: var(--accent); }
+.mockcard > div { flex: 1 1 320px; }
+.bigscore { font-size: 64px; font-weight: 800; color: var(--accent); line-height: 1.1; margin: 6px 0 16px; }
+.bigscore span { font-size: 22px; color: var(--muted); font-weight: 600; }
+.subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.subs div { background: var(--bg); border-radius: 10px; padding: 12px; }
+.subs b { display: block; font-size: 26px; }
+.subs span { color: var(--muted); font-size: 14px; }
+h3 { margin: 22px 0 8px; font-size: 17px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tbl td, .tbl th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.tbl th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.mocktag { font-weight: 700; color: var(--accent); }
