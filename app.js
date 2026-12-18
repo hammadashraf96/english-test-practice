@@ -72,12 +72,15 @@ function speak(text, rate = 0.9) {
   speechSynthesis.speak(u);
 }
 
-function getBest() { try { return JSON.parse(localStorage.getItem("etp-best") || "{}"); } catch (e) { return {}; } }
+// Progress lasts only while this tab is open (sessionStorage), and is gone when the tab closes.
+const STORE = window.sessionStorage;
+try { localStorage.removeItem("etp-best"); localStorage.removeItem("etp-mock"); } catch (e) {} // clear scores saved by older versions
+function getBest() { try { return JSON.parse(STORE.getItem("etp-best") || "{}"); } catch (e) { return {}; } }
 function saveScore(id, pct) {
   if (MOCK) mockRecord(pct);
   if (pct === null || pct === undefined) return;
   const best = getBest();
-  if (best[id] === undefined || pct > best[id]) { best[id] = pct; localStorage.setItem("etp-best", JSON.stringify(best)); }
+  if (best[id] === undefined || pct > best[id]) { best[id] = pct; STORE.setItem("etp-best", JSON.stringify(best)); }
 }
 
 function shell(title, inner) {
@@ -191,7 +194,7 @@ function landing() {
             <li><span>Rubric feedback on writing and speaking</span>${CHECK}</li>
             <li><span>Four skill scores and four combined scores</span>${CHECK}</li>
             <li><span>${grammarTotal()} grammar questions in ${GRAMMAR.length} topics</span>${CHECK}</li>
-            <li><span>Private: your progress stays on your device</span>${CHECK}</li>
+            <li><span>Private: progress is kept only while your tab is open</span>${CHECK}</li>
           </ul>
         </div>
       </div>
@@ -230,7 +233,7 @@ function practicePage(focus) {
   const groups = match.length ? match : SECTIONS;
   page("plain", `
     <div class="pagehead"><h1>${match.length ? `${ICON[match[0].group]} ${match[0].group} practice` : "Section practice"}</h1>
-      <p class="sub">Pick a question type. Every attempt draws new questions, and your best score is saved in this browser.</p>
+      <p class="sub">Pick a question type. Every attempt draws new questions, and your best score is kept until you close this tab.</p>
       ${match.length ? `<p><a href="#/practice">← All sections</a></p>` : ""}</div>
     ${groups.map(g => `
       <div class="group">${ICON[g.group] || ""} ${g.group}</div>
@@ -262,11 +265,11 @@ function progressPage() {
   const rows = SECTIONS.flatMap(g => g.items.map(s => ({ g: g.group, s, v: best[s.id] })));
   const tried = rows.filter(r => r.v !== undefined);
   page("plain", `
-    <div class="pagehead"><h1>My progress</h1><p class="sub">Saved only in this browser. Clearing your browser data removes it.</p></div>
+    <div class="pagehead"><h1>My progress</h1><p class="sub">Kept only while this tab is open. Closing the tab clears it, and nothing is stored anywhere else.</p></div>
     ${lastMockHtml() || `<div class="group">Your mock tests</div><div class="card"><p>You haven't taken a mock test yet.</p><a class="bigbtn primary small" href="#/mock">Take a mock test</a></div>`}
     <div class="group">Best score by question type</div>
     <div class="card">${tried.length ? `<table class="tbl">${rows.map(r => `<tr><td><a href="#/task/${r.s.id}">${r.s.name}</a></td><td class="meta">${r.g.replace(" (older task formats)", "")}</td><td class="mcell">${r.v !== undefined ? `<div class="meter"><i style="width:${r.v}%"></i></div>` : ""}</td><td><b>${r.v !== undefined ? r.v + "%" : "—"}</b></td></tr>`).join("")}</table>` : `<p class="meta">No practice yet. <a href="#/practice">Start practicing</a>.</p>`}</div>
-    <div class="actions"><button class="btn ghost" onclick="if(confirm('Clear all saved scores and mock test results?')){localStorage.removeItem('etp-best');localStorage.removeItem('etp-mock');progressPage();}">Reset all progress</button></div>`);
+    <div class="actions"><button class="btn ghost" onclick="if(confirm('Clear all saved scores and mock test results?')){STORE.removeItem('etp-best');STORE.removeItem('etp-mock');progressPage();}">Reset all progress</button></div>`);
 }
 
 function openSection(id) {
@@ -1098,7 +1101,7 @@ function mockResults() {
   if (sc.overall !== null) {
     const hist = getMockHistory();
     hist.unshift({ date: new Date().toISOString().slice(0, 10), overall: sc.overall, skills: Object.fromEntries(Object.entries(sc.skill).map(([k, v]) => [SKILLS[k], v])), combined: sc.combined });
-    localStorage.setItem("etp-mock", JSON.stringify(hist.slice(0, 20)));
+    STORE.setItem("etp-mock", JSON.stringify(hist.slice(0, 20)));
   }
   MOCK = null;
   const tile = (label, v) => `<div><b>${v ?? "—"}</b><span>${label}</span></div>`;
@@ -1124,7 +1127,7 @@ function levelText(score) {
     [70, "Intermediate. You can communicate on familiar topics, with some difficulty on complex ones."], [40, "Elementary. You can manage simple, everyday exchanges."], [0, "Beginner. Focus on core vocabulary and short sentences."]];
   return "Rough level: " + bands.find(([min]) => score >= min)[1];
 }
-function getMockHistory() { try { return JSON.parse(localStorage.getItem("etp-mock") || "[]"); } catch (e) { return []; } }
+function getMockHistory() { try { return JSON.parse(STORE.getItem("etp-mock") || "[]"); } catch (e) { return []; } }
 function lastMockHtml() {
   const h = getMockHistory();
   if (!h.length) return "";

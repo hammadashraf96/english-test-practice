@@ -15,7 +15,7 @@ A free, static practice site for English proficiency test question types.
 - **Extra practice:** Listen and Select, Read Aloud, Listen then Speak, Read then Write
 - **Grammar:** 674 questions in 22 topics (articles, prepositions, phrasal verbs, irregular verbs and more)
 
-Each attempt draws random questions, and best scores are saved in your browser.
+Each attempt draws random questions, and progress is kept only while the tab is open (it's cleared when the tab closes).
 
 The test-style questions are original and written for practice. They are not real exam questions. This project is not affiliated with Duolingo or any testing organization.
 
