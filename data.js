@@ -123,13 +123,120 @@ const DATA = {
     }
   ],
 
+  // Photos: CC0 or public domain, from Wikimedia Commons. Credits are listed on the site.
   writePhoto: [
-    { scene: "🏖️ 👨‍👩‍👧 ☀️ 🪁", hint: "A family at the beach on a sunny day, a child is flying a kite." },
-    { scene: "🏙️ 🌧️ ☂️ 🚕", hint: "A busy city street in the rain, people with umbrellas, taxis." },
-    { scene: "👩‍🍳 🍲 🥕 🔪", hint: "A cook preparing soup with fresh vegetables in a kitchen." },
-    { scene: "📚 🧑‍🎓 💻 ☕", hint: "A student studying in a library with a laptop and coffee." },
-    { scene: "🏔️ 🥾 🎒 🌲", hint: "Hikers walking up a mountain trail through a forest." },
-    { scene: "🎂 🎈 🎁 🥳", hint: "A birthday party with balloons, gifts and a cake." }
+    {
+      "img": "images/hikers.jpg",
+      "hint": "A group of hikers with backpacks walking up a trail through a meadow of flowers.",
+      "artist": "Kevin Bacher (MORA)",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:People_hiking_up_Dead_Horse_Creek_trail_through_flower_meadow_(asters)._(f1fb3232d0a540408001bc437098a9c3).JPG"
+    },
+    {
+      "img": "images/lake-view.jpg",
+      "hint": "A wide view of a lake surrounded by green forested hills under a blue sky.",
+      "artist": "USFS Allegheny National Forest",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Rimrock_Hiking_Trail_-_48698401473.jpg"
+    },
+    {
+      "img": "images/coffee.jpg",
+      "hint": "Someone pouring milk into a cup of coffee and making a heart-shaped pattern.",
+      "artist": "Chevanon Photography",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Close-up_of_Woman_Holding_Coffee_Cup_at_Cafe_(28217840617).jpg"
+    },
+    {
+      "img": "images/cafe-table.jpg",
+      "hint": "A cup of coffee and a small plant on a round table in a café.",
+      "artist": "www.Pixel.la Free Stock Photos",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Menu-coffee-outside-cafe_(24299248986).jpg"
+    },
+    {
+      "img": "images/classroom.jpg",
+      "hint": "A large, bright classroom with long tables, chairs and screens.",
+      "artist": "Mikepascoe",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Physical_Therapy_Teaching_Lab_at_CU_Anschutz_(October_2025).jpg"
+    },
+    {
+      "img": "images/restaurant.jpg",
+      "hint": "A busy restaurant full of people eating and talking under colorful lights.",
+      "artist": "Rudolph.A.Furtado",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:%27SAMOVAR_RESTAURANT%27_in_Jehangir_Art_Gallery..JPG"
+    },
+    {
+      "img": "images/diner.jpg",
+      "hint": "A man sitting at the counter of an old-fashioned diner with a checkered wall.",
+      "artist": "Samsamofvador",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Eating_at_SS.JPG"
+    },
+    {
+      "img": "images/pizza.jpg",
+      "hint": "People sharing a pizza topped with olives and tomatoes.",
+      "artist": "www.Pixel.la Free Stock Photos",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Food-pizza-restaurant-eating_(23958485809).jpg"
+    },
+    {
+      "img": "images/friends-lunch.jpg",
+      "hint": "Friends sharing burgers, fries and drinks at a table, seen from above.",
+      "artist": "Dan Gold danielcgold",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Friends_eating_lunch_in_diner_(Unsplash).jpg"
+    },
+    {
+      "img": "images/riverside.jpg",
+      "hint": "People eating at a riverside restaurant at night, with lights in the trees.",
+      "artist": "Yinan Chen",
+      "license": "Public Domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Gfp-texas-san-antonio-people-eating-by-the-river.jpg"
+    },
+    {
+      "img": "images/construction-team.png",
+      "hint": "Construction workers in hard hats and safety vests looking at plans on a table.",
+      "artist": "StaffingAgency",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Construction_Workers_Staffing.png"
+    },
+    {
+      "img": "images/dog-walk.jpg",
+      "hint": "A couple walking their dog past a large fountain in a city.",
+      "artist": "Marmstrong21",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Couple_walking_dog_at_Buckingham_Fountain.jpg"
+    },
+    {
+      "img": "images/beach-walk.jpg",
+      "hint": "A person walking a dog on a rocky beach, with waves and a forest behind.",
+      "artist": "Olympic National Park",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Visitor_walking_dog_leash_rialto_beach_hikers_c_bubar_march_06-2015_(17184427098).jpg"
+    },
+    {
+      "img": "images/football.jpg",
+      "hint": "Children in colorful shirts playing football on a small pitch.",
+      "artist": "Samson Ssemakadde",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Children_playing_football_after_school.jpg"
+    },
+    {
+      "img": "images/street-plants.jpg",
+      "hint": "A man walking along a city sidewalk lined with potted plants and trees.",
+      "artist": "Fons Heijnsbroek",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:%27Plantage_Kerklaan_photo;_foto_of_Amsterdam_city_with_a_man_walking_over_the_sidewalk_pavement,_full_of_pot_gardens_-_street_photography_in_free_download_photo,_2015_by_Fons_Heijnsbroek.tif"
+    },
+    {
+      "img": "images/road-works.jpg",
+      "hint": "An orange digger working on a city street while a tram crosses a bridge.",
+      "artist": "Fons Heijnsbroek",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:2015_Road_works_and_a_tram_driving_over_the_bridge_Hortusbrug_in_Amsterdam_city_-_free_download_photo_by_Fons_Heijnsbroek.jpg"
+    }
   ],
 
   writing: [

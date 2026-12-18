@@ -375,10 +375,24 @@ function writingTask(id, title, promptHtml, seconds, minWords) {
   $("#submit").onclick = finish;
   startTimer(seconds, finish);
 }
+function photoHtml(p) {
+  return `<img class="photo" src="${p.img}" alt="Photo to describe">
+    <details class="notes"><summary>Need ideas? See a short description</summary><div>${esc(p.hint)}</div></details>`;
+}
+function credits() {
+  stopAll(); window.scrollTo(0, 0);
+  app.innerHTML = `<div class="bar"><button class="btn ghost" onclick="home()">← All sections</button></div>
+    <div class="card"><h2>Photo credits</h2>
+    <p class="meta">Every photo is CC0 or in the public domain, from Wikimedia Commons.</p>
+    <table class="tbl"><tr><th>Photo</th><th>By</th><th>License</th></tr>
+    ${DATA.writePhoto.map(p => `<tr><td><a href="${p.source}" target="_blank" rel="noopener"><img src="${p.img}" alt="" class="thumb"></a></td><td>${esc(p.artist)}</td><td>${esc(p.license)}</td></tr>`).join("")}
+    </table>
+    <p class="meta" style="margin-top:14px">Grammar exercises: <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso, AGPL-3.0.</p></div>`;
+}
 function writePhoto() {
   const p = pick(DATA.writePhoto, 1)[0];
   writingTask("writePhoto", "Write About the Picture",
-    `<p class="meta">Write one or more sentences that describe the scene.</p><div class="scene">${p.scene}</div><p class="meta">Scene: ${esc(p.hint)}</p>`, 60, 25);
+    `<p class="meta">Write one or more sentences that describe the image.</p>${photoHtml(p)}`, 60, 25);
 }
 function readWrite() {
   const p = pick(DATA.writing, 1)[0];
@@ -504,7 +518,7 @@ function speaking() {
 function speakPhoto() {
   const p = pick(DATA.writePhoto, 1)[0];
   speakTask("speakPhoto", "Speak About the Picture",
-    `<p class="meta">Describe the scene out loud. Say who is there, what is happening and what you think about it.</p><div class="scene">${p.scene}</div><p class="meta">Scene: ${esc(p.hint)}</p>`, 20, 90, 120);
+    `<p class="meta">Describe the image out loud. Say who is there, what is happening and what you think about it.</p>${photoHtml(p)}`, 20, 90, 120);
 }
 function listenSpeak() {
   const q = pick(DATA.speaking, 1)[0];

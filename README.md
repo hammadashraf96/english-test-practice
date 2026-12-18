@@ -28,3 +28,5 @@ Edit `data.js`. Each section has its own list.
 ## Credits and license
 
 The grammar exercises in `grammar.js` are adapted from [English-exercises](https://github.com/Areso/English-exercises) by Areso, licensed under the GNU AGPL v3.0. This whole project is therefore also licensed under the [GNU AGPL v3.0](LICENSE).
+
+Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photographer and source link is listed on the site's photo credits page (link in the footer).
