@@ -10,15 +10,15 @@ const read = f => fs.readFileSync(f, "utf8");
 const DATA = new Function(read("data.js") + read("data2.js") + read("listening.js") + read("data3.js") + "; return DATA;")();
 const audioId = new Function(read("speech.js").match(/function audioId[\s\S]*?\n}/)[0] + "; return audioId;")();
 
-const VOICES = ["af_heart", "am_michael", "bf_emma", "bm_george", "af_bella", "am_fenrir"];
+const VOICES = ["af_heart", "am_michael", "af_sarah", "am_puck", "af_bella", "am_fenrir"];
 const clips = new Map();
 const add = (text, voice, speed = 0.95) => { if (!clips.has(text)) clips.set(text, { text, voice, speed, id: audioId(text) }); };
 DATA.listening.forEach(sc => {
   add(sc.context, sc.voice === "af_heart" ? "am_michael" : "af_heart");
   sc.turns.forEach(t => t.say && add(t.say, sc.voice));
 });
-DATA.convoNext.forEach(s => add(s, "bf_emma"));
-DATA.convo.forEach(c => [DATA.convoIntro(c.topic), DATA.convoSwitch(c.topic), ...c.questions].forEach(s => add(s, "bf_emma")));
+DATA.convoNext.forEach(s => add(s, "af_sarah"));
+DATA.convo.forEach(c => [DATA.convoIntro(c.topic), DATA.convoSwitch(c.topic), ...c.questions].forEach(s => add(s, "af_sarah")));
 Object.values(DATA.listenLevels).forEach(l => l.forEach((s, i) => add(s, VOICES[i % VOICES.length])));
 DATA.speaking.forEach((s, i) => add(s, VOICES[i % VOICES.length]));
 DATA.readAloud.forEach((s, i) => add(s, VOICES[i % VOICES.length]));
@@ -29,11 +29,12 @@ const list = [...clips.values()];
 if (new Set(list.map(c => c.id)).size !== list.length) throw new Error("Two texts share an id");
 if (process.argv.includes("--list")) { console.log(JSON.stringify(list)); process.exit(0); }
 
-async function make(c) {
+async function make(c, tries = 3) {
   const out = `audio/${c.id}.mp3`;
   if (fs.existsSync(out)) return 0;
   const r = await fetch(API + "/v1/audio/speech", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model: "kokoro", input: c.text, voice: c.voice, speed: c.speed, response_format: "wav", stream: false }) });
+  if (!r.ok && tries > 1) { await new Promise(ok => setTimeout(ok, 1500)); return make(c, tries - 1); }
   if (!r.ok) throw new Error(`${r.status} for "${c.text}"`);
   const wav = Buffer.from(await r.arrayBuffer());
   await new Promise((ok, bad) => {

@@ -159,7 +159,7 @@ DATA.interactive.push(
 // Part 2: options[0] is always the best reply; a turn with no "say" means you speak first.
 DATA.listening = [
   {
-    with: "prof", role: "Professor", voice: "bm_george",
+    with: "prof", role: "Professor", voice: "am_puck",
     context: "You are a biology student. You received a lower grade than you expected on your lab report. You visit your professor during office hours to find out how to improve your next one.",
     complete: [
       { stem: "I'm studying", model: "biology", ideas: [["biology"]] },
@@ -229,7 +229,7 @@ DATA.listening = [
     keywords: ["classmate", "partner", "presentation", "renewable", "energy", "wind", "solar", "slides", "minutes", "practice", "wednesday", "thursday", "tuesday", "conclusion", "divided", "split"],
   },
   {
-    with: "prof", role: "Professor", voice: "bf_emma",
+    with: "prof", role: "Professor", voice: "af_sarah",
     context: "You are writing an essay for your literature class. The essay is due on Friday, but your computer broke and you lost most of your work. You go to your professor to explain the problem and ask for more time.",
     complete: [
       { stem: "I'm writing an essay for my", model: "literature class", ideas: [["literature"], ["class", "course"]] },
@@ -294,7 +294,7 @@ DATA.tips = {
   "Read and Select": { tips: ["Go with your first reaction. If you know what the word means, choose Yes. If you don't, choose No.", "Always answer: running out of time counts as wrong."] },
   "Fill in the Blanks": { tips: ["The missing word always carries meaning: a noun, verb, adjective or adverb.", "Check the ending it needs: plural, -ed, -ing or -ly.", "Spelling has to be exact, so use any spare seconds to check it."], link: "SQxc4mzinOo" },
   "Read and Complete": { tips: ["Read the title, the first sentence and the last sentence before you type. They're always complete and give you the topic.", "Do the short grammar words first (the, is, and, of).", "Look for words that appear more than once.", "Each word is marked separately, so never leave one empty."], link: "SQxc4mzinOo" },
-  "Listen and Type": { tips: ["Use all three plays: write, fill the gaps, then check.", "Start with a capital letter and end with a full stop or question mark. Punctuation counts.", "Listen for small endings, such as \"like\" and \"liked\".", "Contractions are fine either way: \"I'd\" or \"I would\"."] },
+  "Listen and Type": { tips: ["Use all three plays: write, fill the gaps, then check.", "Type something for every word. A missing word costs more than a misspelled one.", "Start with a capital letter and end with a full stop or question mark. Punctuation counts.", "Listen for small endings, such as \"like\" and \"liked\".", "Contractions are fine either way: \"I'd\" or \"I would\"."] },
   "Interactive Reading": { tips: ["One clock covers all five parts, so don't spend it all on the first.", "For the missing sentence, read the sentence before the gap and the one after it.", "Highlight only the words that answer the question. Extra words cost points.", "For the idea and the title, cross out the options that are wrong."] },
   "Interactive Listening": { tips: ["Spend about two minutes on Part 1. The same clock covers the conversation.", "The sentences usually follow the order of the scenario.", "In the conversation, each line plays once. Listen hardest to how it ends.", "Before you continue to the summary, read the whole conversation again.", "Summary plan: who you spoke to and why, the main suggestions, and what you agreed to do."], phrases: ["I spoke to my professor about…", "My classmate suggested that…", "In the end, we agreed to…"], link: "_soJ_eAqUbk" },
   "Write About the Photo": { tips: ["There's no planning time, so start the same way every time.", "Cover three things: the whole scene, the action, then where things are.", "Finish with a guess about what's happening, and leave ten seconds to check."], phrases: ["This is an image of…", "In the background, there is…", "It looks as though…"], link: "eRspX-kJ_Tg" },

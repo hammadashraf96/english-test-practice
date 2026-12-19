@@ -14,6 +14,7 @@
 - **Practice one question type at a time,** with new questions on every attempt.
 - **Listen and Type practice** with 120 sentences in four levels, including a test-style set with contractions and questions, replay at normal or slow speed, and a review list of the ones you missed.
 - **Interactive Listening and Interactive Speaking like the real test:** finish the situation, reply in a conversation where each line plays once, then summarize it; and answer six spoken questions on two topics, with no replays.
+- **Screens laid out like the real test:** timer on top, one instruction in the middle, Continue at the bottom, letter boxes for missing letters, and the passage beside each reading question.
 - **Adaptive Fill in the Blanks** that gets harder as you improve.
 - **Score-higher tips** on every current task, with links to free lessons.
 - **674 grammar questions** in 22 topics: articles, prepositions, phrasal verbs, irregular verbs and more.
@@ -33,7 +34,7 @@
 - **Speaking:** Read, Then Speak, Speak About the Photo, Interactive Speaking, Speaking Sample
 - **Extra practice (older formats):** Listen and Select, Read Aloud, Listen then Speak, Read then Write
 
-Listening tasks play natural voices, American and British, made ahead of time with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). If a clip can't load, the browser's own voice is used. Speaking tasks are transcribed by [Whisper](https://github.com/openai/whisper) running inside your browser, so recordings never leave your device. The model downloads once, the first time you open a speaking task or the mock test (about 77 MB, or 41 MB on phones). If it can't load, the browser's own speech recognition is used where there is one. In some browsers, that fallback sends audio to the browser maker.
+Listening tasks play natural American voices made ahead of time with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). If a clip can't load, the browser's own voice is used. Speaking tasks are transcribed by [Whisper](https://github.com/openai/whisper) running inside your browser, so recordings never leave your device. The model downloads once, the first time you open a speaking task or the mock test (about 77 MB, or 41 MB on phones). If it can't load, the browser's own speech recognition is used where there is one. In some browsers, that fallback sends audio to the browser maker.
 
 ## How scoring works
 

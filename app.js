@@ -51,6 +51,7 @@ const norm = s => s.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^a-z
 const wordCount = s => (s.trim().match(/\S+/g) || []).length;
 
 function stopAll() {
+  timerLabel("");
   clearInterval(timerId); timerId = null;
   if (recog) { recog.abort(); recog = null; }
   stopSpeech();
@@ -64,10 +65,11 @@ function endRecording() {
   return r ? r.stop() : Promise.resolve(null);
 }
 
-function startTimer(seconds, onEnd) {
+function startTimer(seconds, onEnd, label = "for this question") {
   clearInterval(timerId);
   let left = seconds;
   const el = $(".timer");
+  timerLabel(label);
   const draw = () => {
     if (!el) return;
     el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
@@ -79,6 +81,7 @@ function startTimer(seconds, onEnd) {
     if (left <= 0) { clearInterval(timerId); timerId = null; onEnd(); }
   }, 1000);
 }
+function timerLabel(t) { const l = $("#tfor"); if (l) l.textContent = t; }
 
 // Progress lasts only while this tab is open (sessionStorage), and is gone when the tab closes.
 const STORE = window.sessionStorage;
@@ -91,16 +94,56 @@ function saveScore(id, pct, parts) {
   if (best[id] === undefined || pct > best[id]) { best[id] = pct; STORE.setItem("etp-best", JSON.stringify(best)); }
 }
 
-function shell(title, inner) {
+// The task screen follows the layout of the real test: timer on top, instruction in the middle, button bar below.
+const HEADS = {
+  "Read and Select": "Is this a real English word?", "Fill in the Blanks": "Complete the sentence with the correct word",
+  "Read and Complete": "Complete the text with the correct words", "Listen and Type": "Type what you hear",
+  "Read Aloud": "Record yourself saying the statement below", "Interactive Speaking": "Listen to the question, then record your answer",
+};
+function shell(title, inner, head) {
+  const isResult = /^\s*<div class="result/.test(inner);
+  const h = isResult ? title : head ?? HEADS[title] ?? title;
+  document.body.classList.add("exam");
   app.innerHTML = `
     <div class="bar">
-      ${MOCK ? `<button class="btn ghost" onclick="exitMock()">✕ Exit test</button>` : `<a class="btn ghost" href="#/practice">← Section practice</a>`}
-      ${MOCK ? `<span class="mocktag">Task ${MOCK.step + 1} of ${MOCK_STEPS.length}</span>` : ""}
+      <span class="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-3M9 2h6"/></svg><span class="timer">0:00</span><span id="tfor"></span></span>
       <span class="progress" id="progress"></span>
-      <span class="timer">0:00</span>
+      <span class="barend">${MOCK ? `<span class="mocktag">Task ${MOCK.step + 1} of ${MOCK_STEPS.length}</span>
+        <button class="exit" onclick="exitMock()">✕ Exit test</button>` : `<span class="taskname">${title}</span><a class="exit" href="#/practice" aria-label="Close and go to section practice">✕</a>`}</span>
     </div>
-    <div class="card"><h2>${title}</h2>${inner}${tipsHtml(title)}</div>`;
+    <div class="stage"><div class="card">${h ? `<h2 id="head">${h}</h2>` : ""}${inner}${tipsHtml(title)}</div></div>
+    <div class="foot"><span class="brand">English Test <b>Practice</b></span><div id="dock"></div></div>`;
+  if (isResult) $(".bar").classList.add("still");
+  dock();
 }
+// Keeps the current buttons in the bottom bar, wherever the task code puts them.
+function dock() {
+  const bay = $("#dock"); if (!bay) return;
+  const rows = [...app.querySelectorAll(".card .actions:not(.inline)")];
+  if (!rows.length) return;
+  const focus = document.activeElement;
+  rows.slice(0, -1).forEach(r => r.remove());
+  const row = rows[rows.length - 1];
+  bay.replaceChildren(row);
+  const go = row.querySelector("#submit");
+  if (go) go.classList.toggle("idle", !!app.querySelector(".stage textarea, .stage input, .stage select"));
+  if (focus && focus !== document.body && row.contains(focus)) focus.focus();
+}
+new MutationObserver(dock).observe(app, { childList: true, subtree: true });
+["input", "change", "click"].forEach(ev => app.addEventListener(ev, e => {
+  if (e.target.closest(".stage") && e.target.matches("input, textarea, select, .hl span")) { const go = $("#submit"); if (go) go.classList.remove("idle"); }
+}));
+// Moves to the next gap when one is full, and back on Backspace.
+function letterBoxes() {
+  const list = [...app.querySelectorAll(".cloze input")];
+  list.forEach((inp, i) => {
+    inp.addEventListener("input", () => { if (inp.value.length >= inp.maxLength && list[i + 1]) list[i + 1].focus(); });
+    inp.addEventListener("keydown", e => { if (e.key === "Backspace" && !inp.value && list[i - 1]) { e.preventDefault(); list[i - 1].focus(); } });
+  });
+}
+const SPK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const cells = t => [...t].map(c => `<i>${esc(c)}</i>`).join("");
+const gapWord = (given, missing, attrs) => `<span class="gapword">${cells(given)}<input ${attrs} maxlength="${missing}" style="--n:${missing}" aria-label="${missing} missing letters" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></span>`;
 function tipsHtml(title) {
   const t = DATA.tips[title];
   if (MOCK || !t) return "";
@@ -141,12 +184,16 @@ function diffTokens(t, u) {
     for (let j = u.length - 1; j >= 0; j--)
       dp[i][j] = t[i] === u[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
   let i = 0, j = 0, html = [];
+  const missing = [], extra = [];
   while (i < t.length || j < u.length) {
     if (i < t.length && j < u.length && t[i] === u[j]) { html.push(`<span class="ok">${esc(t[i])}</span>`); i++; j++; }
-    else if (j < u.length && (i >= t.length || dp[i][j + 1] >= dp[i + 1][j])) { html.push(`<span class="no">${esc(u[j])}</span>`); j++; }
-    else { html.push(`<span class="add">${esc(t[i])}</span>`); i++; }
+    else if (j < u.length && (i >= t.length || dp[i][j + 1] >= dp[i + 1][j])) { html.push(`<span class="no">${esc(u[j])}</span>`); extra.push(u[j]); j++; }
+    else { html.push(`<span class="add">${esc(t[i])}</span>`); missing.push(t[i]); i++; }
   }
-  return { pct: Math.round((2 * dp[0][0]) / (t.length + u.length || 1) * 100), html: `<div class="diff">${html.join(" ")}</div>` };
+  // A mistyped word costs less than a missing one, as in the test.
+  let near = 0;
+  missing.forEach(m => { const k = m.length < 4 ? -1 : extra.findIndex(x => editDistance(m, x) <= (m.length >= 7 ? 2 : 1)); if (k >= 0) { near += 0.75; extra.splice(k, 1); } });
+  return { pct: Math.round((2 * (dp[0][0] + near)) / (t.length + u.length || 1) * 100), html: `<div class="diff">${html.join(" ")}</div>` };
 }
 
 // ---------- Pages and navigation ----------
@@ -322,7 +369,7 @@ function wordSelectRound(id, title, instructions, seconds, count, audio) {
     <div class="words">${items.map((it, i) => `
       <button class="word" data-i="${i}">${audio ? `🔊 ${i + 1}` : esc(it.w)}</button>`).join("")}
     </div>
-    <div class="actions"><button class="btn" id="submit">Submit</button></div>
+    <div class="actions"><button class="btn" id="submit">Continue</button></div>
     <div id="out"></div>`);
   const sel = new Set();
   app.querySelectorAll(".word").forEach(b => b.onclick = () => {
@@ -372,13 +419,13 @@ function cloze() {
     gap = true;
     const keep = Math.ceil(tok.length / 2), missing = tok.slice(keep);
     blanks.push(missing);
-    return `${esc(tok.slice(0, keep))}<input data-b="${blanks.length - 1}" maxlength="${missing.length}" style="width:${missing.length + 1.6}ch" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+    return gapWord(tok.slice(0, keep), missing.length, `data-b="${blanks.length - 1}"`);
   }).join("");
   shell("Read and Complete", `
-    <p class="meta">Type the missing letters to complete the text below.</p>
     <div class="cloze"><h3>${esc(title)}</h3>${esc(first)}${html}${esc(last)}</div>
-    <div class="actions"><button class="btn" id="submit">Submit</button></div>
+    <div class="actions"><button class="btn" id="submit">Continue</button></div>
     <div id="out"></div>`);
+  letterBoxes(); $(".cloze input").focus();
   let done = false;
   const finish = () => {
     if (done) return; done = true; stopAll();
@@ -426,8 +473,8 @@ function listenMenu() {
     <div class="grid">
       ${Object.entries(LISTEN_LEVELS).map(([id, l]) => tile(id, l.name, `${l.desc}. ${DATA.listenLevels[id].length} sentences, 10 per round.`)).join("")}
       ${tile("mixed", "Mixed", "2 easy, 2 medium and 2 hard, getting harder as you go.")}
-    </div>`);
-  $(".timer").style.display = "none";
+    </div>`, "Choose a level");
+  $(".clock").style.visibility = "hidden";
 }
 function listenPractice(level) {
   stopAll();
@@ -454,16 +501,16 @@ function listenType(items, level) {
     const target = items[idx];
     let plays = 2; // replays left after the automatic first play
     shell("Listen and Type", `
-      <p class="meta">Type the statement that you hear. It plays by itself once, then you can replay it 2 more times.</p>
-      <button class="btn ghost" id="play">🔊 Replay (2 left)</button>
-      <div style="margin-top:14px"><textarea id="ans" style="min-height:150px" placeholder="Type what you hear" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
-      <div class="actions"><button class="btn" id="submit">Submit</button></div>
+      <button class="playbig" id="play" aria-label="Replay the sentence">${SPK}</button>
+      <div class="plays" id="plays">Replays left: 2</div>
+      <div><textarea id="ans" style="min-height:150px" placeholder="Your response" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
+      <div class="actions"><button class="btn" id="submit">Continue</button></div>
       <div id="out"></div>`);
     $("#progress").textContent = `Question ${idx + 1} of ${items.length}`;
     $("#play").onclick = () => {
       if (plays <= 0) return;
       plays--; speak(target);
-      $("#play").textContent = `🔊 Replay (${plays} left)`;
+      $("#plays").textContent = `Replays left: ${plays}`;
       if (!plays) $("#play").disabled = true;
       $("#ans").focus();
     };
@@ -561,9 +608,8 @@ function readSelect(count = 15 + Math.floor(Math.random() * 4)) {
   const show = () => {
     if (idx >= items.length) return done();
     shell("Read and Select", `
-      <p class="meta">Is this a real English word? You have 5 seconds for each word.</p>
       <div class="bigword">${esc(items[idx].w)}</div>
-      <div class="actions center"><button class="btn" id="yes">Yes, it's real</button><button class="btn ghost" id="no">No</button></div>`);
+      <div class="yesno"><button id="yes"><b>✓</b>Yes</button><button id="no"><b>✕</b>No</button></div>`);
     $("#progress").textContent = `Word ${idx + 1} of ${items.length}`;
     const answer = v => { if (answers.length > idx) return; answers.push(v); clearInterval(timerId); idx++; show(); };
     $("#yes").onclick = () => answer(true);
@@ -611,10 +657,8 @@ function fillBlank(n = 8) {
     const given = it.w.slice(0, show), rest = it.w.slice(show);
     const [before, after] = it.s.split("{}");
     shell("Fill in the Blanks", `
-      <p class="meta">Type the missing letters to complete the sentence.</p>
-      <div class="cloze big">${esc(before)}<b>${esc(given)}</b><input id="ans" maxlength="${rest.length}" style="width:${rest.length + 1.6}ch" autocomplete="off" spellcheck="false">${esc(after)}</div>
-      <div class="meta">${rest.length} letters missing</div>
-      <div class="actions"><button class="btn" id="submit">Submit</button></div>
+      <div class="cloze big">${esc(before)}${gapWord(given, rest.length, 'id="ans"')}${esc(after)}</div>
+      <div class="actions"><button class="btn" id="submit">Continue</button></div>
       <div id="out"></div>`);
     $("#progress").textContent = `Sentence ${idx + 1} of ${items.length}`;
     let done = false;
@@ -644,9 +688,6 @@ function interactive(kind) {
   const seconds = it.blanks.length > 3 ? 480 : 420;
   const orders = it.blanks.map(b => shuffle(b.options.map((o, i) => i)));
   const sOrder = shuffle(it.sentence.options.map((o, i) => i));
-  const passage1 = esc(it.passage).replace(/\{(\d)\}/g, (_, n) =>
-    `<select data-b="${n}"><option value="">Select a word</option>${orders[n].map(i => `<option value="${i}">${esc(it.blanks[n].options[i])}</option>`).join("")}</select>`)
-    .replace("{S}", `<span class="gap wide">[missing sentence]</span>`);
   // Full text for the highlight part: gaps filled with the right words and the right sentence.
   const full = it.passage.replace(/\{(\d)\}/g, (_, n) => it.blanks[n].options[it.blanks[n].answer]).replace("{S}", it.sentence.options[it.sentence.answer]);
   const tokens = full.split(/\s+/);
@@ -657,75 +698,73 @@ function interactive(kind) {
     for (let i = 0; i + ans.length <= tokens.length && from < 0; i++) if (ans.every((w, j) => bare(tokens[i + j]) === w)) from = i;
     return { q: h.q, from, to: from + ans.length - 1, a: -1, b: -1 };
   });
-  const radios = (name, obj) => shuffle(obj.options.map((o, i) => i)).map(i => `<label><input type="radio" name="${name}" value="${i}"> ${esc(obj.options[i])}</label>`).join("");
-  shell("Interactive Reading", `
-    <p class="meta"><b>Part 1 · Complete the sentences.</b> Choose the best word for each gap.</p>
-    <div class="passage">${passage1}</div>
-    <p class="meta part"><b>Part 2 · Complete the passage.</b> Which sentence best fills the missing sentence?</p>
-    <div class="choices">${radios("s", it.sentence)}</div>
-    <div class="actions" id="contwrap"><button class="btn" id="cont">Continue to parts 3–5 →</button></div>
-    <div id="later" hidden>
-    ${hl.map((h, n) => `<p class="meta part"><b>Part 3 · Highlight the answer (${n + 1} of 2).</b> ${esc(h.q)} Click the first word and then the last word of the answer.</p>
-    <div class="passage hl" data-h="${n}">${tokens.map((t, i) => `<span data-i="${i}">${esc(t)}</span>`).join(" ")}</div>`).join("")}
-    <p class="meta part"><b>Part 4 · Identify the idea.</b> Which sentence best sums up the passage?</p>
-    <div class="choices">${radios("m", it.mainIdea)}</div>
-    <p class="meta part"><b>Part 5 · Title the passage.</b> Select the best title.</p>
-    <div class="choices">${radios("t", it.titles)}</div>
-    <div class="actions"><button class="btn" id="submit">Submit</button></div>
-    </div>
-    <div id="out"></div>`);
-  // Parts 1-2 lock when you continue, so parts 3-5 (which show the full text) can't give answers away.
-  const reveal = () => {
-    app.querySelectorAll("select, input[name=s]").forEach(el => el.disabled = true);
-    $("#contwrap").remove(); $("#later").hidden = false;
+  const T = "Interactive Reading", total = 6, chosen = it.blanks.map(() => -1), picked = { s: -1, m: -1, t: -1 };
+  const choices = { s: [sOrder, it.sentence], m: [shuffle(it.mainIdea.options.map((o, i) => i)), it.mainIdea], t: [shuffle(it.titles.options.map((o, i) => i)), it.titles] };
+  let step = 0, left = seconds;
+  const right = n => it.blanks[n].options[it.blanks[n].answer];
+  // Step 1 shows your words in the gaps. Later steps show the finished text, as in the test, and you can't go back.
+  const passageHtml = () => step >= 2
+    ? `<span class="${step < 4 ? "hl" : ""}">${tokens.map((t, i) => `<span data-i="${i}">${esc(t)}</span>`).join(" ")}</span>`
+    : esc(it.passage).replace(/\{(\d)\}/g, (_, n) => step ? esc(right(n)) : `<span class="slot" data-slot="${n}"><sup>${+n + 1}</sup><b></b></span>`).replace("{S}", `<span class="slot wide${step ? " now" : ""}"></span>`);
+  const radio = k => `<div class="choices">${choices[k][0].map(i => `<label><input type="radio" name="${k}" value="${i}"> <span>${esc(choices[k][1].options[i])}</span></label>`).join("")}</div>`;
+  const ask = [
+    () => `<h3>Select the best option for each missing word</h3>${it.blanks.map((b, n) => `<label class="pickrow"><em>${n + 1}</em><select data-b="${n}" aria-label="Word ${n + 1}"><option value="">Select a word</option>${orders[n].map(i => `<option value="${i}">${esc(b.options[i])}</option>`).join("")}</select></label>`).join("")}`,
+    () => `<h3>Select the best sentence to complete the passage</h3>${radio("s")}`,
+    ...hl.map(h => () => `<h3>Highlight text in the passage to answer the question below</h3><p>${esc(h.q)}</p><div class="gotbox" id="got">Click the first and the last word of the answer</div>`),
+    () => `<h3>Select the idea that is expressed in the passage</h3>${radio("m")}`,
+    () => `<h3>Select the best title for the passage</h3>${radio("t")}`,
+  ];
+  const keep = () => {
+    app.querySelectorAll(".ask select").forEach(x => { if (x.value !== "") chosen[+x.dataset.b] = +x.value; });
+    const r = app.querySelector(".ask input:checked"); if (r) picked[r.name] = +r.value;
   };
-  $("#cont").onclick = reveal;
-  let done = false;
-  app.querySelectorAll(".hl").forEach(box => {
-    const h = hl[+box.dataset.h], spans = [...box.querySelectorAll("span")];
-    spans.forEach((sp, i) => sp.onclick = () => {
-      if (done) return;
-      if (h.a < 0 || h.b !== h.a) h.a = h.b = i; else h.b = i;
-      spans.forEach((x, j) => x.classList.toggle("on", j >= Math.min(h.a, h.b) && j <= Math.max(h.a, h.b)));
-    });
-  });
-  const finish = () => {
-    if (done) return;
-    if ($("#contwrap")) reveal();
-    done = true; stopAll();
-    let correct = 0;
-    const max = it.blanks.length + 5;
-    app.querySelectorAll("select").forEach(s => {
-      const b = it.blanks[+s.dataset.b];
-      s.disabled = true;
-      if (s.value !== "" && +s.value === b.answer) { s.classList.add("good"); correct++; }
-      else { s.classList.add("bad"); s.insertAdjacentHTML("afterend", ` <span class="fix">${esc(b.options[b.answer])}</span>`); }
-    });
-    const mark = (name, answer) => {
-      let ok = false;
-      app.querySelectorAll(`input[name=${name}]`).forEach(r => {
-        r.disabled = true;
-        if (+r.value === answer) r.parentElement.classList.add("good");
-        else if (r.checked) r.parentElement.classList.add("bad");
-        if (r.checked && +r.value === answer) ok = true;
+  const showStep = () => {
+    shell(T, `<div class="split"><section class="pane"><h5>Passage</h5><div class="passage">${passageHtml()}</div></section><section class="ask">${ask[step]()}</section></div>
+      <div class="actions"><button class="btn" id="submit">Continue</button></div>`, "");
+    $(".stage").classList.add("wide");
+    $(".timer").textContent = clock(left);
+    timerLabel(`for ${total - step} question${step === total - 1 ? "" : "s"}`);
+    app.querySelectorAll(".ask select").forEach(x => x.onchange = () => { $(`[data-slot="${x.dataset.b}"] b`).textContent = x.value === "" ? "" : it.blanks[+x.dataset.b].options[+x.value]; });
+    if (step === 2 || step === 3) {
+      const h = hl[step - 2], spans = [...app.querySelectorAll(".hl span")];
+      spans.forEach((sp, i) => sp.onclick = () => {
+        if (h.a < 0 || h.b !== h.a) h.a = h.b = i; else h.b = i;
+        const lo = Math.min(h.a, h.b), hi = Math.max(h.a, h.b);
+        spans.forEach((x, j) => x.classList.toggle("on", j >= lo && j <= hi));
+        $("#got").textContent = tokens.slice(lo, hi + 1).join(" "); $("#got").classList.add("full");
       });
-      if (ok) correct++;
-    };
-    mark("s", it.sentence.answer); mark("m", it.mainIdea.answer); mark("t", it.titles.answer);
+    }
+    $("#submit").onclick = () => { keep(); step++; step < total ? showStep() : finish(); };
+  };
+  const finish = () => {
+    stopAll();
+    const rows = [], max = it.blanks.length + 5;
+    let points = 0;
+    const add = (q, yours, answer, p) => { points += p; rows.push(`<tr><td>${esc(q)}</td><td>${yours ? esc(yours) : "<i>no answer</i>"}</td><td>${p === 1 ? "✓" : esc(answer)}</td><td>${Math.round(p * 100)}%</td></tr>`); };
+    it.blanks.forEach((b, n) => add(`Word ${n + 1}`, b.options[chosen[n]], right(n), +(chosen[n] === b.answer)));
+    add("Missing sentence", it.sentence.options[picked.s], it.sentence.options[it.sentence.answer], +(picked.s === it.sentence.answer));
     // Highlights earn part marks: how closely your selection matches the answer.
-    hl.forEach((h, n) => {
+    hl.forEach(h => {
       const lo = Math.min(h.a, h.b), hi = Math.max(h.a, h.b);
-      if (h.a >= 0) correct += Math.max(0, Math.min(hi, h.to) - Math.max(lo, h.from) + 1) / (Math.max(hi, h.to) - Math.min(lo, h.from) + 1);
-      app.querySelectorAll(`.hl[data-h="${n}"] span`).forEach((sp, i) => { if (i >= h.from && i <= h.to) sp.classList.add("ans"); });
+      const p = h.a < 0 ? 0 : Math.max(0, Math.min(hi, h.to) - Math.max(lo, h.from) + 1) / (Math.max(hi, h.to) - Math.min(lo, h.from) + 1);
+      add(h.q, h.a < 0 ? "" : tokens.slice(lo, hi + 1).join(" "), tokens.slice(h.from, h.to + 1).join(" "), p);
     });
-    const pct = Math.round(correct / max * 100);
-    $("#submit").disabled = true;
-    $("#out").innerHTML = resultBox(pct, `${Math.round(correct * 10) / 10} of ${max} points. In Part 3 the correct answers are underlined in green, and a close match earns part of the point.`) +
-      `<div class="actions"><button class="btn" onclick="openSection('interactive')">Another passage</button></div>`;
+    add("Main idea", it.mainIdea.options[picked.m], it.mainIdea.options[it.mainIdea.answer], +(picked.m === it.mainIdea.answer));
+    add("Title", it.titles.options[picked.t], it.titles.options[it.titles.answer], +(picked.t === it.titles.answer));
+    const pct = Math.round(points / max * 100);
+    shell(T, resultBox(pct, `${Math.round(points * 10) / 10} of ${max} points. A close highlight earns part of the point.`) +
+      `<table class="tbl"><tr><th>Question</th><th>Your answer</th><th>Correct answer</th><th></th></tr>${rows.join("")}</table>
+       <h3>The full passage</h3><div class="passage">${esc(full)}</div>
+       <div class="actions"><button class="btn" onclick="openSection('interactive')">Another passage</button></div>`);
+    $(".timer").textContent = "done";
     saveScore("interactive", pct);
   };
-  $("#submit").onclick = finish;
-  startTimer(seconds, finish);
+  showStep();
+  timerId = setInterval(() => {
+    left--;
+    const el = $(".timer"); el.textContent = clock(left); el.classList.toggle("low", left <= 10);
+    if (left <= 0) { keep(); finish(); }
+  }, 1000);
 }
 
 // ---------- Interactive Listening ----------
@@ -752,7 +791,7 @@ function interactiveListening(who) {
   let turn = 0, correct = 0, left = 390, stage = 1; // 6 min 30 s for parts 1 and 2 together
   let filled = sc.complete.map(() => "");
   const log = [];
-  const showClock = () => { const el = $(".timer"); if (el) { el.textContent = clock(left); el.classList.toggle("low", left <= 10); } };
+  const showClock = () => { timerLabel(stage === 1 ? "for parts 1 and 2" : `for ${Math.max(1, sc.turns.length - turn)} question${sc.turns.length - turn > 1 ? "s" : ""}`); const el = $(".timer"); if (el) { el.textContent = clock(left); el.classList.toggle("low", left <= 10); } };
   const keepAnswers = () => app.querySelectorAll(".lc input").forEach((inp, i) => filled[i] = inp.value);
   timerId = setInterval(() => {
     left--; showClock();
@@ -760,10 +799,10 @@ function interactiveListening(who) {
   }, 1000);
 
   shell(T, `
-    <p class="meta"><b>Part 1 · Listen and complete.</b> Listen to the situation and finish the sentences. You can play it as many times as you like, but Parts 1 and 2 share one clock.</p>
-    <button class="btn ghost" id="play">🔊 Play the situation</button>
+    <button class="playbig" id="play" aria-label="Play the situation">${SPK}</button>
+    <div class="plays">Play as often as you like</div>
     <div class="lc">${sc.complete.map(c => `<label>${esc(c.stem)} <input class="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Finish the sentence"></label>`).join("")}</div>
-    <div class="actions"><button class="btn" id="submit">Continue to the conversation →</button></div>`);
+    <div class="actions"><button class="btn" id="submit">Continue</button></div>`, "Listen to the scenario and complete the sentences");
   showClock();
   $("#play").onclick = () => speak(sc.context);
   speak(sc.context);
@@ -772,23 +811,24 @@ function interactiveListening(who) {
   function showTurn() {
     const over = turn >= sc.turns.length;
     const t = sc.turns[turn];
-    const head = `<p class="meta"><b>Part 2 · Listen and respond.</b> ${over ? "" : "Each line plays only once."}</p><p class="meta"><b>Situation:</b> ${esc(sc.context)}</p><div class="chat">${log.join("")}`;
+    const H2 = "Participate in a conversation about this scenario", face = sc.with === "prof" ? "🧑‍🏫" : "🧑‍🎓";
+    const head = `<p class="scenario">${esc(sc.context)}</p><div class="chat">${log.join("")}`;
     if (over) {
       shell(T, `${head}</div>
         <p class="meta part">The conversation is over. Read it again while you still have time: next, you have 75 seconds to summarize it, and you won't be able to see it.</p>
-        <div class="actions"><button class="btn" id="submit">Continue to the summary →</button></div>`);
+        <div class="actions"><button class="btn" id="submit">Continue</button></div>`, H2);
       showClock();
       $("#submit").onclick = summary;
       return;
     }
     const order = shuffle(t.options.map((o, i) => i));
-    shell(T, `${head}${t.say ? `<div class="bubble them">🔊 <i>${esc(sc.role)} is speaking…</i></div>` : ""}</div>
-      <p class="meta part">${t.say ? "Select the best response." : "Select the best way to start the conversation."}</p>
-      <div class="choices">${order.map(i => `<label><input type="radio" name="r" value="${i}"> ${esc(t.options[i])}</label>`).join("")}</div>
-      <div class="actions"><button class="btn" id="submit">Submit</button></div>`);
+    shell(T, `${head}${t.say ? `<div class="says"><span class="face">${face}</span><span class="voice">${SPK}${"<i></i>".repeat(14)}</span></div><div class="once">Plays once</div>` : ""}</div>
+      <h3>${t.say ? "Select the best response" : "Select the best way to start the conversation"}</h3>
+      <div class="choices">${order.map(i => `<label><input type="radio" name="r" value="${i}"> <span>${esc(t.options[i])}</span></label>`).join("")}</div>
+      <div class="actions"><button class="btn" id="submit">Continue</button></div>`, H2);
     $("#progress").textContent = `Turn ${turn + 1} of ${sc.turns.length}`;
     showClock();
-    if (t.say) speak(t.say);
+    if (t.say) { const v = $(".voice"); v.classList.add("on"); Promise.resolve(speak(t.say)).then(() => v.classList.remove("on")); $(".says").scrollIntoView({ block: "center" }); }
     $("#submit").onclick = () => {
       const r = app.querySelector("input[name=r]:checked");
       if (!r) { alert("Choose a response first."); return; }
@@ -803,11 +843,10 @@ function interactiveListening(who) {
     if (stage === 3) return; stage = 3;
     stopAll();
     shell(T, `
-      <p class="meta"><b>Part 3 · Summarize the conversation</b> you just had, in writing. You have 75 seconds.</p>
-      <textarea id="ans" placeholder="Summarize the conversation…" spellcheck="false" style="min-height:130px"></textarea>
+      <textarea id="ans" placeholder="Your response" spellcheck="false" style="min-height:130px"></textarea>
       <div class="meta" id="wc">0 words · aim for two or three sentences</div>
-      <div class="actions"><button class="btn" id="submit">Submit</button></div>
-      <div id="out"></div>`);
+      <div class="actions"><button class="btn" id="submit">Continue</button></div>
+      <div id="out"></div>`, "Summarize the conversation you just had in 75 seconds");
     const ta = $("#ans"); ta.focus();
     ta.oninput = () => $("#wc").textContent = `${wordCount(ta.value)} words · aim for two or three sentences`;
     let fin = false;
@@ -858,13 +897,12 @@ function interactiveSpeaking() {
     }
     const { text, before } = list[q], qi = q;
     shell("Interactive Speaking", `
-      <p class="meta">Listen to the question, then record your answer. Each question plays only once, and you have 35 seconds from the moment it ends.</p>
-      <div class="speaker" id="speaker">🗣️</div>
-      <div class="actions center"><button class="btn" id="rec" disabled>🎤 Record now</button><button class="btn ghost" id="stop" disabled>Submit</button></div>
+      <div class="speaker" id="speaker">🧑‍💼</div>
+      <div class="actions"><button class="btn" id="rec" disabled>🎤 Record now</button><button class="btn" id="stop" disabled>Continue</button></div>
       <div class="meta" id="live" style="text-align:center">Listen…</div><div class="meta" id="model" style="text-align:center"></div>`);
     whisperStatus();
     $("#progress").textContent = `Question ${q + 1} of ${list.length}`;
-    $(".timer").textContent = "0:35";
+    $(".timer").textContent = "0:35"; timerLabel("for this question");
     const live = $("#live"), rec = $("#rec"), stop = $("#stop");
     let began = 0;
     const finish = () => {
@@ -888,27 +926,27 @@ function interactiveSpeaking() {
     if (!live.isConnected || q !== qi) return;
     $("#speaker").classList.remove("on");
     rec.disabled = false; stop.disabled = false; rec.focus();
-    live.textContent = "Press Record now and answer.";
+    live.textContent = "Your time has started. Press Record now and answer.";
     startTimer(35, finish);
   };
   ask();
 }
 
 // ---------- Interactive Writing ----------
+const twoSteps = n => `<div class="twosteps"><span class="${n === 1 ? "on" : ""}"><em>1</em>Write about the topic below for 5 minutes</span><span class="${n === 2 ? "on" : ""}"><em>2</em>Write a follow-up response for 3 minutes</span></div>`;
 function interactiveWriting() {
   const p = draw("interactiveWriting", DATA.interactiveWriting, 1)[0];
-  writingTask("interactiveWriting", "Interactive Writing", `<p class="meta"><b>Part 1 of 2.</b> Write about the topic below for 5 minutes.</p><p class="prompt">${esc(p.first)}</p>`, 300, 100,
+  writingTask("interactiveWriting", "Interactive Writing", `${twoSteps(1)}<p class="prompt">${esc(p.first)}</p>`, 300, 100,
     (first, g1) => () => writingTask("interactiveWriting", "Interactive Writing",
-      `<p class="meta"><b>Part 2 of 2.</b> Now answer this follow-up question in 3 minutes.</p>
-       <details class="notes"><summary>Your first answer</summary><div>${esc(first)}</div></details><p class="prompt">${esc(p.follow)}</p>`, 180, 60,
-      (second, g2) => Math.round((g1.pct + g2.pct) / 2), p.follow),
-    p.first, 30);
+      `${twoSteps(2)}<details class="notes"><summary>Your first answer</summary><div>${esc(first)}</div></details><p class="prompt">${esc(p.follow)}</p>`, 180, 60,
+      (second, g2) => Math.round((g1.pct + g2.pct) / 2), p.follow, 0, ""),
+    p.first, 30, "", "");
 }
 
 // ---------- Read, Then Speak ----------
 function readSpeak() {
   const p = draw("readSpeak", DATA.readSpeak, 1)[0];
-  speakTask("readSpeak", "Read, Then Speak", `<p class="prompt">${esc(p.prompt)}</p><p class="meta">In your answer, talk about:</p><ul>${p.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>`, 20, 90, 120, null, p.prompt + " " + p.bullets.join(" "));
+  speakTask("readSpeak", "Read, Then Speak", `<p class="prompt">${esc(p.prompt)}</p><ul>${p.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>`, 20, 90, 120, null, p.prompt + " " + p.bullets.join(" "));
 }
 
 // ---------- Writing ----------
@@ -919,13 +957,13 @@ const CHECKS = [
   "I used linking words (however, because, for example, as a result)",
   "I checked spelling, capital letters and punctuation",
 ];
-function writingTask(id, title, promptHtml, seconds, minWords, onDone, promptText, prep) {
+function writingTask(id, title, promptHtml, seconds, minWords, onDone, promptText, prep, head, prepHead) {
   shell(title, `
-    ${promptHtml}
-    <textarea id="ans" placeholder="Start writing here…" spellcheck="false"></textarea>
-    <div class="meta" id="wc">0 words · aim for at least ${minWords}</div>
-    <div class="actions">${prep ? `<button class="btn" id="begin">Start writing now</button>` : ""}<button class="btn" id="submit">Submit</button></div>
-    <div id="out"></div>`);
+    <div class="${/class="photo"/.test(promptHtml) ? "duo" : "solo"}"><div>${promptHtml}</div>
+    <div><textarea id="ans" placeholder="Your response" spellcheck="false"></textarea>
+    <div class="meta" id="wc">0 words · aim for at least ${minWords}</div></div></div>
+    <div class="actions">${prep ? `<button class="btn" id="begin">Continue</button>` : ""}<button class="btn" id="submit">Continue</button></div>
+    <div id="out"></div>`, prep ? prepHead || head : head);
   const ta = $("#ans");
   ta.oninput = () => $("#wc").textContent = `${wordCount(ta.value)} words · aim for at least ${minWords}`;
   ta.focus();
@@ -936,7 +974,7 @@ function writingTask(id, title, promptHtml, seconds, minWords, onDone, promptTex
     const g = gradeResponse(ta.value, minWords, promptText || $(".prompt")?.textContent || "", false);
     const r = onDone ? onDone(ta.value, g) : g.pct;
     if (typeof r === "function") {
-      $("#out").innerHTML = gradeHtml(g, "Part score") + `<div class="actions"><button class="btn" id="cont">Continue to part 2 →</button></div>`;
+      $("#out").innerHTML = gradeHtml(g, "Part score") + `<div class="actions"><button class="btn" id="cont">Continue</button></div>`;
       $("#cont").onclick = () => { stopAll(); r(); };
       return;
     }
@@ -947,11 +985,11 @@ function writingTask(id, title, promptHtml, seconds, minWords, onDone, promptTex
     saveScore(id, r);
   };
   $("#submit").onclick = finish;
-  if (!prep) return startTimer(seconds, finish);
-  ta.disabled = true; ta.placeholder = `You have ${prep} seconds to read and plan…`; $("#submit").hidden = true;
-  const begin = () => { $("#begin").remove(); $("#submit").hidden = false; ta.disabled = false; ta.placeholder = "Start writing here…"; ta.focus(); startTimer(seconds, finish); };
+  if (!prep) return startTimer(seconds, finish, id === "interactiveWriting" ? "to write" : undefined);
+  ta.disabled = true; ta.placeholder = `You have ${prep} seconds to prepare`; $("#submit").hidden = true;
+  const begin = () => { $("#begin").remove(); $("#submit").hidden = false; ta.disabled = false; ta.placeholder = "Your response"; if ($("#head") && head) $("#head").textContent = head; ta.focus(); startTimer(seconds, finish, "to write"); };
   $("#begin").onclick = begin;
-  startTimer(prep, begin);
+  startTimer(prep, begin, "to prepare");
 }
 
 function photoHtml(p) {
@@ -973,7 +1011,7 @@ function credits() {
 function writePhoto() {
   const p = draw("photo", DATA.writePhoto, 1)[0];
   writingTask("writePhoto", "Write About the Photo",
-    `<p class="meta">Write one or more sentences that describe the image.</p>${photoHtml(p)}`, 60, 25, null, p.hint);
+    photoHtml(p), 60, 35, null, p.hint, 0, "Write a description of the image below for 1 minute");
 }
 function readWrite() {
   const p = draw("writing", DATA.writing, 1)[0];
@@ -981,7 +1019,7 @@ function readWrite() {
 }
 function writing() {
   const p = draw("writing", DATA.writing, 1)[0];
-  writingTask("writing", "Writing Sample", `<p class="prompt">${esc(p)}</p>`, 300, 120, null, p, 30);
+  writingTask("writing", "Writing Sample", `<p class="prompt">${esc(p)}</p>`, 300, 120, null, p, 30, "Write about the topic below for 5 minutes", "Prepare to write about the topic below");
 }
 
 // ---------- Speaking ----------
@@ -1001,8 +1039,7 @@ function readAloud(n = 4) {
     }
     const target = items[idx];
     shell("Read Aloud", `
-      <p class="meta">Press Start, then read the sentence out loud clearly.</p>
-      <div class="big">${esc(target)}</div>
+            <div class="big">${esc(target)}</div>
       <div class="actions"><button class="btn" id="start">🎤 Start</button><button class="btn ghost" id="stop" disabled>Stop</button><button class="btn ghost" id="hear">🔊 Hear it</button></div>
       <div class="meta" id="live"></div><div class="meta" id="model"></div>
       <div id="out"></div>`);
@@ -1044,13 +1081,13 @@ function readAloud(n = 4) {
 }
 
 function speakTask(id, title, promptHtml, prepSec, speakSec, goodWords, onShow, promptText) {
+  const what = /class="photo"/.test(promptHtml) ? "image" : "topic", long = speakSec >= 120 ? `${speakSec / 60} minutes` : `${speakSec} seconds`;
   shell(title, `
-    ${promptHtml}
-    <p class="meta" id="phase">Prepare your answer. You can make notes below. Speaking starts when the timer ends, or press Start now.</p>
-    <textarea id="notes" placeholder="Notes (optional)" style="min-height:80px"></textarea>
-    <div class="actions"><button class="btn" id="start">🎤 Start speaking</button><button class="btn ghost" id="stop" disabled>Finish</button></div>
+    <p class="under" id="phase">You will have ${long} to speak</p>
+    <div class="${what === "topic" ? "topic" : "pic"}">${promptHtml}</div>
+    <div class="actions"><button class="btn" id="start">🎤 Record now</button><button class="btn" id="stop" disabled>Continue</button></div>
     <div class="meta" id="live"></div><div class="meta" id="model"></div>
-    <div id="out"></div>`);
+    <div id="out"></div>`, `Prepare to speak about the ${what} below`);
   loadWhisper();
   let speakingNow = false, done = false, began = 0;
   const finish = async () => {
@@ -1079,18 +1116,22 @@ function speakTask(id, title, promptHtml, prepSec, speakSec, goodWords, onShow, 
     if (speakingNow) return; speakingNow = true;
     clearInterval(timerId);
     stopSpeech();
-    $("#start").disabled = true; $("#stop").disabled = false;
-    $("#phase").textContent = `Speak now. Answer for at least 30 seconds and up to ${speakSec} seconds.`;
+    $("#start").disabled = true; $("#start").hidden = true;
+    $("#head").textContent = `Speak about the ${what} below`;
+    $("#phase").textContent = `Speak for at least 30 seconds and up to ${long}`;
     const live = $("#live"); live.textContent = "Turning on the microphone…";
     recog = makeListener(heard("Transcript so far: "));
     await recog.start();
     began = performance.now();
-    if (!done && live.isConnected) startTimer(speakSec, finish);
+    if (done || !live.isConnected) return;
+    startTimer(speakSec, finish, "to speak");
+    // As in the test, you can only finish after 30 seconds.
+    const stop = $("#stop"); setTimeout(() => { if (!done) stop.disabled = false; }, 30000);
   };
   $("#start").onclick = begin;
   $("#stop").onclick = finish;
   if (onShow) onShow();
-  startTimer(prepSec, begin);
+  startTimer(prepSec, begin, "to prepare");
 }
 function speaking() {
   speakTask("speaking", "Speaking Sample", `<p class="prompt">${esc(pick(DATA.speaking, 1)[0])}</p>`, 30, 180, 220);
@@ -1098,7 +1139,7 @@ function speaking() {
 function speakPhoto() {
   const p = draw("photo", DATA.writePhoto, 1)[0];
   speakTask("speakPhoto", "Speak About the Photo",
-    `<p class="meta">Describe the image out loud. Say who is there, what is happening and what you think about it.</p>${photoHtml(p)}`, 20, 90, 120, null, p.hint);
+    photoHtml(p), 20, 90, 120, null, p.hint);
 }
 function listenSpeak() {
   const q = pick(DATA.speaking, 1)[0];
@@ -1134,7 +1175,7 @@ function grammarDeck(id) {
       saveScore("g-" + id, pct);
       shell(esc(prettyTopic(deck.topic)), resultBox(pct, `${correct} of ${cards.length} correct.`) +
         `<div class="actions"><button class="btn" onclick="grammarDeck('${id}')">New set</button><a class="btn ghost" href="#/grammar">All topics</a></div>`);
-      $(".timer").style.display = "none";
+      $(".clock").style.visibility = "hidden";
       return;
     }
     const c = cards[idx], q = fillCard(c);
@@ -1145,7 +1186,7 @@ function grammarDeck(id) {
         <div class="actions"><button class="btn" id="submit">Check</button></div>`
       : `<div class="words">${c.opts.map(o => `<button class="word opt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
       <div id="out"></div>`);
-    $(".timer").style.display = "none";
+    $(".clock").style.visibility = "hidden";
     $("#progress").textContent = `Question ${idx + 1} of ${cards.length}`;
     let done = false;
     const check = val => {
@@ -1207,6 +1248,7 @@ const up5 = x => Math.min(160, Math.ceil(x / 5) * 5); // averages are rounded up
 function startMock() {
   stopAll();
   MOCK = { step: -1, results: {}, parts: {} };
+  document.body.classList.remove("exam");
   loadWhisper(); // ready by the time the speaking tasks come up
   app.innerHTML = `<div class="card">
     <h2>Full mock test</h2>
@@ -1276,6 +1318,7 @@ function mockResults() {
     STORE.setItem("etp-mock", JSON.stringify(hist.slice(0, 20)));
   }
   MOCK = null;
+  document.body.classList.remove("exam");
   const tile = (label, v) => `<div><b>${v ?? "—"}</b><span>${label}</span></div>`;
   app.innerHTML = `<div class="card">
     <h2>Your estimated score</h2>
