@@ -43,7 +43,7 @@ const wordCount = s => (s.trim().match(/\S+/g) || []).length;
 function stopAll() {
   clearInterval(timerId); timerId = null;
   if (recog) { try { recog.abort(); } catch (e) {} recog = null; }
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  stopSpeech();
 }
 
 function startTimer(seconds, onEnd) {
@@ -60,16 +60,6 @@ function startTimer(seconds, onEnd) {
     left--; draw();
     if (left <= 0) { clearInterval(timerId); timerId = null; onEnd(); }
   }, 1000);
-}
-
-function speak(text, rate = 0.9) {
-  if (!window.speechSynthesis) { alert("Your browser can't play speech. Try Chrome, Edge or Safari."); return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; u.rate = rate;
-  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("en"));
-  if (v) u.voice = v;
-  speechSynthesis.speak(u);
 }
 
 // Progress lasts only while this tab is open (sessionStorage), and is gone when the tab closes.
@@ -295,7 +285,7 @@ function wordSelectRound(id, title, instructions, seconds, count, audio) {
   const sel = new Set();
   app.querySelectorAll(".word").forEach(b => b.onclick = () => {
     const i = +b.dataset.i;
-    if (audio) speak(items[i].w, 0.85);
+    if (audio) speak(items[i].w);
     if (done) return;
     sel.has(i) ? sel.delete(i) : sel.add(i);
     b.classList.toggle("on");
@@ -446,7 +436,7 @@ function listenType(items, level) {
         `<div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button>
          <button class="btn ghost" id="again">🔊 Replay</button><button class="btn ghost" id="slow">🐢 Slow</button></div>`;
       $("#again").onclick = () => speak(target);
-      $("#slow").onclick = () => speak(target, 0.6);
+      $("#slow").onclick = () => speak(target, 0.7);
       $("#next").onclick = next; $("#next").focus();
     };
     $("#submit").onclick = finish;
@@ -691,7 +681,7 @@ function interactiveListening() {
     $("#progress").textContent = `Turn ${turn + 1} of ${sc.turns.length}`;
     $(".timer").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
     $("#replay").onclick = () => speak(t.say);
-    setTimeout(() => speak(t.say), 300);
+    speak(t.say);
     $("#submit").onclick = () => {
       const r = app.querySelector("input[name=r]:checked");
       if (!r) { alert("Choose a response first."); return; }
@@ -756,12 +746,11 @@ function interactiveSpeaking() {
     }
     const text = set.questions[q];
     shell("Interactive Speaking", `
-      <p class="meta">Listen to each question and answer out loud. Recording starts automatically and lasts 35 seconds.</p>
+      <p class="meta">Listen to each question and answer out loud. Recording starts when the question ends and lasts 35 seconds.</p>
       <div class="bubble them big">🔊 <span id="qtext"><i>Listen…</i></span></div>
       <div class="actions"><button class="btn ghost" id="replay">🔊 Replay</button><button class="btn" id="stop">Done, next question</button></div>
       <div class="meta" id="live"></div>`);
     $("#progress").textContent = `Question ${q + 1} of ${set.questions.length}`;
-    $("#replay").onclick = () => speak(text);
     $("#qtext").textContent = text;
     let said = "";
     const finish = () => {
@@ -770,13 +759,19 @@ function interactiveSpeaking() {
       q++; ask();
     };
     $("#stop").onclick = finish;
-    speak(text);
-    setTimeout(() => {
-      if (!$("#live")) return;
-      recog = makeRecognizer(t => { said = t; const l = $("#live"); if (l) l.textContent = "Transcript: " + t; });
+    const live = $("#live");
+    $(".timer").textContent = "0:35";
+    live.textContent = "Listening to the question…";
+    const record = () => {
+      if (!live.isConnected) return;
+      $("#replay").disabled = true; // a replay would be picked up by the microphone
+      live.textContent = "🎤 Speak now";
+      recog = makeRecognizer(t => { said = t; live.textContent = "Transcript: " + t; });
       if (recog) recog.start();
       startTimer(35, finish);
-    }, 1500);
+    };
+    $("#replay").onclick = () => speak(text).then(record);
+    speak(text).then(record);
   };
   ask();
 }
@@ -849,7 +844,8 @@ function credits() {
     <table class="tbl"><tr><th>Photo</th><th>By</th><th>License</th></tr>
     ${DATA.writePhoto.map(p => `<tr><td><a href="${p.source}" target="_blank" rel="noopener"><img src="${p.img}" alt="" class="thumb"></a></td><td>${esc(p.artist)}</td><td>${esc(p.license)}</td></tr>`).join("")}
     </table>
-    <p class="meta" style="margin-top:14px">Grammar exercises: <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso, AGPL-3.0.</p></div>`;
+    <p class="meta" style="margin-top:14px">Grammar exercises: <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso, AGPL-3.0.</p>
+    <p class="meta">Voices: made with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro</a>, an open text-to-speech model (Apache-2.0).</p></div>`;
 }
 function writePhoto() {
   const p = pick(DATA.writePhoto, 1)[0];
@@ -961,7 +957,7 @@ function speakTask(id, title, promptHtml, prepSec, speakSec, goodWords, onShow, 
   const begin = () => {
     if (speakingNow) return; speakingNow = true;
     clearInterval(timerId);
-    if (window.speechSynthesis) speechSynthesis.cancel();
+    stopSpeech();
     $("#start").disabled = true; $("#stop").disabled = false;
     $("#phase").textContent = `Speak now. Answer for at least 30 seconds and up to ${speakSec} seconds.`;
     recog = makeRecognizer(t => { said = t; $("#live").textContent = "Transcript: " + t; });
@@ -987,7 +983,7 @@ function listenSpeak() {
     `<p class="meta">Listen to the question, then answer it out loud.</p>
      <button class="btn ghost" id="replay">🔊 Play question</button>
      <details class="notes" style="margin-top:10px"><summary>Show the question as text</summary><div>${esc(q)}</div></details>`, 20, 90, 120,
-    () => { $("#replay").onclick = () => speak(q); setTimeout(() => speak(q), 300); });
+    () => { $("#replay").onclick = () => speak(q); speak(q); });
 }
 // ---------- Grammar (data in grammar.js, AGPL-3.0, by Areso) ----------
 function prettyTopic(t) { t = t.trim().replace(/\.$/, ""); return t.charAt(0).toUpperCase() + t.slice(1); }
@@ -1184,7 +1180,6 @@ function exitMock() { go("#/"); }
 
 const recogAvailable = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
 buildMenu();
 window.addEventListener("hashchange", route);
 route();

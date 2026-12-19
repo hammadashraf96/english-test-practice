@@ -30,7 +30,7 @@
 - **Speaking:** Read, Then Speak, Speak About the Photo, Interactive Speaking, Speaking Sample
 - **Extra practice (older formats):** Listen and Select, Read Aloud, Listen then Speak, Read then Write
 
-Listening tasks use the browser's built-in text-to-speech. Speaking tasks use the browser's speech recognition, which works in Chrome and Edge.
+Listening tasks play natural voices, American and British, made ahead of time with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). If a clip can't load, the browser's own voice is used. Speaking tasks use the browser's speech recognition, which works in Chrome and Edge.
 
 ## How scoring works
 
@@ -42,7 +42,7 @@ This is an estimate from the site's own questions and grading, not an official s
 
 ## Built with
 
-Plain HTML, CSS and JavaScript, with no framework, no build step and no backend. It's hosted on GitHub Pages and uses the Web Speech API.
+Plain HTML, CSS and JavaScript, with no framework, no build step and no backend. It's hosted on GitHub Pages and uses the Web Speech API to recognize speech.
 
 | File | What it is |
 |---|---|
@@ -50,6 +50,8 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 | `app.js` | Pages, routing, every task type, grading and the mock test |
 | `data.js`, `data2.js` | Test-style questions, one list per task type |
 | `listening.js` | Listen and Type sentences by level |
+| `speech.js`, `audio/` | Audio player and the Kokoro voice clips |
+| `tools/make_audio.mjs` | Makes the voice clips with a local Kokoro server |
 | `grammar.js` | Grammar exercises |
 | `style.css` | Styling, including dark mode and mobile layouts |
 | `images/` | Photos for the picture tasks |
@@ -58,7 +60,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 
 Open `index.html` in a browser, or run `python3 -m http.server` and go to http://localhost:8000.
 
-To add questions, edit `data.js`, `data2.js` and `listening.js`.
+To add questions, edit `data.js`, `data2.js` and `listening.js`. If you add or change spoken text, run `node tools/make_audio.mjs` to make the new clips.
 
 ## Disclaimer
 
@@ -69,3 +71,5 @@ The test-style questions are original and written for practice. They are not rea
 The grammar exercises in `grammar.js` are adapted from [English-exercises](https://github.com/Areso/English-exercises) by Areso, licensed under the GNU AGPL v3.0. This whole project is therefore also licensed under the [GNU AGPL v3.0](LICENSE).
 
 Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photographer and source link is listed on the site's photo credits page.
+
+The voice clips in `audio/` were generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
