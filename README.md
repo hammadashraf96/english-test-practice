@@ -8,7 +8,7 @@
 
 ## Features
 
-- **Full mock test.** 21 steps covering all 13 current question types, with the question counts, order and timers of the 2026 test (about an hour, up to 80 minutes). No pausing and no going back, like the real exam.
+- **Full mock test.** All 13 current question types in 8 sections, with the question counts, order and timers of the 2026 test (about an hour, up to 80 minutes). No pausing and no going back, like the real exam.
 - **Estimated score.** An overall score on the 10–160 scale, four skill scores (Reading, Writing, Listening, Speaking) and four combined scores (Literacy, Comprehension, Conversation, Production).
 - **Grading on every task.** Objective tasks are marked right or wrong, with the correct answer shown. Writing and speaking are graded by a rubric covering length, vocabulary, sentence structure, linking words, mechanics and relevance, with a breakdown and tips after each answer.
 - **Practice one question type at a time,** with new questions on every attempt.

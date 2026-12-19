@@ -108,7 +108,7 @@ function shell(title, inner, head) {
     <div class="bar">
       <span class="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-3M9 2h6"/></svg><span class="timer">0:00</span><span id="tfor"></span></span>
       <span class="progress" id="progress"></span>
-      <span class="barend">${MOCK ? `<span class="mocktag">Task ${MOCK.step + 1} of ${MOCK_STEPS.length}</span>
+      <span class="barend">${MOCK ? `<span class="mocktag">Section ${PARTS.filter(p => p.first <= MOCK.step).length} of ${PARTS.length}</span>
         <button class="exit" onclick="exitMock()">✕ Exit test</button>` : `<span class="taskname">${title}</span><a class="exit" href="#/practice" aria-label="Close and go to section practice">✕</a>`}</span>
     </div>
     <div class="stage"><div class="card">${h ? `<h2 id="head">${h}</h2>` : ""}${inner}${tipsHtml(title)}</div></div>
@@ -259,7 +259,7 @@ function landing() {
         <div class="herotext">
           <p class="eyebrow">Free English proficiency test practice</p>
           <h1>Walk into test day <span>already knowing every task</span></h1>
-          <p class="lead">Practice all ${taskCount()} current question types with real-style timers, then sit a full ${MOCK_STEPS.length}-task mock test. You get an estimated 10–160 score, four skill scores and four combined scores, so you know exactly what to work on.</p>
+          <p class="lead">Practice all ${taskCount()} current question types with real-style timers, then sit a full mock test that covers them all. You get an estimated 10–160 score, four skill scores and four combined scores, so you know exactly what to work on.</p>
           <div class="cta">
             <a class="bigbtn primary" href="#/mock">Take a mock test</a>
             <a class="bigbtn secondary" href="#/practice">Practice by section</a>
@@ -270,7 +270,7 @@ function landing() {
           <h3>What you get</h3>
           <ul>
             <li><span>Every current question type, with matching timers</span>${CHECK}</li>
-            <li><span>A full ${MOCK_STEPS.length}-task timed mock test</span>${CHECK}</li>
+            <li><span>A full timed mock test with all ${taskCount()} question types</span>${CHECK}</li>
             <li><span>Rubric feedback on writing and speaking</span>${CHECK}</li>
             <li><span>Four skill scores and four combined scores</span>${CHECK}</li>
             <li><span>${grammarTotal()} grammar questions in ${GRAMMAR.length} topics</span>${CHECK}</li>
@@ -1265,7 +1265,7 @@ function startMock() {
   loadWhisper(); // ready by the time the speaking tasks come up
   app.innerHTML = `<div class="card">
     <h2>Full mock test</h2>
-    <p>${MOCK_STEPS.length} tasks in a row, about an hour, and up to 80 minutes if you use all the time. Each task has its own timer and moves on when time runs out. You can't go back to an earlier task.</p>
+    <p>All ${taskCount()} question types in ${PARTS.length} sections. It takes about an hour, and up to 80 minutes if you use all the time. Each task has its own timer and moves on when time runs out. You can't go back to an earlier task.</p>
     <ul class="checklist">
       <li>Allow the <b>microphone</b>, so the speaking tasks can be scored. The first time, a speech checker downloads in the background (about 77 MB, or 41 MB on phones). Your voice stays on your device.</li>
       <li>Turn your <b>sound on</b> for the listening tasks.</li>
