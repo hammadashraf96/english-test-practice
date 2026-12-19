@@ -422,7 +422,7 @@ function listenType(items, level) {
     shell("Listen and Type", `
       <p class="meta">Type the statement that you hear. It plays by itself once, then you can replay it 2 more times.</p>
       <button class="btn ghost" id="play">🔊 Replay (2 left)</button>
-      <div style="margin-top:14px"><textarea id="ans" style="min-height:96px" placeholder="Type what you hear" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
+      <div style="margin-top:14px"><textarea id="ans" style="min-height:150px" placeholder="Type what you hear" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
       <div class="actions"><button class="btn" id="submit">Submit</button></div>
       <div id="out"></div>`);
     $("#progress").textContent = `Question ${idx + 1} of ${items.length}`;
