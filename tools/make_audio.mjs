@@ -18,6 +18,7 @@ DATA.convo.forEach((c, i) => c.questions.forEach(q => add(q, ["af_heart", "bm_ge
 Object.values(DATA.listenLevels).forEach(l => l.forEach((s, i) => add(s, VOICES[i % VOICES.length])));
 DATA.speaking.forEach((s, i) => add(s, VOICES[i % VOICES.length]));
 DATA.readAloud.forEach((s, i) => add(s, VOICES[i % VOICES.length]));
+DATA.fillBlank.forEach((f, i) => add(f.s.replace("{}", f.w), VOICES[i % VOICES.length]));
 [...DATA.realWords, ...DATA.fakeWords].forEach(w => add(w, "af_heart", 0.85));
 
 const list = [...clips.values()];

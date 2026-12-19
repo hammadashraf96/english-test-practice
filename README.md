@@ -30,7 +30,7 @@
 - **Speaking:** Read, Then Speak, Speak About the Photo, Interactive Speaking, Speaking Sample
 - **Extra practice (older formats):** Listen and Select, Read Aloud, Listen then Speak, Read then Write
 
-Listening tasks play natural voices, American and British, made ahead of time with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). If a clip can't load, the browser's own voice is used. Speaking tasks use the browser's speech recognition, which works in Chrome and Edge.
+Listening tasks play natural voices, American and British, made ahead of time with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). If a clip can't load, the browser's own voice is used. Speaking tasks are transcribed by [Whisper](https://github.com/openai/whisper) running inside your browser, so recordings never leave your device. The model downloads once, the first time you open a speaking task or the mock test (about 77 MB, or 41 MB on phones). If it can't load, the browser's own speech recognition is used where there is one. In some browsers, that fallback sends audio to the browser maker.
 
 ## How scoring works
 
@@ -42,7 +42,7 @@ This is an estimate from the site's own questions and grading, not an official s
 
 ## Built with
 
-Plain HTML, CSS and JavaScript, with no framework, no build step and no backend. It's hosted on GitHub Pages and uses the Web Speech API to recognize speech.
+Plain HTML, CSS and JavaScript, with no framework, no build step and no backend. It's hosted on GitHub Pages and runs Whisper in the browser with [Transformers.js](https://github.com/huggingface/transformers.js).
 
 | File | What it is |
 |---|---|
@@ -51,6 +51,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 | `data.js`, `data2.js` | Test-style questions, one list per task type |
 | `listening.js` | Listen and Type sentences by level |
 | `speech.js`, `audio/` | Audio player and the Kokoro voice clips |
+| `whisper.js`, `whisper-worker.js` | Microphone recording and speech recognition |
 | `tools/make_audio.mjs` | Makes the voice clips with a local Kokoro server |
 | `grammar.js` | Grammar exercises |
 | `style.css` | Styling, including dark mode and mobile layouts |
@@ -72,4 +73,4 @@ The grammar exercises in `grammar.js` are adapted from [English-exercises](https
 
 Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photographer and source link is listed on the site's photo credits page.
 
-The voice clips in `audio/` were generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
+The voice clips in `audio/` were generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0). Speech recognition uses [Whisper](https://github.com/openai/whisper) (the [base.en](https://huggingface.co/onnx-community/whisper-base.en) and [tiny.en](https://huggingface.co/onnx-community/whisper-tiny.en) models, Apache-2.0) and Transformers.js (Apache-2.0), loaded from Hugging Face and jsDelivr.

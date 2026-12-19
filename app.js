@@ -42,8 +42,16 @@ const wordCount = s => (s.trim().match(/\S+/g) || []).length;
 
 function stopAll() {
   clearInterval(timerId); timerId = null;
-  if (recog) { try { recog.abort(); } catch (e) {} recog = null; }
+  if (recog) { recog.abort(); recog = null; }
   stopSpeech();
+}
+const NOT_SCORED = "Your answer couldn't be checked, so it has no score. Allow the microphone and check your connection, then try again.";
+const heard = label => t => { const l = $("#live"); if (l) l.textContent = t ? label + t : "🎤 Recording…"; };
+// Ends the recording without throwing it away, and gives the transcript (null = couldn't be checked).
+function endRecording() {
+  const r = recog; recog = null;
+  stopAll();
+  return r ? r.stop() : Promise.resolve(null);
 }
 
 function startTimer(seconds, onEnd) {
@@ -518,12 +526,14 @@ function readSelect(count = 16) {
     let correct = 0;
     const rows = items.map((it, i) => {
       const ok = answers[i] === it.real; if (ok) correct++;
-      return `<span class="word ${ok ? "good" : "bad"}">${esc(it.w)} ${it.real ? "✓ real" : "✗ fake"}</span>`;
+      const cls = `word ${ok ? "good" : "bad"}`;
+      return it.real ? `<button class="${cls}" data-say="${esc(it.w)}" title="Hear it">🔊 ${esc(it.w)} ✓ real</button>` : `<span class="${cls}">${esc(it.w)} ✗ fake</span>`;
     }).join("");
     const pct = Math.round(correct / items.length * 100);
-    shell("Read and Select", resultBox(pct, `${correct} of ${items.length} correct. Green = you were right, red = you were wrong or ran out of time.`) +
+    shell("Read and Select", resultBox(pct, `${correct} of ${items.length} correct. Green = you were right, red = you were wrong or ran out of time. Tap a real word to hear it.`) +
       `<div class="words" style="margin-top:14px">${rows}</div>
        <div class="actions"><button class="btn" onclick="openSection('readSelect')">New set</button></div>`);
+    app.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
     $(".timer").textContent = "done";
     saveScore("readSelect", pct);
   };
@@ -561,8 +571,9 @@ function fillBlank(n = 6) {
       idx++;
       $("#ans").disabled = true; $("#ans").classList.add(ok ? "good" : "bad"); $("#submit").disabled = true;
       $("#out").innerHTML = `<div class="result ${ok ? "good" : "bad"}">${ok ? "Correct!" : `The word is <b>${esc(it.w)}</b>.`}</div>
-        <div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button></div>`;
-      $("#next").onclick = next; $("#next").focus();
+        <div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button><button class="btn ghost" id="hear">🔊 Hear the sentence</button></div>`;
+      $("#hear").onclick = () => speak(it.s.replace("{}", it.w));
+      $("#next").onclick = () => { stopSpeech(); next(); }; $("#next").focus();
     };
     $("#ans").focus();
     $("#ans").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); finish(); } };
@@ -731,13 +742,18 @@ function interactiveListening() {
 function interactiveSpeaking() {
   const set = pick(DATA.convo, 1)[0];
   let q = 0;
-  const scores = [];
-  const ask = () => {
+  const scores = []; // one promise per answer, checked while you carry on
+  loadWhisper();
+  const ask = async () => {
     stopAll();
     if (q >= set.questions.length) {
-      const scored = scores.filter(x => x !== null);
+      shell("Interactive Speaking", `<p class="meta" id="wait">Checking your answers…</p><div class="meta" id="model"></div>`);
+      $(".timer").textContent = "";
+      const wait = $("#wait"), all = await Promise.all(scores);
+      if (!wait.isConnected) return;
+      const scored = all.filter(x => x !== null);
       const pct = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
-      shell("Interactive Speaking", (pct === null ? `<div class="result">Speech recognition isn't available in this browser, so this task couldn't be scored. Try Chrome or Edge.</div>` :
+      shell("Interactive Speaking", (pct === null ? `<div class="result">${NOT_SCORED}</div>` :
         resultBox(pct, `Average across ${set.questions.length} answers. A strong 35-second answer is about 50–70 words, with reasons and examples.`)) +
         `<div class="actions"><button class="btn" onclick="openSection('interactiveSpeaking')">New conversation</button></div>`);
       $(".timer").textContent = "done";
@@ -745,30 +761,31 @@ function interactiveSpeaking() {
       return;
     }
     const text = set.questions[q];
+    const qi = q;
     shell("Interactive Speaking", `
       <p class="meta">Listen to each question and answer out loud. Recording starts when the question ends and lasts 35 seconds.</p>
       <div class="bubble them big">🔊 <span id="qtext"><i>Listen…</i></span></div>
       <div class="actions"><button class="btn ghost" id="replay">🔊 Replay</button><button class="btn" id="stop">Done, next question</button></div>
-      <div class="meta" id="live"></div>`);
+      <div class="meta" id="live"></div><div class="meta" id="model"></div>`);
+    whisperStatus();
     $("#progress").textContent = `Question ${q + 1} of ${set.questions.length}`;
     $("#qtext").textContent = text;
-    let said = "";
     const finish = () => {
-      if (recog) { try { recog.abort(); } catch (e) {} recog = null; }
-      scores.push(recogAvailable() ? gradeResponse(said, 50, text, true).pct : null);
+      if (q !== qi) return;
+      scores.push(recog ? endRecording().then(said => said === null ? null : gradeResponse(said, 50, text, true).pct) : Promise.resolve(0));
       q++; ask();
     };
     $("#stop").onclick = finish;
     const live = $("#live");
     $(".timer").textContent = "0:35";
     live.textContent = "Listening to the question…";
-    const record = () => {
-      if (!live.isConnected) return;
+    const record = async () => {
+      if (!live.isConnected || recog) return;
       $("#replay").disabled = true; // a replay would be picked up by the microphone
-      live.textContent = "🎤 Speak now";
-      recog = makeRecognizer(t => { said = t; live.textContent = "Transcript: " + t; });
-      if (recog) recog.start();
-      startTimer(35, finish);
+      live.textContent = "Turning on the microphone…";
+      recog = makeListener(t => { if (live.isConnected) live.textContent = t ? "Transcript: " + t : "🎤 Speak now"; });
+      await recog.start();
+      if (live.isConnected && q === qi) startTimer(35, finish);
     };
     $("#replay").onclick = () => speak(text).then(record);
     speak(text).then(record);
@@ -845,7 +862,8 @@ function credits() {
     ${DATA.writePhoto.map(p => `<tr><td><a href="${p.source}" target="_blank" rel="noopener"><img src="${p.img}" alt="" class="thumb"></a></td><td>${esc(p.artist)}</td><td>${esc(p.license)}</td></tr>`).join("")}
     </table>
     <p class="meta" style="margin-top:14px">Grammar exercises: <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso, AGPL-3.0.</p>
-    <p class="meta">Voices: made with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro</a>, an open text-to-speech model (Apache-2.0).</p></div>`;
+    <p class="meta">Voices: made with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro</a>, an open text-to-speech model (Apache-2.0).</p>
+    <p class="meta">Speech recognition: <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">Whisper</a>, run in your browser with <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> (Apache-2.0).</p></div>`;
 }
 function writePhoto() {
   const p = pick(DATA.writePhoto, 1)[0];
@@ -862,33 +880,16 @@ function writing() {
 }
 
 // ---------- Speaking ----------
-function makeRecognizer(onText) {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return null;
-  const r = new SR();
-  r.lang = "en-US"; r.continuous = true; r.interimResults = true;
-  let finalText = "";
-  r.onresult = e => {
-    let interim = "";
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) finalText += e.results[i][0].transcript + " ";
-      else interim += e.results[i][0].transcript;
-    }
-    onText(finalText + interim);
-  };
-  r.onerror = e => { if (e.error === "not-allowed") alert("Microphone access was blocked. Allow it in your browser to get a transcript."); };
-  return r;
-}
-
 function readAloud(n = 4) {
   const items = pick(DATA.readAloud, n);
   let idx = 0, total = 0, scored = 0;
+  loadWhisper();
   const next = () => {
     stopAll();
     if (idx >= items.length) {
       const pct = scored ? Math.round(total / scored) : 0;
       saveScore("readAloud", scored ? pct : null);
-      shell("Read Aloud", (scored ? resultBox(pct, "Based on how many words the speech recognizer understood.") : `<p>Done. Your browser doesn't support speech recognition, so there is no score. Try Chrome or Edge.</p>`) +
+      shell("Read Aloud", (scored ? resultBox(pct, "Based on how many words the speech checker understood.") : `<div class="result">${NOT_SCORED}</div>`) +
         `<div class="actions"><button class="btn" onclick="openSection('readAloud')">New set</button></div>`);
       $(".timer").textContent = "done";
       return;
@@ -898,30 +899,38 @@ function readAloud(n = 4) {
       <p class="meta">Press Start, then read the sentence out loud clearly.</p>
       <div class="big">${esc(target)}</div>
       <div class="actions"><button class="btn" id="start">🎤 Start</button><button class="btn ghost" id="stop" disabled>Stop</button><button class="btn ghost" id="hear">🔊 Hear it</button></div>
-      <div class="meta" id="live"></div>
+      <div class="meta" id="live"></div><div class="meta" id="model"></div>
       <div id="out"></div>`);
+    whisperStatus();
     $("#progress").textContent = `Sentence ${idx + 1} of ${items.length}`;
     $("#hear").onclick = () => speak(target);
-    let said = "", done = false;
-    const finish = () => {
-      if (done) return; done = true; stopAll();
-      $("#start").disabled = true; $("#stop").disabled = true;
+    let done = false;
+    const finish = async () => {
+      if (done) return; done = true;
+      const out = $("#out"), checking = endRecording();
+      $("#start").disabled = true; $("#stop").disabled = true; $("#hear").disabled = true;
+      $("#live").textContent = "Checking what you said…";
+      const said = await checking;
+      if (!out.isConnected) return;
+      $("#hear").disabled = false; $("#live").textContent = "";
       idx++;
       let body = "";
-      if (said.trim()) {
+      if (said === null) body = `<div class="result">${NOT_SCORED}</div>`;
+      else if (said.trim()) {
         const d = diffWords(target, said);
         total += d.pct; scored++;
-        body = resultBox(d.pct) + `<div class="meta">What the recognizer heard, compared with the sentence:</div>${d.html}`;
-      } else body = `<div class="result">No speech captured.</div>`;
+        body = resultBox(d.pct) + `<div class="meta">What the speech checker heard, compared with the sentence:</div>${d.html}`;
+      } else { scored++; body = resultBox(0, "No speech was heard. Speak closer to the microphone."); }
       $("#out").innerHTML = body + `<div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button></div>`;
       $("#next").onclick = next;
     };
-    $("#start").onclick = () => {
-      recog = makeRecognizer(t => { said = t; $("#live").textContent = "Heard: " + t; });
-      if (!recog) { $("#live").textContent = "Speech recognition isn't available in this browser (try Chrome or Edge). Read it aloud anyway for practice."; }
-      else recog.start();
-      $("#start").disabled = true; $("#stop").disabled = false;
-      startTimer(20, finish);
+    $("#start").onclick = async () => {
+      stopSpeech();
+      $("#start").disabled = true; $("#stop").disabled = false; $("#hear").disabled = true;
+      const live = $("#live"); live.textContent = "Turning on the microphone…";
+      recog = makeListener(heard("Heard: "));
+      await recog.start();
+      if (!done && live.isConnected) startTimer(20, finish);
     };
     $("#stop").onclick = finish;
     $(".timer").textContent = "0:20";
@@ -935,15 +944,21 @@ function speakTask(id, title, promptHtml, prepSec, speakSec, goodWords, onShow, 
     <p class="meta" id="phase">Prepare your answer. You can make notes below. Speaking starts when the timer ends, or press Start now.</p>
     <textarea id="notes" placeholder="Notes (optional)" style="min-height:80px"></textarea>
     <div class="actions"><button class="btn" id="start">🎤 Start speaking</button><button class="btn ghost" id="stop" disabled>Finish</button></div>
-    <div class="meta" id="live"></div>
+    <div class="meta" id="live"></div><div class="meta" id="model"></div>
     <div id="out"></div>`);
-  let said = "", speakingNow = false, done = false;
-  const finish = () => {
-    if (done || !speakingNow) return; done = true; stopAll();
+  loadWhisper();
+  let speakingNow = false, done = false;
+  const finish = async () => {
+    if (done || !speakingNow) return; done = true;
+    const out = $("#out"), checking = endRecording();
     $("#stop").disabled = true;
-    const g = gradeResponse(said, goodWords, promptText || $(".prompt")?.textContent || "", true);
-    $("#out").innerHTML = (recogAvailable() ? gradeHtml(g) :
-      `<div class="result">Speech recognition isn't available in this browser, so this answer couldn't be scored. Try Chrome or Edge.</div>`) +
+    $("#phase").textContent = "Checking your answer. This can take a few seconds.";
+    const said = await checking;
+    if (!out.isConnected) return;
+    $("#phase").textContent = "Finished.";
+    $("#live").textContent = said ? "Transcript: " + said : "";
+    const g = gradeResponse(said || "", goodWords, promptText || $(".prompt")?.textContent || "", true);
+    $("#out").innerHTML = (said !== null ? gradeHtml(g) : `<div class="result">${NOT_SCORED}</div>`) +
       `<p class="meta" style="margin-top:16px"><b>Check yourself:</b></p>
       <ul class="checklist">
         <li><label><input type="checkbox"> I kept speaking for most of the time</label></li>
@@ -952,17 +967,18 @@ function speakTask(id, title, promptHtml, prepSec, speakSec, goodWords, onShow, 
         <li><label><input type="checkbox"> I used linking words (first, also, however, in the end)</label></li>
       </ul>
       <div class="actions"><button class="btn" onclick="openSection('${id}')">New prompt</button></div>`;
-    saveScore(id, recogAvailable() ? g.pct : null);
+    saveScore(id, said !== null ? g.pct : null);
   };
-  const begin = () => {
+  const begin = async () => {
     if (speakingNow) return; speakingNow = true;
     clearInterval(timerId);
     stopSpeech();
     $("#start").disabled = true; $("#stop").disabled = false;
     $("#phase").textContent = `Speak now. Answer for at least 30 seconds and up to ${speakSec} seconds.`;
-    recog = makeRecognizer(t => { said = t; $("#live").textContent = "Transcript: " + t; });
-    if (recog) recog.start();
-    startTimer(speakSec, finish);
+    const live = $("#live"); live.textContent = "Turning on the microphone…";
+    recog = makeListener(heard("Transcript so far: "));
+    await recog.start();
+    if (!done && live.isConnected) startTimer(speakSec, finish);
   };
   $("#start").onclick = begin;
   $("#stop").onclick = finish;
@@ -1080,11 +1096,12 @@ const toScale = pct => round5(10 + pct * 1.5);
 function startMock() {
   stopAll();
   MOCK = { step: -1, results: {} };
+  loadWhisper(); // ready by the time the speaking tasks come up
   app.innerHTML = `<div class="card">
     <h2>Full mock test</h2>
     <p>${MOCK_STEPS.length} tasks in a row, about 60–70 minutes. Each task has its own timer and moves on when time runs out. You can't go back to an earlier task.</p>
     <ul class="checklist">
-      <li>Use <b>Chrome or Edge</b> and allow the <b>microphone</b>, so the speaking tasks can be scored.</li>
+      <li>Allow the <b>microphone</b>, so the speaking tasks can be scored. The first time, a speech checker downloads in the background (about 77 MB, or 41 MB on phones). Your voice stays on your device.</li>
       <li>Turn your <b>sound on</b> for the listening tasks.</li>
       <li>Find a quiet place and don't pause between tasks, just like the real test.</li>
       <li>The Writing Sample and Speaking Sample at the end are <b>not scored</b>, as in the real test, but you'll still see feedback.</li>
@@ -1178,7 +1195,6 @@ function lastMockHtml() {
 }
 function exitMock() { go("#/"); }
 
-const recogAvailable = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
 buildMenu();
 window.addEventListener("hashchange", route);
