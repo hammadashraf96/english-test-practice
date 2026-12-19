@@ -369,9 +369,9 @@ function cloze() {
 // ---------- Listen and Type ----------
 // Draws sentences without repeats until the whole level has been heard.
 const LISTEN_LEVELS = {
-  easy: { name: "Easy", desc: "Short everyday sentences" },
-  medium: { name: "Medium", desc: "Longer sentences about study, work and travel" },
-  hard: { name: "Hard", desc: "Academic sentences with advanced vocabulary" },
+  easy: { name: "Easy", desc: "Everyday sentences, 11–14 words" },
+  medium: { name: "Medium", desc: "Study, work and travel, 15–17 words" },
+  hard: { name: "Hard", desc: "Academic sentences, 20–23 words" },
 };
 const listenQueue = {};
 function drawListen(level, n) {
@@ -388,7 +388,7 @@ function listenMenu() {
   const best = getBest();
   const tile = (id, name, desc) => `<button class="tile" onclick="listenPractice('${id}')"><b>${name}</b><small>${desc}</small>${best["listenType-" + id] !== undefined ? `<div class="best">Best: ${best["listenType-" + id]}%</div>` : ""}</button>`;
   shell("Listen and Type", `
-    <p class="meta">Type each sentence you hear. You get 1 minute and 3 plays per sentence. After you answer, you can replay it as often as you like, at normal or slow speed.</p>
+    <p class="meta">Type each sentence you hear. Each one plays by itself once, then you can replay it 2 more times. You have 1 minute per sentence. After you answer, you can replay it as often as you like, at normal or slow speed.</p>
     <div class="grid">
       ${Object.entries(LISTEN_LEVELS).map(([id, l]) => tile(id, l.name, `${l.desc}. ${DATA.listenLevels[id].length} sentences, 10 per round.`)).join("")}
       ${tile("mixed", "Mixed", "2 easy, 2 medium and 2 hard, getting harder as you go, like the mock test.")}
@@ -418,18 +418,18 @@ function listenType(items, level) {
       return;
     }
     const target = items[idx];
-    let plays = 3;
+    let plays = 2; // replays left after the automatic first play
     shell("Listen and Type", `
-      <p class="meta">Type the statement that you hear. You can play it up to 3 times.</p>
-      <button class="btn ghost" id="play">🔊 Play (3 left)</button>
-      <div style="margin-top:14px"><input class="text" id="ans" placeholder="Type what you hear" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
+      <p class="meta">Type the statement that you hear. It plays by itself once, then you can replay it 2 more times.</p>
+      <button class="btn ghost" id="play">🔊 Replay (2 left)</button>
+      <div style="margin-top:14px"><textarea id="ans" style="min-height:96px" placeholder="Type what you hear" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></div>
       <div class="actions"><button class="btn" id="submit">Submit</button></div>
       <div id="out"></div>`);
     $("#progress").textContent = `Question ${idx + 1} of ${items.length}`;
     $("#play").onclick = () => {
       if (plays <= 0) return;
       plays--; speak(target);
-      $("#play").textContent = `🔊 Play (${plays} left)`;
+      $("#play").textContent = `🔊 Replay (${plays} left)`;
       if (!plays) $("#play").disabled = true;
       $("#ans").focus();
     };
@@ -451,7 +451,8 @@ function listenType(items, level) {
     };
     $("#submit").onclick = finish;
     startTimer(60, finish);
-    setTimeout(() => { const b = $("#play"); if (b && !b.disabled && plays === 3 && items[idx] === target) b.click(); }, 300);
+    $("#ans").focus();
+    speak(target); // automatic first play
   };
   next();
 }
