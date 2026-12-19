@@ -344,3 +344,18 @@ DATA.tips = {
  ["The town clock had been painted green the previous summer.", "Elena refuses to repair a clock because she cannot hear it ticking.", "A Young Man Learns a Trade"],
  ["Nobody in the café had ever seen snow before that day.", "A businessman pays for dinner to impress the other travelers.", "How to Drive Safely in Snow"],
 ].forEach((x, i) => ["sentence", "mainIdea", "titles"].forEach((k, j) => DATA.interactive[i][k].options.push(x[j])));
+
+// Added after studying the December 2026 test and lessons by Teacher Luke, in our own words.
+Object.entries({
+  "Fill in the Blanks": ["Twenty seconds is short. Type your best guess, then move on. One mistake won't decide your score."],
+  "Read and Complete": ["Fill in every word you know first, then spend the time left on the hard ones."],
+  "Listen and Type": ["Replaying doesn't lower your score, so use every replay.", "Some sentences in the real test now use a British accent. The voices here are all American, so listen to some British speakers too."],
+  "Interactive Reading": ["A good plan: two minutes on the missing words, then about a minute for each other question.", "You've already read the passage by the last two questions, so read the choices carefully instead of the whole text again."],
+  "Interactive Listening": ["Answer as the person in the scenario, using \"I\" and \"my\".", "Remember how you feel in the scenario. If you're unsure about something, a hesitant reply is often the right one."],
+  "Write About the Photo": ["Three sentences fit into 60 seconds. Short typing practice every day helps, and you're allowed to look at your keyboard."],
+  "Interactive Writing": ["If the follow-up question assumes something that isn't true for you, say so and explain why."],
+  "Read, Then Speak": ["A short silence sounds better than \"um\". Finish one idea, pause, then start the next."],
+  "Interactive Speaking": ["Press record before you start talking.", "One or two filler sounds are fine, but too many make you harder to follow. Pause quietly instead."],
+  "Speaking Sample": ["Aim for at least 90 seconds, and longer if you can.", "Record yourself, count your \"ums\", then answer the same question again with fewer."],
+}).forEach(([k, t]) => DATA.tips[k].tips.push(...t));
+DATA.tips["Read, Then Speak"].link = "ttP71da56CI";
