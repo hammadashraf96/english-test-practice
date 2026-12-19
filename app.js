@@ -547,6 +547,13 @@ const LINKERS = ["however", "because", "although", "therefore", "for example", "
 const COMPLEX = ["because", "although", "though", "which", "who", "that", "if", "when", "while", "since", "unless", "where", "whereas", "until", "before", "after", "would", "could", "might", "been", "whether"];
 const PLAIN = { good: "beneficial, enjoyable", bad: "harmful, disappointing", big: "enormous, significant", very: "extremely, particularly", important: "crucial, essential", nice: "pleasant, charming", happy: "delighted, thrilled", many: "numerous, countless", things: "a more exact noun", thing: "a more exact noun", people: "residents, students, visitors", think: "believe, would argue", lot: "a great deal, plenty" };
 const STOP = new Set("the a an and or but of to in on at for with about from this that these those your you what which who why how do does did is are was were be been have has had would could should will can your my me i it its as by if not any some".split(" "));
+const FILLERS = /^(u+m+|u+h+|e+r+m*|a+h+|h+m+|m+h*m+)$/;
+// Filler sounds and words said twice in a row ("I I think"). A couple are normal, so only the rest cost points.
+function hesitations(words) {
+  const fill = words.filter(w => FILLERS.test(w)).length, said = words.filter(w => !FILLERS.test(w));
+  const twice = said.filter((w, i) => w === said[i - 1] && !["that", "had", "very", "so", "really", "no", "yes"].includes(w)).length;
+  return { fill, twice, extra: Math.max(0, fill + twice - Math.max(2, Math.round(words.length * 0.02))) };
+}
 const clamp01 = x => Math.max(0, Math.min(1, x));
 // Scored on the same headings as the real test: content, coherence, grammar, lexis, and fluency for speech.
 function gradeResponse(text, target, prompt, spoken, secs) {
@@ -560,6 +567,8 @@ function gradeResponse(text, target, prompt, spoken, secs) {
   const hits = keys.filter(k => words.some(w => w.startsWith(k.slice(0, Math.max(4, k.length - 2))))).length;
   const rel = keys.length ? clamp01(hits / Math.min(2, keys.length)) : 1;
   add("Content", 0.7 * clamp01(n / target) + 0.3 * rel * enough, n < target ? `Develop your answer: you had ${n} words, so aim for ${target} or more with details and examples.` : rel < 1 ? "Link your answer more clearly to the question." : "Well developed and on topic.");
+  const lists = (low.match(/ there (is|are) /g) || []).length;
+  if (small && !spoken && lists >= 3) { const c = parts[0]; c.frac *= 0.75; c.score = Math.round(max * c.frac); c.tip = `You wrote "there is" or "there are" ${lists} times, which lists things instead of describing them. Say what people are doing, where things are and what they look like.`; }
 
   const needLinks = small ? 1 : 3, links = has(LINKERS);
   add("Coherence", enough * links / needLinks, links < needLinks ? "Connect your ideas with words like 'however', 'because' and 'for example'." : "Your ideas are clearly connected.");
@@ -580,11 +589,12 @@ function gradeResponse(text, target, prompt, spoken, secs) {
   const unique = n ? new Set(words).size / n : 0, long = n ? words.filter(w => w.length >= 7).length / n : 0;
   const plain = Object.keys(PLAIN).map(w => [w, words.filter(x => x === w).length]).sort((a, b) => b[1] - a[1])[0];
   add("Vocabulary", enough * (0.55 * clamp01((unique - 0.35) / 0.3) + 0.45 * clamp01(long / 0.15)),
-    plain[1] >= 2 ? `You used '${plain[0]}' ${plain[1]} times. Try: ${PLAIN[plain[0]]}.` : long < 0.12 ? "Use more precise, less common words." : "Good range of words.");
+    plain[1] >= 2 ? `You used '${plain[0]}' ${plain[1]} times. Try: ${PLAIN[plain[0]]}.` : long < 0.12 ? (spoken ? "Choose more exact words, but keep them natural. Forced, fancy words sound memorized." : "Use more precise, less common words.") : "Good range of words.");
 
   if (spoken && secs) {
-    const wpm = Math.round(n / Math.max(secs, 5) * 60);
-    add("Fluency", enough * clamp01((wpm - 30) / 90), `About ${wpm} words a minute. ${wpm < 100 ? "Fluent speakers are often near 140, so practice speaking with fewer long pauses." : wpm > 190 ? "That's fast, so make sure every word is clear." : "A comfortable pace."}`);
+    const h = hesitations(words), wpm = Math.round((n - h.fill) / Math.max(secs, 5) * 60);
+    const heard = [h.fill && `${h.fill} filler sound${h.fill > 1 ? "s" : ""} like "um"`, h.twice && `${h.twice} repeated word${h.twice > 1 ? "s" : ""}`].filter(Boolean).join(" and ");
+    add("Fluency", enough * clamp01((wpm - 30) / 90) * (1 - Math.min(0.5, h.extra * 0.08)), (h.extra ? `We heard ${heard}. Pause quietly instead. ` : "") + `About ${wpm} words a minute. ${wpm < 100 ? "Fluent speakers are often near 140, so practice speaking with fewer long pauses." : wpm > 190 ? "That's fast, so make sure every word is clear." : "A comfortable pace."}`);
   }
   const pct = n ? Math.round(100 * parts.reduce((x, p) => x + p.frac, 0) / parts.length) : 0;
   return { pct, parts, n };
@@ -594,7 +604,7 @@ function gradeHtml(g, label = "Score") {
   const cls = g.pct >= 70 ? "good" : g.pct < 40 ? "bad" : "";
   return `<div class="result ${cls}"><b>${label}: ${g.pct}%</b> · ${g.n} words</div>
     <table class="tbl rubric">${g.parts.map(p => `<tr><td>${p.name}</td><td><b>${p.score}</b>/${p.max}</td><td class="meta">${esc(p.tip)}</td></tr>`).join("")}</table>
-    <p class="meta">Automatic grading by this site's own rubric. It follows the real test's headings but can't judge pronunciation or every grammar mistake, so treat it as a guide.</p>`;
+    <p class="meta">Automatic grading by this site's own rubric. It follows the real test's headings but can't judge pronunciation or every grammar mistake${g.parts.some(p => p.name === "Fluency") ? ", and it may miss some filler sounds" : ""}, so treat it as a guide.</p>`;
 }
 
 // ---------- Read and Select (one word at a time) ----------

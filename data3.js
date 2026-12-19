@@ -347,15 +347,16 @@ DATA.tips = {
 
 // Added after studying the December 2026 test and lessons by Teacher Luke, in our own words.
 Object.entries({
-  "Fill in the Blanks": ["Twenty seconds is short. Type your best guess, then move on. One mistake won't decide your score."],
+  "Fill in the Blanks": ["Twenty seconds is short. Type your best guess, then move on. One mistake won't decide your score.", "Learn words in whole sentences, not lists. Read a news article or two a day and write down the sentence around each new word."],
   "Read and Complete": ["Fill in every word you know first, then spend the time left on the hard ones."],
   "Listen and Type": ["Replaying doesn't lower your score, so use every replay.", "Some sentences in the real test now use a British accent. The voices here are all American, so listen to some British speakers too."],
   "Interactive Reading": ["A good plan: two minutes on the missing words, then about a minute for each other question.", "You've already read the passage by the last two questions, so read the choices carefully instead of the whole text again."],
-  "Interactive Listening": ["Answer as the person in the scenario, using \"I\" and \"my\".", "Remember how you feel in the scenario. If you're unsure about something, a hesitant reply is often the right one."],
-  "Write About the Photo": ["Three sentences fit into 60 seconds. Short typing practice every day helps, and you're allowed to look at your keyboard."],
-  "Interactive Writing": ["If the follow-up question assumes something that isn't true for you, say so and explain why."],
-  "Read, Then Speak": ["A short silence sounds better than \"um\". Finish one idea, pause, then start the next."],
-  "Interactive Speaking": ["Press record before you start talking.", "One or two filler sounds are fine, but too many make you harder to follow. Pause quietly instead."],
+  "Interactive Listening": ["Answer as the person in the scenario, using \"I\" and \"my\".", "Remember how you feel in the scenario. If you're unsure about something, a hesitant reply is often the right one.", "Be more polite with a professor and more casual with a classmate. Wrong replies are often exaggerated or off topic."],
+  "Write About the Photo": ["Three sentences fit into 60 seconds. Short typing practice every day helps, and you're allowed to look at your keyboard.", "Don't just list what you see. Say what people are doing, where things are and what they look like."],
+  "Interactive Writing": ["If the follow-up question assumes something that isn't true for you, say so and explain why.", "Aim for 60 to 100 words in Part 1."],
+  "Read, Then Speak": ["A short silence sounds better than \"um\". Finish one idea, pause, then start the next.", "Join the points into one answer instead of three short ones. You can go back too: \"Returning to the first question…\"", "Use natural words. Forced, fancy words sound memorized."],
+  "Interactive Speaking": ["Press record before you start talking.", "One or two filler sounds are fine, but too many make you harder to follow. Pause quietly instead.", "Aim for about 110 to 160 words a minute. Racing causes mistakes."],
+  "Speak About the Photo": ["Describe it in the present: \"She is holding…\", not \"She held…\".", "Keep your guesses close to what the photo shows. Don't invent a life story."],
   "Speaking Sample": ["Aim for at least 90 seconds, and longer if you can.", "Record yourself, count your \"ums\", then answer the same question again with fewer."],
 }).forEach(([k, t]) => DATA.tips[k].tips.push(...t));
 DATA.tips["Read, Then Speak"].link = "ttP71da56CI";
