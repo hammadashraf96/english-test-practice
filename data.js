@@ -32,24 +32,6 @@ const DATA = {
     "Coffee is grown in more than fifty countries around the world. The plants need warm weather, regular rain and rich soil to produce good beans. After the fruit is picked, the seeds are dried and then roasted at high heat. The roasting process creates the brown color and the strong smell we recognize. Different roasting times give the coffee a lighter or darker flavor."
   ],
 
-  listen: [
-    "The library closes early on Sundays.",
-    "Please remember to bring your passport to the airport.",
-    "She has been studying engineering for three years.",
-    "The meeting was moved to Thursday afternoon.",
-    "Most of the students prefer to work in small groups.",
-    "He forgot to turn off the lights before leaving.",
-    "Fresh vegetables are cheaper at the weekend market.",
-    "Our train was delayed because of the heavy snow.",
-    "I would like to book a table for four people.",
-    "The museum offers free entry on the first Monday of the month.",
-    "Recycling helps reduce the amount of waste in landfills.",
-    "They decided to walk home instead of taking a taxi.",
-    "The weather forecast predicts strong winds tonight.",
-    "Could you explain the instructions one more time?",
-    "Regular exercise can improve both mood and concentration."
-  ],
-
   readAloud: [
     "Technology has changed the way people communicate with each other.",
     "The city plans to build a new bridge across the river next year.",

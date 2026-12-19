@@ -12,6 +12,7 @@
 - **Estimated score.** An overall score on the 10–160 scale, four skill scores (Reading, Writing, Listening, Speaking) and four combined scores (Literacy, Comprehension, Conversation, Production).
 - **Grading on every task.** Objective tasks are marked right or wrong, with the correct answer shown. Writing and speaking are graded by a rubric covering length, vocabulary, sentence structure, linking words, mechanics and relevance, with a breakdown and tips after each answer.
 - **Practice one question type at a time,** with new questions on every attempt.
+- **Listen and Type practice** with 90 sentences in three levels, replay at normal or slow speed, and a review list of the ones you missed.
 - **674 grammar questions** in 22 topics: articles, prepositions, phrasal verbs, irregular verbs and more.
 - **Private by design.** No account and no server. Progress is kept only while the tab is open and cleared when it closes.
 
@@ -48,6 +49,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 | `index.html` | Page shell: navigation and footer |
 | `app.js` | Pages, routing, every task type, grading and the mock test |
 | `data.js`, `data2.js` | Test-style questions, one list per task type |
+| `listening.js` | Listen and Type sentences by level |
 | `grammar.js` | Grammar exercises |
 | `style.css` | Styling, including dark mode and mobile layouts |
 | `images/` | Photos for the picture tasks |
@@ -56,7 +58,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 
 Open `index.html` in a browser, or run `python3 -m http.server` and go to http://localhost:8000.
 
-To add questions, edit `data.js` and `data2.js`.
+To add questions, edit `data.js`, `data2.js` and `listening.js`.
 
 ## Disclaimer
 

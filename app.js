@@ -10,7 +10,7 @@ const SECTIONS = [
     { id: "interactive", name: "Interactive Reading", desc: "One passage, five question types. 7 min.", run: () => interactive() },
   ]},
   { group: "Listening", items: [
-    { id: "listenType", name: "Listen and Type", desc: "Type the sentence you hear. 1 min each.", run: () => listenType() },
+    { id: "listenType", name: "Listen and Type", desc: "Type the sentence you hear. 90 sentences in 3 levels, 1 min each.", run: () => listenMenu() },
     { id: "interactiveListening", name: "Interactive Listening", desc: "Choose your replies in a conversation, then summarize it. 7 min 45 s.", run: () => interactiveListening() },
   ]},
   { group: "Writing", items: [
@@ -37,7 +37,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a, n) => shuffle(a).slice(0, n);
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const norm = s => s.toLowerCase().replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter(Boolean);
+const norm = s => s.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter(Boolean);
 const wordCount = s => (s.trim().match(/\S+/g) || []).length;
 
 function stopAll() {
@@ -367,17 +367,54 @@ function cloze() {
 }
 
 // ---------- Listen and Type ----------
-function listenType(n = 5) {
-  const items = pick(DATA.listen, n);
+// Draws sentences without repeats until the whole level has been heard.
+const LISTEN_LEVELS = {
+  easy: { name: "Easy", desc: "Short everyday sentences" },
+  medium: { name: "Medium", desc: "Longer sentences about study, work and travel" },
+  hard: { name: "Hard", desc: "Academic sentences with advanced vocabulary" },
+};
+const listenQueue = {};
+function drawListen(level, n) {
+  const out = [];
+  while (out.length < n) {
+    if (!listenQueue[level] || !listenQueue[level].length) listenQueue[level] = shuffle(DATA.listenLevels[level]).filter(s => !out.includes(s));
+    out.push(listenQueue[level].pop());
+  }
+  return out;
+}
+function listenMixed(perLevel) { return Object.keys(LISTEN_LEVELS).flatMap(l => drawListen(l, perLevel)); }
+
+function listenMenu() {
+  const best = getBest();
+  const tile = (id, name, desc) => `<button class="tile" onclick="listenPractice('${id}')"><b>${name}</b><small>${desc}</small>${best["listenType-" + id] !== undefined ? `<div class="best">Best: ${best["listenType-" + id]}%</div>` : ""}</button>`;
+  shell("Listen and Type", `
+    <p class="meta">Type each sentence you hear. You get 1 minute and 3 plays per sentence. After you answer, you can replay it as often as you like, at normal or slow speed.</p>
+    <div class="grid">
+      ${Object.entries(LISTEN_LEVELS).map(([id, l]) => tile(id, l.name, `${l.desc}. ${DATA.listenLevels[id].length} sentences, 10 per round.`)).join("")}
+      ${tile("mixed", "Mixed", "2 easy, 2 medium and 2 hard, getting harder as you go, like the mock test.")}
+    </div>`);
+  $(".timer").style.display = "none";
+}
+function listenPractice(level) {
+  stopAll();
+  listenType(level === "mixed" ? listenMixed(2) : drawListen(level, 10), level);
+  window.scrollTo(0, 0);
+}
+
+function listenType(items, level) {
   let idx = 0, total = 0;
+  const missed = [];
   const next = () => {
     if (idx >= items.length) {
       stopAll();
       const pct = Math.round(total / items.length);
-      saveScore("listenType", pct);
       shell("Listen and Type", resultBox(pct, `Average across ${items.length} sentences.`) +
-        `<div class="actions"><button class="btn" onclick="openSection('listenType')">New set</button></div>`);
+        (missed.length ? `<h3>Sentences to review</h3><table class="tbl">${missed.map((m, i) => `<tr><td><button class="btn ghost" data-m="${i}" aria-label="Play sentence">🔊</button></td><td>${esc(m.s)}</td><td><b>${m.pct}%</b></td></tr>`).join("")}</table>` : "") +
+        `<div class="actions"><button class="btn" onclick="listenPractice('${level}')">New set</button><button class="btn ghost" onclick="openSection('listenType')">Change level</button></div>`);
+      app.querySelectorAll("[data-m]").forEach(b => b.onclick = () => speak(missed[+b.dataset.m].s));
       $(".timer").textContent = "done";
+      if (level) saveScore("listenType-" + level, pct);
+      saveScore("listenType", pct);
       return;
     }
     const target = items[idx];
@@ -385,7 +422,7 @@ function listenType(n = 5) {
     shell("Listen and Type", `
       <p class="meta">Type the statement that you hear. You can play it up to 3 times.</p>
       <button class="btn ghost" id="play">🔊 Play (3 left)</button>
-      <div style="margin-top:14px"><input class="text" id="ans" placeholder="Type what you hear" autocomplete="off"></div>
+      <div style="margin-top:14px"><input class="text" id="ans" placeholder="Type what you hear" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
       <div class="actions"><button class="btn" id="submit">Submit</button></div>
       <div id="out"></div>`);
     $("#progress").textContent = `Question ${idx + 1} of ${items.length}`;
@@ -394,21 +431,27 @@ function listenType(n = 5) {
       plays--; speak(target);
       $("#play").textContent = `🔊 Play (${plays} left)`;
       if (!plays) $("#play").disabled = true;
+      $("#ans").focus();
     };
-    $("#ans").onkeydown = e => { if (e.key === "Enter") finish(); };
+    $("#ans").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); finish(); } };
     let done = false;
     const finish = () => {
-      if (done) return; done = true; clearInterval(timerId);
+      if (done) return; done = true; stopAll();
       const d = diffWords(target, $("#ans").value);
       total += d.pct; idx++;
+      if (d.pct < 100) missed.push({ s: target, pct: d.pct });
       $("#ans").disabled = true; $("#submit").disabled = true; $("#play").disabled = true;
-      $("#out").innerHTML = resultBox(d.pct, `<b>Correct:</b> ${esc(target)}`) + `<div class="meta">Your answer compared with the correct one:</div>${d.html}` +
-        `<div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button></div>`;
-      $("#next").onclick = next;
+      $("#out").innerHTML = resultBox(d.pct, `<b>Correct:</b> ${esc(target)}`) +
+        (d.pct < 100 ? `<div class="meta">Your answer compared with the correct one (crossed out = wrong or extra, dashed = missing):</div>${d.html}` : "") +
+        `<div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button>
+         <button class="btn ghost" id="again">🔊 Replay</button><button class="btn ghost" id="slow">🐢 Slow</button></div>`;
+      $("#again").onclick = () => speak(target);
+      $("#slow").onclick = () => speak(target, 0.6);
+      $("#next").onclick = next; $("#next").focus();
     };
     $("#submit").onclick = finish;
     startTimer(60, finish);
-    setTimeout(() => { const b = $("#play"); if (b && !b.disabled && plays === 3) b.click(); }, 300);
+    setTimeout(() => { const b = $("#play"); if (b && !b.disabled && plays === 3 && items[idx] === target) b.click(); }, 300);
   };
   next();
 }
@@ -531,7 +574,7 @@ function fillBlank(n = 6) {
       $("#next").onclick = next; $("#next").focus();
     };
     $("#ans").focus();
-    $("#ans").onkeydown = e => { if (e.key === "Enter") finish(); };
+    $("#ans").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); finish(); } };
     $("#submit").onclick = finish;
     startTimer(20, finish);
   };
@@ -1002,7 +1045,7 @@ function grammarDeck(id) {
     };
     if (typed) {
       $("#ans").focus();
-      $("#ans").onkeydown = e => { if (e.key === "Enter") check($("#ans").value); };
+      $("#ans").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); check($("#ans").value); } };
       $("#submit").onclick = () => check($("#ans").value);
     } else app.querySelectorAll(".opt").forEach(b => b.onclick = () => check(b.dataset.v));
   };
@@ -1017,7 +1060,7 @@ const MOCK_STEPS = [
   { id: "readSelect", name: "Read and Select", skills: "R", run: () => readSelect() },
   { id: "fillBlank", name: "Fill in the Blanks", skills: "RW", run: () => fillBlank(6) },
   { id: "cloze", name: "Read and Complete", skills: "R", run: () => cloze() },
-  { id: "listenType", name: "Listen and Type", skills: "LW", run: () => listenType(6) },
+  { id: "listenType", name: "Listen and Type", skills: "LW", run: () => listenType(listenMixed(2)) },
   { id: "writePhoto", name: "Write About the Photo (1 of 3)", skills: "W", run: () => writePhoto() },
   { id: "writePhoto", name: "Write About the Photo (2 of 3)", skills: "W", run: () => writePhoto() },
   { id: "writePhoto", name: "Write About the Photo (3 of 3)", skills: "W", run: () => writePhoto() },
