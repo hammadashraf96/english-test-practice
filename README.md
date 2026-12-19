@@ -8,11 +8,14 @@
 
 ## Features
 
-- **Full mock test.** 17 tasks covering all 13 current question types, with real-style timers (about 60–70 minutes). No pausing and no going back, like the real exam.
+- **Full mock test.** 21 steps covering all 13 current question types, with the question counts, order and timers of the 2026 test (about an hour, up to 80 minutes). No pausing and no going back, like the real exam.
 - **Estimated score.** An overall score on the 10–160 scale, four skill scores (Reading, Writing, Listening, Speaking) and four combined scores (Literacy, Comprehension, Conversation, Production).
 - **Grading on every task.** Objective tasks are marked right or wrong, with the correct answer shown. Writing and speaking are graded by a rubric covering length, vocabulary, sentence structure, linking words, mechanics and relevance, with a breakdown and tips after each answer.
 - **Practice one question type at a time,** with new questions on every attempt.
-- **Listen and Type practice** with 90 sentences in three levels, replay at normal or slow speed, and a review list of the ones you missed.
+- **Listen and Type practice** with 120 sentences in four levels, including a test-style set with contractions and questions, replay at normal or slow speed, and a review list of the ones you missed.
+- **Interactive Listening and Interactive Speaking like the real test:** finish the situation, reply in a conversation where each line plays once, then summarize it; and answer six spoken questions on two topics, with no replays.
+- **Adaptive Fill in the Blanks** that gets harder as you improve.
+- **Score-higher tips** on every current task, with links to free lessons.
 - **674 grammar questions** in 22 topics: articles, prepositions, phrasal verbs, irregular verbs and more.
 - **Private by design.** No account and no server. Progress is kept only while the tab is open and cleared when it closes.
 
@@ -34,7 +37,7 @@ Listening tasks play natural voices, American and British, made ahead of time wi
 
 ## How scoring works
 
-Each task gets a percentage. A skill's score is the average of the tasks that test it, converted to the 10–160 scale. Each combined score is the average of its two skills, and the overall score is the average of the four skills, rounded to the nearest 5. The Writing and Speaking Samples at the end of the mock test get feedback but aren't scored, as in the real test.
+Each task gets a percentage, and a skill's score is the weighted average of its tasks on the 10–160 scale. Writing and Speaking use the weights in the official 2026 scoring guide: for example, Interactive Speaking is 40% of Speaking, and the three photo descriptions are 33% of Writing. The Writing and Speaking Samples count, as in the real test. No weights are published for Reading and Listening, so there each task type counts equally. The overall score is the average of the four skills, rounded up to the nearest 5.
 
 This is an estimate from the site's own questions and grading, not an official score. The rubric doesn't check full grammar or pronunciation.
 
@@ -48,7 +51,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 |---|---|
 | `index.html` | Page shell: navigation and footer |
 | `app.js` | Pages, routing, every task type, grading and the mock test |
-| `data.js`, `data2.js` | Test-style questions, one list per task type |
+| `data.js`, `data2.js`, `data3.js` | Test-style questions, one list per task type, and the tips |
 | `listening.js` | Listen and Type sentences by level |
 | `speech.js`, `audio/` | Audio player and the Kokoro voice clips |
 | `whisper.js`, `whisper-worker.js` | Microphone recording and speech recognition |
@@ -61,7 +64,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 
 Open `index.html` in a browser, or run `python3 -m http.server` and go to http://localhost:8000.
 
-To add questions, edit `data.js`, `data2.js` and `listening.js`. If you add or change spoken text, run `node tools/make_audio.mjs` to make the new clips.
+To add questions, edit `data.js`, `data2.js`, `data3.js` and `listening.js`. If you add or change spoken text, run `node tools/make_audio.mjs` to make the new clips.
 
 ## Disclaimer
 
@@ -74,3 +77,5 @@ The grammar exercises in `grammar.js` are adapted from [English-exercises](https
 Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photographer and source link is listed on the site's photo credits page.
 
 The voice clips in `audio/` were generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0). Speech recognition uses [Whisper](https://github.com/openai/whisper) (the [base.en](https://huggingface.co/onnx-community/whisper-base.en) and [tiny.en](https://huggingface.co/onnx-community/whisper-tiny.en) models, Apache-2.0) and Transformers.js (Apache-2.0), loaded from Hugging Face and jsDelivr.
+
+Task formats, timings and score weights follow the facts published in the official 2026 scoring guide. The tips are written in our own words and draw on the free lessons of [Teacher Luke](https://www.youtube.com/@TeacherLuke-DET), who isn't connected to this project.

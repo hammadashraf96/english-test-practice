@@ -103,6 +103,15 @@ h3 { margin: 22px 0 8px; font-size: 17px; }
 .rubric td:nth-child(2) { white-space: nowrap; }
 .subs small { font-size: 12px; }
 
+.tips { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 14px; }
+.tips summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.tips li { margin: 5px 0; }
+.lc { margin-top: 14px; } .lc label { display: block; margin: 14px 0; font-weight: 600; } .lc input { margin-top: 6px; font-weight: 400; }
+.speaker { width: 120px; height: 120px; margin: 18px auto 4px; border-radius: 50%; display: grid; place-items: center; font-size: 56px; background: var(--accent-soft); }
+.speaker.on { animation: talk 1s ease-in-out infinite; }
+@keyframes talk { 50% { transform: scale(1.06); box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 15%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .speaker.on { animation: none; outline: 3px solid var(--accent); } }
+
 /* ---------- Site layout ---------- */
 :root { --warm: #ffb020; --hero-ink: #14213d; --accent-dark: #1f56c9; }
 @media (prefers-color-scheme: dark) { :root { --hero-ink: #e8ebf0; --accent-dark: #4f84f5; } }

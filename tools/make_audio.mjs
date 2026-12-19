@@ -7,14 +7,18 @@ import { spawn } from "node:child_process";
 
 const API = process.env.KOKORO_URL || "http://localhost:8880";
 const read = f => fs.readFileSync(f, "utf8");
-const DATA = new Function(read("data.js") + read("data2.js") + read("listening.js") + "; return DATA;")();
+const DATA = new Function(read("data.js") + read("data2.js") + read("listening.js") + read("data3.js") + "; return DATA;")();
 const audioId = new Function(read("speech.js").match(/function audioId[\s\S]*?\n}/)[0] + "; return audioId;")();
 
 const VOICES = ["af_heart", "am_michael", "bf_emma", "bm_george", "af_bella", "am_fenrir"];
 const clips = new Map();
 const add = (text, voice, speed = 0.95) => { if (!clips.has(text)) clips.set(text, { text, voice, speed, id: audioId(text) }); };
-DATA.listening.forEach((sc, i) => sc.turns.forEach(t => add(t.say, ["bf_emma", "am_michael", "af_bella"][i % 3])));
-DATA.convo.forEach((c, i) => c.questions.forEach(q => add(q, ["af_heart", "bm_george", "am_michael"][i % 3])));
+DATA.listening.forEach(sc => {
+  add(sc.context, sc.voice === "af_heart" ? "am_michael" : "af_heart");
+  sc.turns.forEach(t => t.say && add(t.say, sc.voice));
+});
+DATA.convoNext.forEach(s => add(s, "bf_emma"));
+DATA.convo.forEach(c => [DATA.convoIntro(c.topic), DATA.convoSwitch(c.topic), ...c.questions].forEach(s => add(s, "bf_emma")));
 Object.values(DATA.listenLevels).forEach(l => l.forEach((s, i) => add(s, VOICES[i % VOICES.length])));
 DATA.speaking.forEach((s, i) => add(s, VOICES[i % VOICES.length]));
 DATA.readAloud.forEach((s, i) => add(s, VOICES[i % VOICES.length]));
