@@ -305,3 +305,42 @@ DATA.tips = {
   "Interactive Speaking": { tips: ["Each question plays once. The clock starts as soon as it ends, so start recording quickly.", "Aim for 25 to 35 seconds.", "Build every answer the same way: opinion, reason, example, outcome.", "Use a different example each time instead of repeating yourself."], phrases: ["That's a good question. I'd say…", "The main reason is that…", "As a result, …"], link: "PJdjqyJF1ts" },
   "Speaking Sample": { tips: ["This is scored, and universities can watch it.", "Plan three points in the 30 seconds, then spend about a minute on each.", "Describe the present, the past and the future to keep going.", "Finish with one sentence that sums up your answer."], link: "v2_W5ZGQpTQ" },
 };
+
+// ---------- Closer to the December 2026 screens ----------
+// Interactive Listening asks a full question and gives the start of the answer.
+[["What are you studying?", "Which piece of work are you worried about?", "Why are you visiting your professor?"],
+ ["What are you and your classmate both taking?", "Why did you miss the lecture?", "What else do you want to ask your classmate?"],
+ ["What subject do you study?", "What do you want to do over the summer?", "What are you asking your professor?"],
+ ["What do you have to do next week?", "What have you not done so far?", "Where are you meeting?", "What do you need to decide?"],
+ ["What are you writing?", "When is it due?", "Why did you lose most of your work?", "What will you ask your professor for?"],
+ ["What are you thinking about doing?", "Why do you want to do this?", "Which group does your classmate belong to?"],
+].forEach((qs, i) => qs.forEach((q, j) => DATA.listening[i].complete[j].q = q));
+
+// More missing words per passage. [[word]] marks the place, and the right word comes first in the list.
+[[["mainly [[for]] cars", "by", "from", "at"], ["took up [[space]] that", "time", "courage", "weight"], ["have even [[closed]] busy streets", "named", "painted", "measured"], ["worry that [[shop]] owners", "dog", "boat", "bird"]],
+ [["see it as [[a]] {0}", "any", "many", "few"], ["Every day we take [[in]] far more", "off", "after", "over"], ["that are no [[longer]] useful", "shorter", "wider", "sooner"], ["can make the memory [[stronger]]", "louder", "taller", "cheaper"]],
+ [["[[available]] for farming", "responsible", "grateful", "famous"], ["close to [[where]] it is sold", "who", "which", "what"], ["help [[keep]] buildings cool", "lose", "send", "spend"], ["[[strong]] enough to hold", "funny", "polite", "quick"]],
+ [["the [[standard]] working week", "broken", "distant", "hungry"], ["for the same [[pay]]", "name", "roof", "weather"], ["the amount of work completed [[often]] stayed", "yet", "ago", "ever since"], ["does not [[suit]] every business", "sing", "climb", "borrow"]],
+ [["made no [[sound]] at all", "money", "promise", "progress"], ["searched for a fault [[without]] success", "beneath", "despite", "among"], ["the clock [[began]] to tick", "refused", "forgot", "agreed"]],
+ [["[[counted]] the remaining food", "painted", "taught", "invented"], ["It was not [[much]], but", "many", "few", "several"], ["while a businessman in an [[expensive]] suit", "impossible", "emotional", "early"], ["the next [[morning]], nobody", "person", "street", "window"]],
+].forEach((list, i) => {
+  const p = DATA.interactive[i], extra = [];
+  list.forEach(([mark, ...wrong]) => {
+    const word = mark.match(/\[\[(.+?)\]\]/)[1], plain = mark.replace(/\[\[|\]\]/g, "");
+    if (p.passage.split(plain).length !== 2) throw new Error("passage " + i + ": " + plain);
+    p.passage = p.passage.replace(plain, mark.replace(/\[\[.+?\]\]/, `{x${extra.length}}`));
+    extra.push({ options: [word, ...wrong], answer: 0 });
+  });
+  const old = p.blanks, all = [];
+  p.passage = p.passage.replace(/\{(x?)(\d+)\}/g, (_, x, n) => { all.push(x ? extra[+n] : old[+n]); return `{${all.length - 1}}`; });
+  p.blanks = all;
+});
+
+// Five choices per question, as in the real test.
+[["City buses were first painted red so that they were easier to see.", "Drivers in most cities now refuse to pay for parking.", "Planning Your First Bike Tour"],
+ ["Writing by hand takes longer than typing on a keyboard.", "The brain has unlimited space, so every detail is stored forever.", "Finding Things You Have Lost"],
+ ["The tallest building in the world took five years to complete.", "Growing food on roofs uses more fuel than growing it in the countryside.", "A Cookbook for Fresh Herbs"],
+ ["Most people choose to take their holidays in the summer.", "Employees in the trials asked to be paid more for working less.", "Finding a New Job Abroad"],
+ ["The town clock had been painted green the previous summer.", "Elena refuses to repair a clock because she cannot hear it ticking.", "A Young Man Learns a Trade"],
+ ["Nobody in the café had ever seen snow before that day.", "A businessman pays for dinner to impress the other travelers.", "How to Drive Safely in Snow"],
+].forEach((x, i) => ["sentence", "mainIdea", "titles"].forEach((k, j) => DATA.interactive[i][k].options.push(x[j])));
