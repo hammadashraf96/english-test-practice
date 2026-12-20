@@ -80,3 +80,7 @@ Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photo
 The voice clips in `audio/` were generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0). Speech recognition uses [Whisper](https://github.com/openai/whisper) (the [base.en](https://huggingface.co/onnx-community/whisper-base.en) and [tiny.en](https://huggingface.co/onnx-community/whisper-tiny.en) models, Apache-2.0) and Transformers.js (Apache-2.0), loaded from Hugging Face and jsDelivr.
 
 Task formats, timings and score weights follow the facts published in the official 2026 scoring guide. The tips are written in our own words and draw on the free lessons of [Teacher Luke](https://www.youtube.com/@TeacherLuke-DET), who isn't connected to this project.
+
+## Design
+
+The page theme is adapted from Hum in [Hallmark](https://github.com/Nutlope/hallmark) (MIT). The token scale follows [Astryx](https://github.com/meta/astryx) (MIT). The line drawing on the home page is [Hairline](https://github.com/lucasmarkes/hairline) (MIT, in `vendor/`). The typeface is [Lexend](https://fonts.google.com/specimen/Lexend) (SIL OFL, in `fonts/`). Colors, spacing and type sizes are CSS variables at the top of `style.css`. Task screens reset them to plain white so they stay close to the real test.

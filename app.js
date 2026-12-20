@@ -57,7 +57,7 @@ function stopAll() {
   stopSpeech();
 }
 const NOT_SCORED = "Your answer couldn't be checked, so it has no score. Allow the microphone and check your connection, then try again.";
-const heard = label => t => { const l = $("#live"); if (l) l.textContent = t ? label + t : "🎤 Recording…"; };
+const heard = label => t => { const l = $("#live"); if (l) l.textContent = t ? label + t : "Recording…"; };
 // Ends the recording without throwing it away, and gives the transcript (null = couldn't be checked).
 function endRecording() {
   const r = recog; recog = null;
@@ -148,7 +148,7 @@ const gapWord = (given, missing, attrs) => `<span class="gapword">${cells(given)
 function tipsHtml(title) {
   const t = DATA.tips[title];
   if (MOCK || !t) return "";
-  return `<details class="tips"><summary>💡 How to score higher</summary><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+  return `<details class="tips"><summary>How to score higher</summary><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     ${t.phrases ? `<p class="meta"><b>Useful phrases:</b> ${t.phrases.map(esc).join(" · ")}</p>` : ""}
     ${t.link ? `<p class="meta">Full lesson: <a href="${LUKE(t.link)}" target="_blank" rel="noopener">Teacher Luke on YouTube ↗</a></p>` : ""}</details>`;
 }
@@ -198,9 +198,23 @@ function diffTokens(t, u) {
 }
 
 // ---------- Pages and navigation ----------
-const ICON = { Reading: "📖", Listening: "🎧", Writing: "✍️", Speaking: "🎤", "Extra practice (older task formats)": "➕" };
-const CHECK = `<svg viewBox="0 0 24 24" class="tick" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const WAVE = `<svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C 240 10, 420 10, 620 40 S 1000 80, 1200 40 S 1380 20, 1440 30 L1440 80 L0 80 Z"/></svg>`;
+const ic = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = {
+  book: ic('<path d="M12 6.5C10 4.8 7 4.5 3.5 4.8v13.4c3.5-.3 6.500 0 8.500 1.800 2-1.800 5-2.100 8.500-1.800V4.800C17 4.500 14 4.800 12 6.500zM12 6.500V20"/>'),
+  ears: ic('<path d="M4 15v-2.500a8 8 0 0 1 16 0V15"/><rect x="3" y="14" width="4.500" height="6.500" rx="2"/><rect x="16.500" y="14" width="4.500" height="6.500" rx="2"/>'),
+  pen: ic('<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/>'),
+  mic: ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>'),
+  sound: ic('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.500a8 8 0 0 1 0 11"/>'),
+  plus: ic('<path d="M12 5v14M5 12h14"/>'), down: ic('<path d="M7 10l5 5 5-5"/>'),
+};
+const person = (shirt, hair) => `<svg class="person" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#dfe7f2"/><path d="M7 40c0-8 5.500-12.500 13-12.500S33 32 33 40z" fill="${shirt}"/><circle cx="20" cy="18" r="7.500" fill="#d9a27c"/><path d="M12 18c-.800-7 3-10.500 8-10.500s8.800 3.500 8 10.500c-1.500-3.500-4-4.800-8-4.800s-6.500 1.300-8 4.800z" fill="${hair}"/></svg>`;
+const ICON = { Reading: IC.book, Listening: IC.ears, Writing: IC.pen, Speaking: IC.mic, "Extra practice (older task formats)": IC.plus };
+// A torn paper edge, the same on every visit
+const TORN = (() => {
+  let s = 7, y = 18, d = "M0 34 L0 18";
+  for (let x = 0; x <= 1440; x += 12) { s = (s * 1103515245 + 12345) % 2147483648; y += (s / 2147483648 - .5) * 9 + (17 - y) * .12; d += ` L${x} ${y.toFixed(1)}`; }
+  return cls => `<svg class="torn ${cls}" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L1440 34 Z"/></svg>`;
+})();
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
 function home() { go("#/"); }
 const grammarTotal = () => GRAMMAR.reduce((n, d) => n + d.cards.length, 0);
@@ -211,9 +225,9 @@ function buildMenu() {
   const groups = SECTIONS.slice(0, 4);
   $("#menu").innerHTML = `
     <li><a data-k="mock" href="#/mock">Mock test</a></li>
-    <li class="dd"><a data-k="practice" href="#/practice">Section practice <i>▾</i></a>
+    <li class="dd"><a data-k="practice" href="#/practice">Section practice ${IC.down}</a>
       <div class="drop">${groups.map(g => `<a href="#/practice/${g.group.toLowerCase()}">${ICON[g.group]} ${g.group}</a>`).join("")}<a href="#/practice">All sections</a></div></li>
-    <li class="dd"><a data-k="types" href="#/practice">Question types <i>▾</i></a>
+    <li class="dd"><a data-k="types" href="#/practice">Question types ${IC.down}</a>
       <div class="drop wide">${groups.map(g => `<div><h5>${g.group}</h5>${g.items.map(t => `<a href="#/task/${t.id}">${t.name}</a>`).join("")}</div>`).join("")}</div></li>
     <li><a data-k="grammar" href="#/grammar">Grammar</a></li>
     <li><a data-k="progress" href="#/progress">My progress</a></li>`;
@@ -251,60 +265,108 @@ function route() {
   landing();
 }
 
+// Six words to try on the home page. Nothing is saved or scored.
+function tryRound() {
+  const deck = $("#deck"), msg = $("#trymsg"), again = $("#tryagain"); if (!deck) return;
+  const short = list => list.filter(w => w.length < 10);
+  const items = shuffle([...pick(short(DATA.realWords), 3).map(w => ({ w, real: true })), ...pick(short(DATA.fakeWords), 3).map(w => ({ w, real: false }))]);
+  let found = 0, wrong = 0;
+  msg.textContent = "Three are real. Three are made up.";
+  again.hidden = true;
+  deck.innerHTML = items.map((it, i) => `<button class="wcard" data-i="${i}">${esc(it.w)}</button>`).join("");
+  deck.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const it = items[+b.dataset.i];
+    b.disabled = true; b.classList.add(it.real ? "yes" : "no");
+    it.real ? found++ : wrong++;
+    msg.textContent = it.real ? `“${it.w}” is a real word.` : `“${it.w}” is made up.`;
+    if (found < 3) return;
+    deck.querySelectorAll("button").forEach(x => x.disabled = true);
+    msg.textContent = wrong ? `You found all three, with ${wrong} wrong ${wrong > 1 ? "picks" : "pick"}.` : "All three, with no wrong picks.";
+    again.hidden = false;
+  });
+}
+// The line drawing loads only when the mock test section is close to the screen
+function drawFigure() {
+  const el = $("#figure"); if (!el || !("IntersectionObserver" in window)) return;
+  const seen = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    seen.disconnect();
+    try { const { riffle } = await import("./vendor/hairline.js"); if (el.isConnected) riffle(el, { play: true, theme: "dark", label: "A deck of question cards. Move over it, or use the arrow keys, to lift one." }); } catch (e) { el.remove(); }
+  }, { rootMargin: "300px" });
+  seen.observe(el);
+}
+
 function landing() {
   const groups = SECTIONS.slice(0, 4);
   page("landing", `
     <section class="hero">
       <div class="heroin">
-        <div class="herotext">
-          <p class="eyebrow">Free English proficiency test practice</p>
-          <h1>Walk into test day <span>already knowing every task</span></h1>
-          <p class="lead">Practice all ${taskCount()} current question types with real-style timers, then sit a full mock test that covers them all. You get an estimated 10–160 score, four skill scores and four combined scores, so you know exactly what to work on.</p>
+        <div>
+          <h1>Practice every task before test day</h1>
+          <p class="lead">All ${taskCount()} question types in today's English proficiency test, with the same kind of timers. Take the full mock test for an estimated score from 10 to 160.</p>
           <div class="cta">
             <a class="bigbtn primary" href="#/mock">Take a mock test</a>
-            <a class="bigbtn secondary" href="#/practice">Practice by section</a>
+            <a class="bigbtn" href="#/practice">Practice by section</a>
           </div>
-          <p class="fine">Free · no sign-up · works in your browser</p>
+          <p class="fine">Free, with no account.</p>
         </div>
-        <div class="featcard">
-          <h3>What you get</h3>
-          <ul>
-            <li><span>Every current question type, with matching timers</span>${CHECK}</li>
-            <li><span>A full timed mock test with all ${taskCount()} question types</span>${CHECK}</li>
-            <li><span>Rubric feedback on writing and speaking</span>${CHECK}</li>
-            <li><span>Four skill scores and four combined scores</span>${CHECK}</li>
-            <li><span>${grammarTotal()} grammar questions in ${GRAMMAR.length} topics</span>${CHECK}</li>
-            <li><span>Private: progress is kept only while your tab is open</span>${CHECK}</li>
-          </ul>
-        </div>
-      </div>
-      ${WAVE}
-    </section>
-    <section class="band">
-      <div class="bandin">
-        <h2>How it works</h2>
-        <div class="steps">
-          <div><b>1</b><h4>Take a mock test</h4><p>About an hour, every task type in a row, no pauses, like the real thing.</p></div>
-          <div><b>2</b><h4>Find your weak skills</h4><p>See your Reading, Writing, Listening and Speaking scores side by side.</p></div>
-          <div><b>3</b><h4>Drill those tasks</h4><p>Practice one question type at a time until it feels easy, then test again.</p></div>
+        <div class="try">
+          <h2>Pick the real English words</h2>
+          <p>This is Read and Select, the first task in the test.</p>
+          <div class="deck" id="deck"></div>
+          <div class="tryend"><p id="trymsg" role="status"></p><button class="bigbtn small" id="tryagain" hidden>Six more</button></div>
         </div>
       </div>
     </section>
+    ${TORN("")}
+    <section class="mockband">
+      <div class="wrapin">
+        <div>
+          <h2>About an hour, start to finish</h2>
+          <p>The mock test runs through all eight sections in order, with no pauses. Use it to find your weak skill, practice that, then take it again.</p>
+          <ol class="parts">${PARTS.map(p => `<li>${p.name}</li>`).join("")}</ol>
+          <a class="bigbtn primary" href="#/mock">Take a mock test</a>
+        </div>
+        <div class="figure" id="figure"></div>
+      </div>
+    </section>
+    ${TORN("down")}
     <section class="types">
       <div class="wrapin">
-        <h2>Practice any question type</h2>
-        <p class="sub">Each one opens on its own, with new questions every time.</p>
-        <div class="typegrid">${groups.map(g => `
-          <div class="typecol"><h3>${ICON[g.group]} ${g.group}</h3>${g.items.map(t => `<a href="#/task/${t.id}"><b>${t.name}</b><small>${t.desc}</small></a>`).join("")}</div>`).join("")}
-        </div>
+        <h2>Work on one question type</h2>
+        <p class="sub">Open any of them on its own. Each round draws from the question bank again.</p>
+        ${groups.map(g => `<div class="skillrow"><h3>${ICON[g.group]} ${g.group}</h3><div>${g.items.map(t => `<a href="#/task/${t.id}"><b>${t.name}</b><small>${t.desc}</small></a>`).join("")}</div></div>`).join("")}
+      </div>
+    </section>
+    <section class="scores">
+      <div class="wrapin">
+        <div><h2>What you see at the end</h2><p>The scores are estimates from this site, made to show you what to work on. They are not official results.</p></div>
+        <dl>
+          <div><dt>Overall</dt><dd>One estimated score from 10 to 160, with a rough CEFR level.</dd></div>
+          <div><dt>Four skills</dt><dd>${Object.values(SKILLS).join(", ")}.</dd></div>
+          <div><dt>Combined scores</dt><dd>${Object.keys(COMBINED).join(", ")}.</dd></div>
+          <div><dt>Feedback</dt><dd>Writing and speaking answers are checked against a rubric, with tips on what to fix.</dd></div>
+          <div><dt>Your progress</dt><dd>Kept in this tab only. Close the tab and it is gone.</dd></div>
+        </dl>
       </div>
     </section>
     <section class="more">
       <div class="wrapin twocol">
-        <div class="card"><h3>📚 Grammar drills</h3><p class="meta">${grammarTotal()} questions on articles, prepositions, phrasal verbs, irregular verbs and more.</p><a class="bigbtn secondary small" href="#/grammar">Open grammar</a></div>
-        <div class="card"><h3>🎯 Check with the official test</h3><p class="meta">The test maker offers free practice tests with an estimated score. Use them to confirm your level before test day.</p><a class="bigbtn secondary small" href="https://englishtest.duolingo.com" target="_blank" rel="noopener">Official practice ↗</a></div>
+        <div>
+          <h2>Fix the grammar that costs you points</h2>
+          <p>${grammarTotal()} questions in ${GRAMMAR.length} topics, ten at a time, with the answer after each one.</p>
+          <ul class="topics">${GRAMMAR.filter(d => !/p\d/.test(d.topic)).slice(0, 9).map(d => `<li><a href="#/grammar/${d.id}">${esc(prettyTopic(d.topic))}</a></li>`).join("")}</ul>
+          <a class="bigbtn small" href="#/grammar">See all topics</a>
+        </div>
+        <div>
+          <h3>Check with the official test</h3>
+          <p>The test maker has free practice tests with an estimated score. Take one before test day to confirm your level.</p>
+          <a class="bigbtn small" href="https://englishtest.duolingo.com" target="_blank" rel="noopener">Open official practice</a>
+        </div>
       </div>
     </section>`);
+  $("#tryagain").onclick = () => { tryRound(); $("#deck button").focus(); };
+  tryRound(); drawFigure();
 }
 
 function practicePage(focus) {
@@ -312,9 +374,9 @@ function practicePage(focus) {
   const match = focus ? SECTIONS.filter(g => g.group.toLowerCase() === focus) : [];
   const groups = match.length ? match : SECTIONS;
   page("plain", `
-    <div class="pagehead"><h1>${match.length ? `${ICON[match[0].group]} ${match[0].group} practice` : "Section practice"}</h1>
+    <div class="pagehead"><h1>${match.length ? `${match[0].group} practice` : "Section practice"}</h1>
       <p class="sub">Pick a question type. Every attempt draws new questions, and your best score is kept until you close this tab.</p>
-      ${match.length ? `<p><a href="#/practice">← All sections</a></p>` : ""}</div>
+      ${match.length ? `<p><a href="#/practice">All sections</a></p>` : ""}</div>
     ${groups.map(g => `
       <div class="group">${ICON[g.group] || ""} ${g.group}</div>
       <div class="grid">
@@ -329,7 +391,7 @@ function practicePage(focus) {
 function grammarPage() {
   const best = getBest();
   page("plain", `
-    <div class="pagehead"><h1>📚 Grammar</h1><p class="sub">${grammarTotal()} questions in ${GRAMMAR.length} topics. Each round is 10 random questions with instant feedback.</p></div>
+    <div class="pagehead"><h1>Grammar</h1><p class="sub">${grammarTotal()} questions in ${GRAMMAR.length} topics. Each round is 10 random questions with instant feedback.</p></div>
     <div class="grid">
       ${GRAMMAR.map(d => `
         <a class="tile" href="#/grammar/${d.id}">
@@ -368,7 +430,7 @@ function wordSelectRound(id, title, instructions, seconds, count, audio) {
   shell(title, `
     <p class="meta">${instructions}</p>
     <div class="words">${items.map((it, i) => `
-      <button class="word" data-i="${i}">${audio ? `🔊 ${i + 1}` : esc(it.w)}</button>`).join("")}
+      <button class="word" data-i="${i}">${audio ? `${IC.sound} ${i + 1}` : esc(it.w)}</button>`).join("")}
     </div>
     <div class="actions"><button class="btn" id="submit">Submit</button></div>
     <div id="out"></div>`);
@@ -491,7 +553,7 @@ function listenType(items, level) {
       stopAll();
       const pct = Math.round(total / items.length);
       shell("Listen and Type", resultBox(pct, `Average across ${items.length} sentences.`) +
-        (missed.length ? `<h3>Sentences to review</h3><table class="tbl">${missed.map((m, i) => `<tr><td><button class="btn ghost" data-m="${i}" aria-label="Play sentence">🔊</button></td><td>${esc(m.s)}</td><td><b>${m.pct}%</b></td></tr>`).join("")}</table>` : "") +
+        (missed.length ? `<h3>Sentences to review</h3><table class="tbl">${missed.map((m, i) => `<tr><td><button class="btn ghost" data-m="${i}" aria-label="Play sentence">${IC.sound}</button></td><td>${esc(m.s)}</td><td><b>${m.pct}%</b></td></tr>`).join("")}</table>` : "") +
         `<div class="actions"><button class="btn" onclick="listenPractice('${level}')">New set</button><button class="btn ghost" onclick="openSection('listenType')">Change level</button></div>`);
       app.querySelectorAll("[data-m]").forEach(b => b.onclick = () => speak(missed[+b.dataset.m].s));
       $(".timer").textContent = "done";
@@ -528,7 +590,7 @@ function listenType(items, level) {
       $("#out").innerHTML = resultBox(d.pct, `<b>Correct:</b> ${esc(target)}${slips.length ? `<br>Punctuation counts: ${slips.join(" and ")}.` : ""}`) +
         (d.pct < 100 ? `<div class="meta">Your answer compared with the correct one (crossed out = wrong or extra, dashed = missing):</div>${d.html}` : "") +
         `<div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button>
-         <button class="btn ghost" id="again">🔊 Replay</button><button class="btn ghost" id="slow">🐢 Slow</button></div>`;
+         <button class="btn ghost" id="again">${IC.sound} Replay</button><button class="btn ghost" id="slow">Slow</button></div>`;
       $("#again").onclick = () => speak(target);
       $("#slow").onclick = () => speak(target, 0.7);
       $("#next").onclick = next; $("#next").focus();
@@ -633,7 +695,7 @@ function readSelect(count = 15 + Math.floor(Math.random() * 4)) {
     const rows = items.map((it, i) => {
       const ok = answers[i] === it.real; if (ok) correct++;
       const cls = `word ${ok ? "good" : "bad"}`;
-      return it.real ? `<button class="${cls}" data-say="${esc(it.w)}" title="Hear it">🔊 ${esc(it.w)} ✓ real</button>` : `<span class="${cls}">${esc(it.w)} ✗ fake</span>`;
+      return it.real ? `<button class="${cls}" data-say="${esc(it.w)}" title="Hear it">${IC.sound} ${esc(it.w)} ✓ real</button>` : `<span class="${cls}">${esc(it.w)} ✗ fake</span>`;
     }).join("");
     const pct = Math.round(correct / items.length * 100);
     shell("Read and Select", resultBox(pct, `${correct} of ${items.length} correct. Green = you were right, red = you were wrong or ran out of time. Tap a real word to hear it.`) +
@@ -681,7 +743,7 @@ function fillBlank(n = 8) {
       idx++;
       $("#ans").disabled = true; $("#ans").classList.add(ok ? "good" : "bad"); $("#submit").disabled = true;
       $("#out").innerHTML = `<div class="result ${ok ? "good" : "bad"}">${ok ? "Correct!" : `The word is <b>${esc(it.w)}</b>.`}</div>
-        <div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button><button class="btn ghost" id="hear">🔊 Hear the sentence</button></div>`;
+        <div class="actions"><button class="btn" id="next">${idx < items.length ? "Next" : "See results"}</button><button class="btn ghost" id="hear">${IC.sound} Hear the sentence</button></div>`;
       $("#hear").onclick = () => speak(it.s.replace("{}", it.w));
       $("#next").onclick = () => { stopSpeech(); next(); }; $("#next").focus();
     };
@@ -828,7 +890,7 @@ function interactiveListening(who) {
   function showTurn() {
     const over = turn >= sc.turns.length;
     const t = sc.turns[turn];
-    const H2 = "Participate in a conversation about this scenario", face = sc.with === "prof" ? "🧑‍🏫" : "🧑‍🎓";
+    const H2 = "Participate in a conversation about this scenario", face = sc.with === "prof" ? person("#3d5a80", "#4a3a32") : person("#5c9e76", "#2b2523");
     const head = `<p class="scenario">${esc(sc.context)}</p><div class="chat">${log.join("")}`;
     if (over) {
       shell(T, `${head}</div>
@@ -919,8 +981,8 @@ function interactiveSpeaking() {
     }
     const { text, before } = list[q], qi = q;
     shell("Interactive Speaking", `
-      <div class="speaker" id="speaker">🧑‍💼</div>
-      <div class="actions inline rec">${WAVEBAR}<button id="rec" disabled>🎤 Click to record</button><button id="stop" disabled>Submit</button></div>
+      <div class="speaker" id="speaker">${person("#3d5a80", "#2b2523")}</div>
+      <div class="actions inline rec">${WAVEBAR}<button id="rec" disabled>${IC.mic} Click to record</button><button id="stop" disabled>Submit</button></div>
       <div class="meta" id="live" style="text-align:center">Listen…</div><div class="meta" id="model" style="text-align:center"></div>`);
     whisperStatus();
     $("#progress").textContent = `Question ${q + 1} of ${list.length}`;
@@ -937,7 +999,7 @@ function interactiveSpeaking() {
     rec.onclick = async () => {
       rec.disabled = true; stop.disabled = false; $(".rec").classList.add("on"); $("#head").textContent = "Record your answer";
       live.textContent = "Turning on the microphone…";
-      recog = makeListener(t => { if (live.isConnected) live.textContent = "🎤 Recording… Speak now"; });
+      recog = makeListener(t => { if (live.isConnected) live.textContent = "Recording… Speak now"; });
       await recog.start();
       began = performance.now();
     };
@@ -1021,7 +1083,7 @@ function photoHtml(p) {
 }
 function credits() {
   stopAll(); window.scrollTo(0, 0);
-  app.innerHTML = `<div class="pagehead"><h1>Photo credits</h1></div>
+  app.innerHTML = `<div class="pagehead"><h1>Credits</h1></div>
     <div class="card">
     <p class="meta">Every photo is CC0 or in the public domain, from Wikimedia Commons.</p>
     <table class="tbl"><tr><th>Photo</th><th>By</th><th>License</th></tr>
@@ -1029,7 +1091,8 @@ function credits() {
     </table>
     <p class="meta" style="margin-top:14px">Grammar exercises: <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso, AGPL-3.0.</p>
     <p class="meta">Voices: made with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro</a>, an open text-to-speech model (Apache-2.0).</p>
-    <p class="meta">Speech recognition: <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">Whisper</a>, run in your browser with <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> (Apache-2.0).</p></div>`;
+    <p class="meta">Speech recognition: <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">Whisper</a>, run in your browser with <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> (Apache-2.0).</p>
+    <p class="meta">Design: theme adapted from Hum in <a href="https://github.com/Nutlope/hallmark" target="_blank" rel="noopener">Hallmark</a> (MIT), token scale after <a href="https://github.com/meta/astryx" target="_blank" rel="noopener">Astryx</a> (MIT), line drawing by <a href="https://github.com/lucasmarkes/hairline" target="_blank" rel="noopener">Hairline</a> (MIT), <a href="https://fonts.google.com/specimen/Lexend" target="_blank" rel="noopener">Lexend</a> typeface (OFL).</p></div>`;
 }
 function writePhoto() {
   const p = draw("photo", DATA.writePhoto, 1)[0];
@@ -1063,7 +1126,7 @@ function readAloud(n = 4) {
     const target = items[idx];
     shell("Read Aloud", `
             <div class="big">${esc(target)}</div>
-      <div class="actions"><button class="btn" id="start">🎤 Start</button><button class="btn ghost" id="stop" disabled>Stop</button><button class="btn ghost" id="hear">🔊 Hear it</button></div>
+      <div class="actions"><button class="btn" id="start">${IC.mic} Start</button><button class="btn ghost" id="stop" disabled>Stop</button><button class="btn ghost" id="hear">${IC.sound} Hear it</button></div>
       <div class="meta" id="live"></div><div class="meta" id="model"></div>
       <div id="out"></div>`);
     whisperStatus();
@@ -1108,7 +1171,7 @@ function speakTask(id, title, promptHtml, prepSec, speakSec, goodWords, onShow, 
   shell(title, `
     <p class="under" id="phase">You will have ${long} to speak</p>
     <div class="${what === "topic" ? "topic" : "pic"}">${promptHtml}</div>
-    <div class="actions inline rec">${WAVEBAR}<button id="start">🎤 Click to record</button><button id="stop" disabled>Submit after 30 seconds</button></div>
+    <div class="actions inline rec">${WAVEBAR}<button id="start">${IC.mic} Click to record</button><button id="stop" disabled>Submit after 30 seconds</button></div>
     <div class="meta" id="live"></div><div class="meta" id="model"></div>
     <div id="out"></div>`, `Prepare to speak about the ${what} below`);
   loadWhisper();
@@ -1168,7 +1231,7 @@ function listenSpeak() {
   const q = pick(DATA.speaking, 1)[0];
   speakTask("listenSpeak", "Listen then Speak",
     `<p class="meta">Listen to the question, then answer it out loud.</p>
-     <button class="btn ghost" id="replay">🔊 Play question</button>
+     <button class="btn ghost" id="replay">${IC.sound} Play question</button>
      <details class="notes" style="margin-top:10px"><summary>Show the question as text</summary><div>${esc(q)}</div></details>`, 20, 90, 120,
     () => { $("#replay").onclick = () => speak(q); speak(q); });
 }
