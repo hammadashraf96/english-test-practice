@@ -7,7 +7,7 @@ import { spawn } from "node:child_process";
 
 const API = process.env.KOKORO_URL || "http://localhost:8880";
 const read = f => fs.readFileSync(f, "utf8");
-const DATA = new Function(read("data.js") + read("data2.js") + read("listening.js") + read("data3.js") + "; return DATA;")();
+const DATA = new Function(read("data.js") + read("data2.js") + read("listening.js") + read("data3.js") + read("data4.js") + "; return DATA;")();
 const audioId = new Function(read("speech.js").match(/function audioId[\s\S]*?\n}/)[0] + "; return audioId;")();
 
 const VOICES = ["af_heart", "am_michael", "af_sarah", "am_puck", "af_bella", "am_fenrir"];

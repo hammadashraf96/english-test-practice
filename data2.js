@@ -20,7 +20,7 @@ DATA.fillBlank = [
   { s: "Doctors {} drinking plenty of water every day.", w: "recommend", show: 3 },
   { s: "The city is famous for its old {} and narrow streets.", w: "buildings", show: 3 },
   { s: "She was {} because she couldn't find her keys.", w: "worried", show: 2 },
-  { s: "The flight was {} because of the storm.", w: "cancelled", show: 3 },
+  { s: "The flight was {} because of the storm.", w: "canceled", show: 3 },
   { s: "We need to {} a decision before the end of the day.", w: "make", show: 1 },
   { s: "This bag is too {} for me to carry alone.", w: "heavy", show: 2 },
   { s: "The library has a large {} of children's books.", w: "collection", show: 3 },

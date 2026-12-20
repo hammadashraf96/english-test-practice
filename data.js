@@ -15,7 +15,7 @@ const DATA = {
     "plome","brinter","mestive","fendle","vorpish","chanderous","prolabe","nidgeful",
     "sporvent","blenture","dravish","mornal","frasking","clempt","wistrous","pluvent",
     "tranquent","glomber","starnish","hurgle","renvoke","invelt","perdulous","obstrane",
-    "calvent","frimble","toskery","mabble","quentive","replusion","glisp","drantic",
+    "calvent","frimble","toskery","mabbit","quentive","replusion","glisp","drantic",
     "florp","bendure","scrimple","valtery","nostrage","plintery",
     "crumbent","delvish","fromity","garnous","hestle","imbrove","jastrel","kelfish",
     "lumbrage","morrage","nabsent","oskery","prendle","quorbel",
