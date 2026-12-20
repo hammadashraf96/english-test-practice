@@ -353,7 +353,7 @@ Object.entries({
   "Interactive Reading": ["A good plan: two minutes on the missing words, then about a minute for each other question.", "You've already read the passage by the last two questions, so read the choices carefully instead of the whole text again."],
   "Interactive Listening": ["Answer as the person in the scenario, using \"I\" and \"my\".", "Remember how you feel in the scenario. If you're unsure about something, a hesitant reply is often the right one.", "Be more polite with a professor and more casual with a classmate. Wrong replies are often exaggerated or off topic."],
   "Write About the Photo": ["Three sentences fit into 60 seconds. Short typing practice every day helps, and you're allowed to look at your keyboard.", "Don't just list what you see. Say what people are doing, where things are and what they look like."],
-  "Interactive Writing": ["If the follow-up question assumes something that isn't true for you, say so and explain why.", "Aim for 60 to 100 words in Part 1."],
+  "Interactive Writing": ["If the follow-up question assumes something that isn't true for you, say so and explain why.", "Aim for about 75 to 120 words in Part 1. One clear paragraph is enough."],
   "Read, Then Speak": ["A short silence sounds better than \"um\". Finish one idea, pause, then start the next.", "Join the points into one answer instead of three short ones. You can go back too: \"Returning to the first question…\"", "Use natural words. Forced, fancy words sound memorized."],
   "Interactive Speaking": ["Press record before you start talking.", "One or two filler sounds are fine, but too many make you harder to follow. Pause quietly instead.", "Aim for about 110 to 160 words a minute. Racing causes mistakes."],
   "Speak About the Photo": ["Describe it in the present: \"She is holding…\", not \"She held…\".", "Keep your guesses close to what the photo shows. Don't invent a life story."],
@@ -362,12 +362,12 @@ Object.entries({
 // Tips added after going through the rest of the channel, in our own words
 Object.entries({
   "Read and Complete": ["Check the grammar around each gap: tense, plural and whether the verb fits its subject.", "The same idea often comes back in other words, so a synonym nearby can give you the answer."],
-  "Listen and Type": ["Words run together in natural speech: \"is she\" can sound like one word. If a sound makes no sense, try splitting it in two."],
+  "Listen and Type": ["Words run together in natural speech: \"is she\" can sound like one word. If a sound makes no sense, try splitting it in two.", "British and American spellings are both fine."],
   "Interactive Listening": ["Sometimes you speak first. Read the scenario, then pick the opening that fits your reason for talking.", "The right reply often uses different words from the ones you heard, so listen for the meaning.", "Learn one opening for the summary, such as \"I spoke with my professor about…\". You only have 75 seconds."],
-  "Write About the Photo": ["With two people, the verb is plural: \"The doctor and the patient are talking\".", "Not sure what something is called? Write \"a piece of equipment\" or \"an object\" and describe it."],
-  "Interactive Writing": ["Try one sentence with \"if\" or \"unless\". It adds variety and shows you can discuss a possible result."],
+  "Write About the Photo": ["With two people, the verb is plural: \"The doctor and the patient are talking\".", "Not sure what something is called? Write \"a piece of equipment\" or \"an object\" and describe it.", "No action in the photo? Give the whole scene, then use your other sentences for where things are."],
+  "Interactive Writing": ["Try one sentence with \"if\" or \"unless\". It adds variety and shows you can discuss a possible result.", "A simple plan: your opinion in one sentence, two ideas with an example each, then one closing sentence."],
   "Writing Sample": ["Replace \"very\" plus a simple word with one exact word: exhausted, not very tired.", "Some nouns have no plural: information, advice, homework, equipment.", "Don't use a memorized answer. The official rules ask for your own writing, made during the test."],
   "Speak About the Photo": ["Learn one way to begin, such as \"This photo shows…\", so you never start with silence.", "Move across the photo in one direction, left to right or front to back, so you don't miss anything."],
-  "Read, Then Speak": ["Look at the question words. \"Why\" needs a reason, \"when\" needs a time, and \"describe\" needs details."],
+  "Read, Then Speak": ["Look at the question words. \"Why\" needs a reason, \"when\" needs a time, and \"describe\" needs details.", "Simple ideas are fine. The test scores your English, not your knowledge."],
 }).forEach(([k, t]) => DATA.tips[k].tips.push(...t));
 DATA.tips["Read, Then Speak"].link = "ttP71da56CI";
