@@ -359,4 +359,15 @@ Object.entries({
   "Speak About the Photo": ["Describe it in the present: \"She is holding…\", not \"She held…\".", "Keep your guesses close to what the photo shows. Don't invent a life story."],
   "Speaking Sample": ["Aim for at least 90 seconds, and longer if you can.", "Record yourself, count your \"ums\", then answer the same question again with fewer."],
 }).forEach(([k, t]) => DATA.tips[k].tips.push(...t));
+// Tips added after going through the rest of the channel, in our own words
+Object.entries({
+  "Read and Complete": ["Check the grammar around each gap: tense, plural and whether the verb fits its subject.", "The same idea often comes back in other words, so a synonym nearby can give you the answer."],
+  "Listen and Type": ["Words run together in natural speech: \"is she\" can sound like one word. If a sound makes no sense, try splitting it in two."],
+  "Interactive Listening": ["Sometimes you speak first. Read the scenario, then pick the opening that fits your reason for talking.", "The right reply often uses different words from the ones you heard, so listen for the meaning.", "Learn one opening for the summary, such as \"I spoke with my professor about…\". You only have 75 seconds."],
+  "Write About the Photo": ["With two people, the verb is plural: \"The doctor and the patient are talking\".", "Not sure what something is called? Write \"a piece of equipment\" or \"an object\" and describe it."],
+  "Interactive Writing": ["Try one sentence with \"if\" or \"unless\". It adds variety and shows you can discuss a possible result."],
+  "Writing Sample": ["Replace \"very\" plus a simple word with one exact word: exhausted, not very tired.", "Some nouns have no plural: information, advice, homework, equipment.", "Don't use a memorized answer. The official rules ask for your own writing, made during the test."],
+  "Speak About the Photo": ["Learn one way to begin, such as \"This photo shows…\", so you never start with silence.", "Move across the photo in one direction, left to right or front to back, so you don't miss anything."],
+  "Read, Then Speak": ["Look at the question words. \"Why\" needs a reason, \"when\" needs a time, and \"describe\" needs details."],
+}).forEach(([k, t]) => DATA.tips[k].tips.push(...t));
 DATA.tips["Read, Then Speak"].link = "ttP71da56CI";

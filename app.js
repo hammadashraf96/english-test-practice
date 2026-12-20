@@ -1405,6 +1405,17 @@ function startMock() {
       <li>Find a quiet place and don't pause between tasks, just like the real test.</li>
       <li>The Writing Sample and Speaking Sample at the end <b>count toward your score</b>, as in the real test.</li>
     </ul>
+    <details class="tips dayrules"><summary>Practice under test-day rules</summary>
+      <p>The real test checks these, so get used to them now.</p>
+      <ul>
+        <li>Be alone in a quiet, bright room with the door closed.</li>
+        <li>Keep your eyes on the screen, even while you think. Looking at the keyboard to type is fine.</li>
+        <li>No headphones or earbuds. Use your computer's speakers.</li>
+        <li>No notes, pen or paper. Plan your answers in your head.</li>
+        <li>Your phone is the second camera. Put it to your side, showing your screen and keyboard, and don't touch it.</li>
+        <li>Before the real test, you scan the room and your ears with your phone. Have your ID ready and close every other program.</li>
+      </ul>
+      <p class="meta">Rules can change, so read the <a href="https://blog.englishtest.duolingo.com/duolingo-english-test-setup-secondary-camera-room-scan" target="_blank" rel="noopener">official setup guide</a> before your test.</p></details>
     <p class="meta">You'll get an estimated overall score on the 10–160 scale, four skill scores and four combined scores. It's an estimate from this site's own questions and grading, not an official score.</p>
     <div class="actions"><button class="btn" onclick="mockNext()">Begin</button><button class="btn ghost" onclick="MOCK=null;go('#/')">Cancel</button></div>
   </div>`;
