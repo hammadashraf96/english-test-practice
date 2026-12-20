@@ -112,7 +112,7 @@ function shell(title, inner, head) {
         <button class="exit" onclick="exitMock()">✕ Exit test</button>` : `<span class="taskname">${title}</span><a class="exit" href="#/practice" aria-label="Close and go to section practice">✕</a>`}</span>
     </div>
     <div class="stage"><div class="card">${h ? `<h2 id="head">${h}</h2>` : ""}${inner}${tipsHtml(title)}</div></div>
-    <div class="foot"><span class="brand">English Test <b>Practice</b></span><div id="dock"></div></div>`;
+    <div class="foot"><span class="footleft"><span class="brand">English Test <b>Practice</b></span><a class="report" href="https://hammadashraf96.github.io/#contact" target="_blank" rel="noopener">Report an issue</a></span><div id="dock"></div></div>`;
   if (isResult) $(".bar").classList.add("still");
   dock();
 }
