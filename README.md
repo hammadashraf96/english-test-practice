@@ -18,11 +18,14 @@
 - **Adaptive Fill in the Blanks** that gets harder as you improve.
 - **Score-higher tips** on every current task, with links to free lessons.
 - **674 grammar questions** in 22 topics: articles, prepositions, phrasal verbs, irregular verbs and more.
+- **Progress dashboard.** Your last 12 mock tests as a chart, the four skill scores for any test you pick, your weakest skill to practice next, and your best score on every question type.
 - **Private by design.** No account and no server. Progress is kept only while the tab is open and cleared when it closes.
 
 | Interactive Reading | Mock test results |
 |---|---|
 | ![Interactive Reading task](docs/interactive-reading.png) | ![Mock test results](docs/mock-results.png) |
+
+![Progress dashboard, with sample scores](docs/progress.png)
 
 <img src="docs/mobile.png" alt="The site on a phone" width="260" align="right">
 
