@@ -369,16 +369,34 @@ function landing() {
   tryRound(); drawFigure();
 }
 
+// Section filter. The dark pill slides from the last choice to the new one.
+const groupKey = g => g.group.toLowerCase().split(" ")[0];
+let pillFrom = null;
+function pills(now) {
+  const all = [["", "All"], ...SECTIONS.map(g => [groupKey(g), g.group.split(" ")[0]])];
+  return `<nav class="pills" id="pills" aria-label="Sections"><span class="pill" aria-hidden="true"></span>${all.map(([k, n]) => `<a href="#/practice${k ? "/" + k : ""}" ${k === now ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>`;
+}
+function placePill() {
+  const row = $("#pills"), on = row.querySelector("[aria-current]"), pill = row.querySelector(".pill");
+  const to = x => { pill.style.transform = `translateX(${x.left}px)`; pill.style.width = x.width + "px"; };
+  const end = { left: on.offsetLeft, width: on.offsetWidth };
+  pill.style.transition = "none"; to(pillFrom || end); void pill.offsetWidth; pill.style.transition = ""; to(end);
+  pillFrom = end;
+  row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+}
+window.addEventListener("resize", () => { if ($("#pills")) { pillFrom = null; placePill(); } });
+document.fonts?.ready.then(() => { if ($("#pills")) { pillFrom = null; placePill(); } });
+
 function practicePage(focus) {
   const best = getBest();
-  const match = focus ? SECTIONS.filter(g => g.group.toLowerCase() === focus) : [];
+  const match = focus ? SECTIONS.filter(g => groupKey(g) === focus) : [];
   const groups = match.length ? match : SECTIONS;
   page("plain", `
-    <div class="pagehead"><h1>${match.length ? `${match[0].group} practice` : "Section practice"}</h1>
-      <p class="sub">Pick a question type. Every attempt draws new questions, and your best score is kept until you close this tab.</p>
-      ${match.length ? `<p><a href="#/practice">All sections</a></p>` : ""}</div>
+    <div class="pagehead"><h1>Section practice</h1>
+      <p class="sub">Pick a question type. Every attempt draws new questions, and your best score is kept until you close this tab.</p></div>
+    ${pills(match.length ? focus : "")}
     ${groups.map(g => `
-      <div class="group">${ICON[g.group] || ""} ${g.group}</div>
+      <h2 class="group">${ICON[g.group] || ""} ${g.group}</h2>
       <div class="grid">
         ${g.items.map(s => `
           <a class="tile" href="#/task/${s.id}">
@@ -386,6 +404,7 @@ function practicePage(focus) {
             ${best[s.id] !== undefined ? `<div class="best">Best: ${best[s.id]}%</div>` : ""}
           </a>`).join("")}
       </div>`).join("")}`);
+  placePill();
 }
 
 function grammarPage() {
@@ -402,16 +421,52 @@ function grammarPage() {
     <p class="meta" style="margin-top:18px">Grammar exercises adapted from <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso (AGPL-3.0).</p>`);
 }
 
+const onScale = v => v === null || v === undefined ? 0 : (v - 10) / 1.5; // 10–160 as a share of the scale
+const bar = pct => `<div class="meter"><i style="width:${pct}%"></i></div>`;
+const shortDate = d => new Date(d + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+// The skill to work on next: the lowest one, or nothing when no skill is lower than the rest
+function lowSkill(skills) {
+  const have = Object.entries(skills || {}).filter(([, v]) => typeof v === "number").sort((a, b) => a[1] - b[1]);
+  return have.length > 1 && have[0][1] < have[1][1] ? have[0][0] : "";
+}
+
 function progressPage() {
   const best = getBest();
-  const rows = SECTIONS.flatMap(g => g.items.map(s => ({ g: g.group, s, v: best[s.id] })));
-  const tried = rows.filter(r => r.v !== undefined);
+  const total = SECTIONS.slice(0, 4).flatMap(g => g.items), tried = total.filter(s => best[s.id] !== undefined).length;
   page("plain", `
     <div class="pagehead"><h1>My progress</h1><p class="sub">Kept only while this tab is open. Closing the tab clears it, and nothing is stored anywhere else.</p></div>
-    ${lastMockHtml() || `<div class="group">Your mock tests</div><div class="card"><p>You haven't taken a mock test yet.</p><a class="bigbtn primary small" href="#/mock">Take a mock test</a></div>`}
-    <div class="group">Best score by question type</div>
-    <div class="card">${tried.length ? `<table class="tbl">${rows.map(r => `<tr><td><a href="#/task/${r.s.id}">${r.s.name}</a></td><td class="meta">${r.g.replace(" (older task formats)", "")}</td><td class="mcell">${r.v !== undefined ? `<div class="meter"><i style="width:${r.v}%"></i></div>` : ""}</td><td><b>${r.v !== undefined ? r.v + "%" : "—"}</b></td></tr>`).join("")}</table>` : `<p class="meta">No practice yet. <a href="#/practice">Start practicing</a>.</p>`}</div>
+    ${mockPanel()}
+    <h2 class="group">Best score by question type</h2>
+    <p class="sub">${tried ? `You have tried ${tried} of ${total.length} question types.` : "Nothing tried yet. Pick any question type to start."}</p>
+    <div class="bests">${SECTIONS.map(g => `
+      <section class="card"><h3>${ICON[g.group]} ${g.group}</h3>${g.items.map(s => { const v = best[s.id];
+        return `<a class="bestrow" href="#/task/${s.id}"><span>${s.name}</span>${v === undefined ? "<small>Not tried</small>" : `<b>${v}%</b>`}${bar(v || 0)}</a>`; }).join("")}</section>`).join("")}</div>
     <div class="actions"><button class="btn ghost" onclick="if(confirm('Clear all saved scores and mock test results?')){STORE.removeItem('etp-best');STORE.removeItem('etp-mock');progressPage();}">Reset all progress</button></div>`);
+  const cols = [...app.querySelectorAll(".col")];
+  const pickMock = b => { cols.forEach(c => c.setAttribute("aria-pressed", c === b)); $("#mockside").innerHTML = mockSide(getMockHistory()[+b.dataset.i]); };
+  cols.forEach(b => b.onclick = () => pickMock(b));
+  const chart = $(".cols"); if (chart) chart.scrollLeft = chart.scrollWidth;
+}
+// Mock test history: one column for each test. Choosing a column shows that test's skills.
+function mockPanel() {
+  const h = getMockHistory();
+  if (!h.length) return `<section class="card nomock"><div><h2>Take your first mock test</h2><p>It takes about an hour. Your overall score and all four skills will show here.</p></div><a class="bigbtn primary" href="#/mock">Take a mock test</a></section>`;
+  const [now, prev] = h, diff = prev && prev.overall !== null ? now.overall - prev.overall : null;
+  const note = diff === null ? "Your first mock test." : diff > 0 ? `Up ${diff} from the test before.` : diff < 0 ? `Down ${-diff} from the test before.` : "The same as the test before.";
+  return `<section class="mocks">
+    <div class="card"><h2>Latest mock test</h2>
+      <p class="now"><b>${now.overall}</b> out of 160</p><p class="meta">${note}${h.length > 1 ? ` Your best is ${Math.max(...h.map(r => r.overall))}.` : ""}</p>
+      <div class="cols" role="group" aria-label="Mock test scores, oldest first">${h.slice(0, 12).map((r, i) => `<button class="col" data-i="${i}" aria-pressed="${i === 0}" aria-label="${shortDate(r.date)}, score ${r.overall}. Show skills"><b>${r.overall}</b><i style="height:${Math.max(3, onScale(r.overall))}%"></i><span>${shortDate(r.date)}</span></button>`).reverse().join("")}</div>
+    </div>
+    <div class="card" id="mockside" aria-live="polite">${mockSide(now)}</div>
+  </section>`;
+}
+function mockSide(r) {
+  const row = (n, v) => `<div class="bestrow"><span>${n}</span><b>${v ?? "No score"}</b>${bar(onScale(v))}</div>`, low = lowSkill(r.skills);
+  return `<h2>Skills</h2><p class="meta">Test on ${shortDate(r.date)}, scored ${r.overall}</p>
+    ${Object.values(SKILLS).map(k => row(k, (r.skills || {})[k])).join("")}
+    ${r.combined ? `<p class="meta combined">Combined: ${Object.entries(r.combined).map(([k, v]) => `${k} ${v ?? "no score"}`).join(", ")}.</p>` : ""}
+    ${low ? `<a class="bigbtn small" href="#/practice/${low.toLowerCase()}">Practice ${low}</a>` : ""}`;
 }
 
 function openSection(id) {
@@ -1092,7 +1147,7 @@ function credits() {
     <p class="meta" style="margin-top:14px">Grammar exercises: <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso, AGPL-3.0.</p>
     <p class="meta">Voices: made with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro</a>, an open text-to-speech model (Apache-2.0).</p>
     <p class="meta">Speech recognition: <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">Whisper</a>, run in your browser with <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> (Apache-2.0).</p>
-    <p class="meta">Design: theme adapted from Hum in <a href="https://github.com/Nutlope/hallmark" target="_blank" rel="noopener">Hallmark</a> (MIT), token scale after <a href="https://github.com/meta/astryx" target="_blank" rel="noopener">Astryx</a> (MIT), line drawing by <a href="https://github.com/lucasmarkes/hairline" target="_blank" rel="noopener">Hairline</a> (MIT), <a href="https://fonts.google.com/specimen/Lexend" target="_blank" rel="noopener">Lexend</a> typeface (OFL).</p></div>`;
+    <p class="meta">Design: theme adapted from Hum in <a href="https://github.com/Nutlope/hallmark" target="_blank" rel="noopener">Hallmark</a> (MIT), token scale after <a href="https://github.com/meta/astryx" target="_blank" rel="noopener">Astryx</a> (MIT), line drawing by <a href="https://github.com/lucasmarkes/hairline" target="_blank" rel="noopener">Hairline</a> (MIT), progress panel and section filter modeled on <a href="https://21st.dev/@louisstudios/components/traffic-bars" target="_blank" rel="noopener">Traffic Bars</a> and <a href="https://21st.dev/@henriquegpb/components/microkit-glide-pill-tabs" target="_blank" rel="noopener">Glide Pill Tabs</a> from 21st.dev, <a href="https://fonts.google.com/specimen/Lexend" target="_blank" rel="noopener">Lexend</a> typeface (OFL).</p></div>`;
 }
 function writePhoto() {
   const p = draw("photo", DATA.writePhoto, 1)[0];
@@ -1433,7 +1488,7 @@ function mockResults() {
   }
   MOCK = null;
   document.body.classList.remove("exam");
-  const tile = (label, v) => `<div><b>${v ?? "—"}</b><span>${label}</span></div>`;
+  const tile = (label, v) => `<div><b>${v ?? "—"}</b><span>${label}</span>${bar(onScale(v))}</div>`, low = lowSkill(Object.fromEntries(Object.entries(sc.skill).map(([k, v]) => [SKILLS[k], v])));
   app.innerHTML = `<div class="card">
     <h2 style="text-align:center">Your estimated score</h2>
     ${gauge(sc.overall)}
@@ -1446,7 +1501,7 @@ function mockResults() {
     <h3>Task by task</h3>
     <table class="tbl">${MOCK_STEPS.map((s, i) => `<tr><td>${s.name}</td><td>${Object.keys(s.w).map(k => SKILLS[k]).join(", ")}</td><td>${typeof res[i] === "number" ? res[i] + "%" : "—"}</td></tr>`).join("")}</table>
     <p class="meta">How this works: each task gets a percentage, and a skill's score is the weighted average of its tasks on the 10–160 scale. Writing and speaking use the weights published in the official 2026 scoring guide: for example, Interactive Speaking is 40% of Speaking, and the three photo descriptions are 33% of Writing. The overall score is the average of the four skills, rounded up to the nearest 5. Writing and speaking are graded by this site's automatic rubric, which can't judge pronunciation or every grammar mistake. This is an estimate, not an official score: use the official free practice test at englishtest.duolingo.com to check your level.</p>
-    <div class="actions"><button class="btn" onclick="startMock()">Take another mock test</button><a class="btn ghost" href="#/progress">My progress</a><a class="btn ghost" href="#/practice">Practice weak skills</a></div>
+    <div class="actions"><button class="btn" onclick="startMock()">Take another mock test</button><a class="btn ghost" href="#/progress">My progress</a><a class="btn ghost" href="#/practice${low ? "/" + low.toLowerCase() : ""}">Practice ${low || "by section"}</a></div>
   </div>`;
   window.scrollTo(0, 0);
 }
@@ -1458,14 +1513,6 @@ function levelText(score) {
   return "Rough level: " + bands.find(([min]) => score >= min)[1];
 }
 function getMockHistory() { try { return JSON.parse(STORE.getItem("etp-mock") || "[]"); } catch (e) { return []; } }
-function lastMockHtml() {
-  const h = getMockHistory();
-  if (!h.length) return "";
-  const names = Object.values(SKILLS);
-  return `<div class="group">Your mock tests</div>
-    <div class="card"><table class="tbl"><tr><th>Date</th><th>Overall</th>${names.map(k => `<th>${k}</th>`).join("")}</tr>
-    ${h.slice(0, 5).map(r => `<tr><td>${r.date}</td><td><b>${r.overall}</b></td>${names.map(k => `<td>${(r.skills || {})[k] ?? "—"}</td>`).join("")}</tr>`).join("")}</table></div>`;
-}
 function exitMock() { go("#/"); }
 
 
