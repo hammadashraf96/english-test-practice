@@ -105,7 +105,7 @@ DATA.listenLevels.test = [
 DATA.interactive.push(
   {
     kind: "story",
-    passage: "Elena had repaired clocks for forty years, and she could usually {0} the problem just by listening. The clock that arrived on Monday, however, made no sound at all. It belonged to a young man named Tomas, who had {1} it from his grandfather. He did not care whether it was valuable; he only wanted to hear it strike the hour once more, as it had during his childhood. Elena opened the back and found that the parts were clean and almost {2}. For two days she searched for a fault without success. {S} It was a child's drawing of a house, folded many times until it was smaller than a coin. Once she had removed it, the clock began to tick immediately. When Tomas came back to the shop, she handed him the paper before she showed him the clock. He {3} at it for a long time. He had drawn the picture when he was five, and his grandfather had evidently kept it in the safest place he knew.",
+    passage: "After forty years of repairing clocks, Elena could usually {0} a problem by listening. Monday's clock, however, made no sound at all. It belonged to a young man named Tomas, who had {1} it from his grandfather. He only wanted to hear it strike the hour once more. Elena opened the back and found that the parts were almost {2}. For two days she searched for a fault without success. {S} It was a child's drawing of a house, folded very small. Once she removed it, the clock began to tick. She gave Tomas the paper first. He {3} at it for a long time. He had drawn the picture when he was five, and his grandfather had evidently kept it in the safest place he knew.",
     blanks: [
       { options: ["identify", "imitate", "invent", "ignore"], answer: 0 },
       { options: ["inherited", "invested", "inspected", "intended"], answer: 0 },
@@ -113,12 +113,12 @@ DATA.interactive.push(
       { options: ["stared", "shouted", "knocked", "arrived"], answer: 0 },
     ],
     sentence: { options: [
-      "On the third morning, she noticed a scrap of paper wedged between two wheels.",
+      "On the third morning, she found a scrap of paper between two wheels.",
       "She decided to close the shop early and visit her sister instead.",
       "Tomas telephoned to say that he had already bought a new clock.",
       "Most of her customers preferred to wear modern watches.",
     ], answer: 0 },
-    highlight: { q: "What did Tomas want the clock to do?", a: "he only wanted to hear it strike the hour once more" },
+    highlight: { q: "What did Tomas want the clock to do?", a: "only wanted to hear it strike the hour once more" },
     highlight2: { q: "Where had the paper come from originally?", a: "He had drawn the picture when he was five" },
     mainIdea: { options: [
       "While repairing a silent clock, Elena discovers a keepsake that a grandfather had hidden inside it.",
@@ -130,7 +130,7 @@ DATA.interactive.push(
   },
   {
     kind: "story",
-    passage: "When the storm closed the mountain road, eleven strangers found themselves {0} in a small café. The owner, Mrs. Adeyemi, counted the remaining food: some rice, six eggs and a sack of onions. It was not much, but she announced that dinner would be served at seven and that everyone would have to {1}. A truck driver peeled the onions, complaining cheerfully about his eyes. Two students set the tables, while a businessman in an expensive suit washed dishes for what he {2} was the first time in ten years. {S} Someone found a guitar behind the counter, and the truck driver turned out to have a beautiful voice. By the time the snowplow arrived the next morning, nobody seemed particularly {3} to leave. The businessman wrote his number on a napkin and asked the others to do the same. Every winter since then, on the anniversary of the storm, the same eleven people have returned to the café to cook rice, eggs and onions together.",
+    passage: "When a storm closed the mountain road, eleven strangers were {0} in a small café. The owner, Mrs. Adeyemi, counted the remaining food: some rice, six eggs and a sack of onions. It was not much, but she announced that everyone would have to {1}. A truck driver peeled the onions. Two students set the tables, while a businessman in an expensive suit washed dishes for what he {2} was the first time in ten years. {S} Someone found a guitar, and the truck driver sang beautifully. When the snowplow arrived the next morning, nobody was {3} to leave. The businessman wrote his number on a napkin and asked the others to do the same. Every winter since then, the eleven have returned to cook that meal together.",
     blanks: [
       { options: ["trapped", "employed", "elected", "invited"], answer: 0 },
       { options: ["help", "pay", "leave", "sleep"], answer: 0 },
@@ -349,15 +349,26 @@ DATA.tips = {
 Object.entries({
   "Fill in the Blanks": ["Twenty seconds is short. Type your best guess, then move on. One mistake won't decide your score.", "Learn words in whole sentences, not lists. Read a news article or two a day and write down the sentence around each new word."],
   "Read and Complete": ["Fill in every word you know first, then spend the time left on the hard ones."],
-  "Listen and Type": ["Replaying doesn't lower your score, so use every replay.", "Some sentences in the real test now use a British accent. The voices here are all American, so listen to some British speakers too."],
-  "Interactive Reading": ["A good plan: two minutes on the missing words, then about a minute for each other question.", "You've already read the passage by the last two questions, so read the choices carefully instead of the whole text again."],
+  "Listen and Type": ["Replaying doesn't lower your score, so use every replay.", "The speakers in the real test have American accents, like the voices here."],
+  "Interactive Reading": ["You have 7 to 8 minutes for six tasks, so spend about one minute on each.", "You've already read the passage by the last two questions, so read the choices carefully instead of the whole text again."],
   "Interactive Listening": ["Answer as the person in the scenario, using \"I\" and \"my\".", "Remember how you feel in the scenario. If you're unsure about something, a hesitant reply is often the right one.", "Be more polite with a professor and more casual with a classmate. Wrong replies are often exaggerated or off topic."],
   "Write About the Photo": ["Three sentences fit into 60 seconds. Short typing practice every day helps, and you're allowed to look at your keyboard.", "Don't just list what you see. Say what people are doing, where things are and what they look like."],
-  "Interactive Writing": ["If the follow-up question assumes something that isn't true for you, say so and explain why.", "Aim for about 75 to 120 words in Part 1. One clear paragraph is enough."],
+  "Interactive Writing": ["If the follow-up question assumes something that isn't true for you, say so and explain why.", "Aim for 120 to 130 words in Part 1 and 70 to 80 in Part 2."],
   "Read, Then Speak": ["A short silence sounds better than \"um\". Finish one idea, pause, then start the next.", "Join the points into one answer instead of three short ones. You can go back too: \"Returning to the first question…\"", "Use natural words. Forced, fancy words sound memorized."],
   "Interactive Speaking": ["Press record before you start talking.", "One or two filler sounds are fine, but too many make you harder to follow. Pause quietly instead.", "Aim for about 110 to 160 words a minute. Racing causes mistakes."],
   "Speak About the Photo": ["Describe it in the present: \"She is holding…\", not \"She held…\".", "Keep your guesses close to what the photo shows. Don't invent a life story."],
   "Speaking Sample": ["Aim for at least 90 seconds, and longer if you can.", "Record yourself, count your \"ums\", then answer the same question again with fewer."],
+}).forEach(([k, t]) => DATA.tips[k].tips.push(...t));
+// Tips from the official DET Handbook, in our own words
+Object.entries({
+  "Read and Select": ["Real words can use American or British spelling, such as color or colour."],
+  "Fill in the Blanks": ["American and British spellings are both accepted: summarize or summarise.", "Look at the words just before and after the gap. Before a noun you often need an adjective."],
+  "Read and Complete": ["The missing words are never contractions or hyphenated words, and they always use American spelling.", "If a word clearly fits, don't worry that it's a trick, even when the same word is missing twice."],
+  "Interactive Listening": ["Lost track? Scroll up to read the scenario and the earlier turns again.", "Write the summary as one paragraph, not bullet points. You can use \"I\" or \"they\", and you may reuse words from the conversation."],
+  "Write About the Photo": ["Aim for 30 to 40 words.", "Write formally: no slang and no contractions (\"is not\", not \"isn't\")."],
+  "Interactive Writing": ["Write formally: no slang and no contractions.", "Write numbers from one to ten as words and larger numbers as digits."],
+  "Writing Sample": ["Aim for 120 to 130 words, and keep the last minute for checking.", "Write formally, as for a university class: no slang and no contractions."],
+  "Read, Then Speak": ["Need a moment? Say something like \"That's an interesting question\" instead of going silent."],
 }).forEach(([k, t]) => DATA.tips[k].tips.push(...t));
 // Tips added after going through the rest of the channel, in our own words
 Object.entries({

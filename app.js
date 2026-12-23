@@ -165,7 +165,7 @@ function resultBox(pct, extra = "") {
 
 // Word-level comparison of what the user typed/said against the target.
 // "I'd" and "I would" are both right, and so are US and UK spellings.
-const UK = { theatre: "theater", colour: "color", favourite: "favorite", neighbour: "neighbor", neighbours: "neighbors", humour: "humor", programme: "program", centre: "center", organise: "organize", organised: "organized", criticised: "criticized", apologised: "apologized", travelled: "traveled", canceled: "cancelled", behaviour: "behavior", metre: "meter", jewellery: "jewelry" };
+const UK = { theatre: "theater", cancelled: "canceled", summarise: "summarize", colour: "color", favourite: "favorite", neighbour: "neighbor", neighbours: "neighbors", humour: "humor", programme: "program", centre: "center", organise: "organize", organised: "organized", criticised: "criticized", apologised: "apologized", travelled: "traveled", canceled: "cancelled", behaviour: "behavior", metre: "meter", jewellery: "jewelry" };
 function expand(words, d, s) {
   return words.flatMap(w => {
     if (w === "won't") return ["will", "not"]; if (w === "can't" || w === "cannot") return ["can", "not"];
@@ -529,16 +529,17 @@ function listenSelect() { wordSelectRound("listenSelect", "Listen and Select", "
 // ---------- Fill in the Blanks (C-test) ----------
 function cloze() {
   const { title, text } = draw("cloze", DATA.cloze, 1)[0];
-  // The title, first sentence and last sentence stay whole. Names and one-letter words are never blanked.
+  // The title, first sentence and last sentence stay whole. Names, one-letter words, contractions and
+  // hyphenated words are never blanked, as in the official handbook.
   const sents = text.match(/[^.!?]+[.!?]+\s*/g);
   const first = sents[0], last = sents[sents.length - 1], middle = sents.slice(1, -1).join("");
   const blanks = [];
   let gap = false, newSentence = true;
-  const html = middle.split(/([A-Za-z]+)/).map(tok => {
-    if (!/^[A-Za-z]+$/.test(tok)) { if (/[.!?]/.test(tok)) newSentence = true; return esc(tok); }
+  const html = middle.split(/([A-Za-z]+(?:['\u2019-][A-Za-z]+)*)/).map(tok => {
+    if (!/^[A-Za-z]/.test(tok)) { if (/[.!?]/.test(tok)) newSentence = true; return esc(tok); }
     const name = !newSentence && /^[A-Z]/.test(tok), known = /^(Marta|Daniel)$/.test(tok);
     newSentence = false;
-    if (gap || tok.length < 2 || name || known || blanks.length >= 20) { gap = false; return esc(tok); }
+    if (gap || tok.length < 2 || /['\u2019-]/.test(tok) || name || known || blanks.length >= 20) { gap = false; return esc(tok); }
     gap = true;
     const keep = Math.ceil(tok.length / 2), missing = tok.slice(keep);
     blanks.push(missing);
@@ -575,7 +576,7 @@ const LISTEN_LEVELS = {
   test: { name: "Test style", desc: "Closest to the real test: natural speech, questions and contractions, up to 13 words" },
   easy: { name: "Easy", desc: "Everyday sentences, 11–14 words" },
   medium: { name: "Medium", desc: "Study, work and travel, 15–17 words" },
-  hard: { name: "Hard", desc: "Academic sentences, 20–23 words, longer than the real test" },
+  hard: { name: "Hard", desc: "Academic sentences, up to 20 words, as long as the real test gets" },
 };
 const listenQueue = {};
 function drawListen(level, n) {
@@ -797,7 +798,9 @@ function fillBlank(n = 8) {
     let done = false;
     const finish = () => {
       if (done) return; done = true; clearInterval(timerId);
-      const ok = $("#ans").value.trim().toLowerCase() === rest.toLowerCase();
+      // British spelling is accepted too, as in the real test (summarise for summarize).
+      const typed = $("#ans").value.trim().toLowerCase(), whole = (given + typed).toLowerCase();
+      const ok = typed === rest.toLowerCase() || UK[whole] === it.w.toLowerCase();
       if (ok) { correct++; points += FILL_POINTS[it.level]; }
       level = Math.max(1, Math.min(3, level + (ok ? 1 : -1)));
       idx++;
@@ -1082,9 +1085,9 @@ function interactiveWriting() {
   const A = "Write about the topic below for 5 minutes", B = "Write a follow-up response for 3 minutes";
   const head = (n, text, on, mark) => `<h3 class="${on ? "on" : ""}"><em>${mark || n}</em>${text}</h3>`;
   writingTask("interactiveWriting", "Interactive Writing",
-    box => `<div class="pairw"><div>${head(1, A, true)}<p class="q">${esc(p.first)}</p>${box}</div><div class="off">${head(2, B, false)}</div></div>`, 300, 100,
+    box => `<div class="pairw"><div>${head(1, A, true)}<p class="q">${esc(p.first)}</p>${box}</div><div class="off">${head(2, B, false)}</div></div>`, 300, 120,
     (first, g1) => () => writingTask("interactiveWriting", "Interactive Writing",
-      box => `<div class="pairw"><div class="off">${head(1, A, false, "✓")}<p class="q">${esc(p.first)}</p><div class="was">${esc(first) || "<i>No answer</i>"}</div></div><div>${head(2, B, true)}<p class="q">${esc(p.follow)}</p>${box}</div></div>`, 180, 60,
+      box => `<div class="pairw"><div class="off">${head(1, A, false, "✓")}<p class="q">${esc(p.first)}</p><div class="was">${esc(first) || "<i>No answer</i>"}</div></div><div>${head(2, B, true)}<p class="q">${esc(p.follow)}</p>${box}</div></div>`, 180, 70,
       (second, g2) => Math.round((g1.pct + g2.pct) / 2), p.follow, 0, ""),
     p.first, 30, "", "");
 }
