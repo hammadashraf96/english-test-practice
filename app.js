@@ -116,7 +116,7 @@ function endRun(finished) {
 
 // ---------- question banks ----------
 // The large banks live in bank/*.json and load only when a task needs them.
-const BANKV = "3";
+const BANKV = "4";
 const BANK_FOR = { readSelect: ["words"], listenSelect: ["words"], fillBlank: ["fillBlank"], cloze: ["cloze"], interactive: ["interactive"],
   listenType: ["listen"], interactiveListening: ["listening"], writePhoto: ["writePhoto"], speakPhoto: ["writePhoto"],
   interactiveWriting: ["interactiveWriting"], writing: ["writing"], readWrite: ["writing"], readSpeak: ["readSpeak"],
