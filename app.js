@@ -96,7 +96,7 @@ function endRun(finished) {
 
 // ---------- question banks ----------
 // The large banks live in bank/*.json and load only when a task needs them.
-const BANKV = "2";
+const BANKV = "3";
 const BANK_FOR = { readSelect: ["words"], listenSelect: ["words"], fillBlank: ["fillBlank"], cloze: ["cloze"], interactive: ["interactive"],
   listenType: ["listen"], interactiveListening: ["listening"], writePhoto: ["writePhoto"], speakPhoto: ["writePhoto"],
   interactiveWriting: ["interactiveWriting"], writing: ["writing"], readWrite: ["writing"], readSpeak: ["readSpeak"],
@@ -351,7 +351,7 @@ function route() {
   if (a === "progress") return progressPage();
   if (a === "account") return accountPage();
   if (a === "mock") { taskMode(); return startMock(); }
-  if (a === "credits") { page("plain", ""); return credits(); }
+  if (a === "credits") { page("plain", ""); return withBank(["writePhoto"], credits); }
   landing();
 }
 
@@ -1366,7 +1366,7 @@ function credits() {
     <div class="card">
     <p class="meta">Every photo is CC0 or in the public domain, from Wikimedia Commons.</p>
     <table class="tbl"><tr><th>Photo</th><th>By</th><th>License</th></tr>
-    ${DATA.writePhoto.map(p => `<tr><td><a href="${p.source}" target="_blank" rel="noopener"><img src="${p.img}" alt="" class="thumb"></a></td><td>${esc(p.artist)}</td><td>${esc(p.license)}</td></tr>`).join("")}
+    ${DATA.writePhoto.map(p => `<tr><td><a href="${p.source}" target="_blank" rel="noopener"><img src="${p.img}" alt="" class="thumb" loading="lazy" width="96" height="64"></a></td><td>${esc(p.artist)}</td><td>${esc(p.license)}</td></tr>`).join("")}
     </table>
     <p class="meta" style="margin-top:14px">Grammar exercises: <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso, AGPL-3.0.</p>
     <p class="meta">Voices: made with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro</a>, an open text-to-speech model (Apache-2.0).</p>
