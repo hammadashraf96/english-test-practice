@@ -358,3 +358,20 @@ a.bestrow:hover span { color: var(--accent); text-decoration: underline; }
   .hero .cta .bigbtn { width: 100%; } .lead { font-size: 1.0625rem; } .try { padding: var(--s5); } .deck { padding: var(--s5) var(--s4); }
 }
 @media (prefers-reduced-motion: reduce) { .bigbtn, .tile, .wcard, .skillrow a, .pill, .meter i { transition-duration: 1ms; } .bigbtn:hover, .tile:hover, .wcard:hover:not(:disabled) { translate: none; } }
+
+/* Accounts, saved mock tests and practice sessions */
+.saved, .sessrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.saved:first-of-type, .sessrow:first-child { border-top: 0; }
+.saved > div:first-child, .sessrow > div:first-child { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+.saved .actions, .sessrow .actions { margin: 0; }
+.session select { font: inherit; font-weight: 600; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-sm, 8px); padding: var(--s1) var(--s2); max-width: 100%; }
+.sessrow.unfinished { background: color-mix(in srgb, var(--pear) 18%, transparent); border-radius: var(--r-sm, 8px); padding: var(--s3); border-top: 0; margin-top: var(--s2); }
+.profiles { display: grid; gap: var(--s3); }
+.prof { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.prof b { flex: 1 1 140px; }
+.prof input, .newprof input { font: inherit; padding: var(--s2) var(--s3); border: 1px solid var(--edge); border-radius: var(--r-sm, 8px); background: var(--card); color: var(--ink); }
+.prof input { width: 7.5em; }
+.newprof { display: grid; gap: var(--s3); max-width: 420px; }
+.newprof label { display: grid; gap: var(--s1); font-weight: 600; }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
+.menu .acct { white-space: nowrap; max-width: 14em; overflow: hidden; text-overflow: ellipsis; }

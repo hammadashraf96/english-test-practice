@@ -8,6 +8,13 @@ import { spawn } from "node:child_process";
 const API = process.env.KOKORO_URL || "http://localhost:8880";
 const read = f => fs.readFileSync(f, "utf8");
 const DATA = new Function(read("data.js") + read("data2.js") + read("listening.js") + read("data3.js") + read("data4.js") + "; return DATA;")();
+// Merge the question banks (bank/*.json) the same way app.js does.
+for (const f of fs.existsSync("bank") ? fs.readdirSync("bank").filter(f => f.endsWith(".json")) : []) {
+  const name = f.slice(0, -5), d = JSON.parse(read("bank/" + f));
+  if (name === "words") { DATA.realWords.push(...d.realWords); DATA.fakeWords.push(...d.fakeWords); }
+  else if (name === "listen") for (const k of Object.keys(d)) (DATA.listenLevels[k] = DATA.listenLevels[k] || []).push(...d[k]);
+  else if (Array.isArray(DATA[name])) DATA[name].push(...d);
+}
 const audioId = new Function(read("speech.js").match(/function audioId[\s\S]*?\n}/)[0] + "; return audioId;")();
 
 const VOICES = ["af_heart", "am_michael", "af_sarah", "am_puck", "af_bella", "am_fenrir"];
@@ -38,7 +45,7 @@ async function make(c, tries = 3) {
   if (!r.ok) throw new Error(`${r.status} for "${c.text}"`);
   const wav = Buffer.from(await r.arrayBuffer());
   await new Promise((ok, bad) => {
-    const p = spawn("ffmpeg", ["-v", "error", "-y", "-i", "pipe:0", "-af", "loudnorm=I=-18:TP=-2", "-ar", "24000", "-ac", "1", "-b:a", "48k", out], { stdio: ["pipe", "inherit", "inherit"] });
+    const p = spawn("ffmpeg", ["-v", "error", "-y", "-i", "pipe:0", "-af", "loudnorm=I=-18:TP=-2", "-ar", "24000", "-ac", "1", "-b:a", "32k", out], { stdio: ["pipe", "inherit", "inherit"] });
     p.on("close", code => code ? bad(new Error("ffmpeg failed: " + c.text)) : ok());
     p.stdin.end(wav);
   });

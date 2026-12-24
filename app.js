@@ -36,15 +36,87 @@ const SECTIONS = [
 const $ = (sel, root = document) => root.querySelector(sel);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a, n) => shuffle(a).slice(0, n);
-// Draws items without repeats until every one has been used.
-const decks = {};
+// Draws items without repeats until every one has been used. Seen items are remembered per profile
+// (see account.js), so someone signed in never gets a repeat, even days later.
+const SEEN_KEY = "etp-seen", idCache = new WeakMap();
+const getSeen = () => { try { return JSON.parse(STORE.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; } };
+function itemId(x) {
+  if (typeof x === "object" && idCache.has(x)) return idCache.get(x);
+  const s = typeof x === "string" ? x : JSON.stringify(x);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0;
+  const id = h.toString(36);
+  if (typeof x === "object") idCache.set(x, id);
+  return id;
+}
 function draw(key, arr, n) {
-  const out = [];
-  while (out.length < Math.min(n, arr.length)) {
-    if (!decks[key] || !decks[key].length) decks[key] = shuffle(arr).filter(x => !out.includes(x));
-    out.push(decks[key].pop());
+  // Continuing a task exactly where it was left: give back the same questions as before.
+  const again = RUN && RUN.replay && RUN.replay.draws && RUN.replay.draws[key];
+  if (again && again.length >= Math.min(n, arr.length)) {
+    const ids = again.splice(0, Math.min(n, arr.length)), byId = new Map(arr.map(x => [itemId(x), x]));
+    const out = ids.map(id => byId.get(id));
+    if (out.every(Boolean)) { runRecord(key, ids); return out; }
   }
+  const seen = getSeen(), used = new Set(seen[key] || []);
+  let pool = arr.filter(x => !used.has(itemId(x)));
+  if (pool.length < Math.min(n, arr.length)) { used.clear(); pool = arr.slice(); } // all seen: start again
+  const out = shuffle(pool).slice(0, n), ids = out.map(itemId);
+  ids.forEach(id => used.add(id));
+  seen[key] = [...used];
+  STORE.setItem(SEEN_KEY, JSON.stringify(seen));
+  runRecord(key, ids);
   return out;
+}
+
+// ---------- continuing an unfinished task ----------
+// While a task runs, RUN records which questions it drew, the time left and any typed text, every two
+// seconds, so it can be continued exactly where it was left. owner.save(snap) stores it, owner.clear() drops it.
+let RUN = null, timerLeftNow = null;
+function runRecord(key, ids) { if (RUN) (RUN.draws[key] = RUN.draws[key] || []).push(...ids); }
+function beginRun(owner, replay) {
+  endRun(false);
+  RUN = { owner, draws: {}, timers: 0, replay: replay ? JSON.parse(JSON.stringify(replay)) : null };
+  RUN.tick = setInterval(snapNow, 2000);
+  if (replay && replay.inputs && replay.inputs.length) setTimeout(() => {
+    const fields = taskFields();
+    if (fields.length === replay.inputs.length) fields.forEach((el, i) => { if (replay.inputs[i]) { el.value = replay.inputs[i]; el.dispatchEvent(new Event("input")); } });
+  }, 500);
+}
+const taskFields = () => [...app.querySelectorAll("textarea, input[type=text], input:not([type])")];
+function snapNow() {
+  if (!RUN || !RUN.owner) return;
+  RUN.owner.save({ draws: RUN.draws, timer: timerLeftNow === null ? null : { n: RUN.timers, left: timerLeftNow }, inputs: taskFields().map(el => el.value) });
+}
+function endRun(finished) {
+  if (!RUN) return;
+  clearInterval(RUN.tick);
+  if (finished && RUN.owner) RUN.owner.clear();
+  RUN = null;
+}
+
+// ---------- question banks ----------
+// The large banks live in bank/*.json and load only when a task needs them.
+const BANKV = "1";
+const BANK_FOR = { readSelect: ["words"], listenSelect: ["words"], fillBlank: ["fillBlank"], cloze: ["cloze"], interactive: ["interactive"],
+  listenType: ["listen"], interactiveListening: ["listening"], writePhoto: ["writePhoto"], speakPhoto: ["writePhoto"],
+  interactiveWriting: ["interactiveWriting"], writing: ["writing"], readWrite: ["writing"], readSpeak: ["readSpeak"],
+  interactiveSpeaking: ["convo"], speaking: ["speaking"], listenSpeak: ["speaking"] };
+const ALL_BANKS = [...new Set(Object.values(BANK_FOR).flat())];
+const banks = {};
+function mergeBank(name, d) {
+  if (name === "words") { DATA.realWords.push(...d.realWords); DATA.fakeWords.push(...d.fakeWords); }
+  else if (name === "listen") for (const k of Object.keys(d)) (DATA.listenLevels[k] = DATA.listenLevels[k] || []).push(...d[k]);
+  else DATA[name].push(...d);
+}
+function loadBank(names) {
+  return Promise.all((names || []).map(n => banks[n] = banks[n] || fetch(`bank/${n}.json?v=${BANKV}`)
+    .then(r => r.ok ? r.json() : null).then(d => { if (d) mergeBank(n, d); }).catch(() => {})));
+}
+// Runs a task once its bank is loaded. Without a connection it runs with the built-in questions.
+function withBank(names, run) {
+  const at = location.hash;
+  const t = setTimeout(() => { if (location.hash === at && app.innerHTML.indexOf("loading-bank") < 0) app.innerHTML = `<div class="card loading-bank"><p class="meta">Loading questions…</p></div>`; }, 150);
+  loadBank(names).then(() => { clearTimeout(t); if (location.hash === at) run(); });
 }
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const norm = s => s.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter(Boolean);
@@ -52,7 +124,7 @@ const wordCount = s => (s.trim().match(/\S+/g) || []).length;
 
 function stopAll() {
   timerLabel("");
-  clearInterval(timerId); timerId = null;
+  clearInterval(timerId); timerId = null; timerLeftNow = null;
   if (recog) { recog.abort(); recog = null; }
   stopSpeech();
 }
@@ -67,7 +139,13 @@ function endRecording() {
 
 function startTimer(seconds, onEnd, label = "for this question") {
   clearInterval(timerId);
+  if (RUN) {
+    RUN.timers++;
+    const t = RUN.replay && RUN.replay.timer;
+    if (t && t.n === RUN.timers && t.left > 0 && t.left < seconds) { seconds = t.left; RUN.replay.timer = null; }
+  }
   let left = seconds;
+  timerLeftNow = left;
   const el = $(".timer");
   timerLabel(label);
   const draw = () => {
@@ -77,18 +155,20 @@ function startTimer(seconds, onEnd, label = "for this question") {
   };
   draw();
   timerId = setInterval(() => {
-    left--; draw();
-    if (left <= 0) { clearInterval(timerId); timerId = null; onEnd(); }
+    left--; timerLeftNow = left; draw();
+    if (left <= 0) { clearInterval(timerId); timerId = null; timerLeftNow = null; onEnd(); }
   }, 1000);
 }
 function timerLabel(t) { const l = $("#tfor"); if (l) l.textContent = t; }
 
-// Progress lasts only while this tab is open (sessionStorage), and is gone when the tab closes.
-const STORE = window.sessionStorage;
+// Signed in, progress is kept on this device for that profile; as a guest it lasts until the tab closes.
+const STORE = ACCT.store;
 try { localStorage.removeItem("etp-best"); localStorage.removeItem("etp-mock"); } catch (e) {} // clear scores saved by older versions
 function getBest() { try { return JSON.parse(STORE.getItem("etp-best") || "{}"); } catch (e) { return {}; } }
 function saveScore(id, pct, parts) {
+  endRun(true);
   if (MOCK) mockRecord(pct, parts);
+  else practiceRecord(id, pct);
   if (pct === null || pct === undefined) return;
   const best = getBest();
   if (best[id] === undefined || pct > best[id]) { best[id] = pct; STORE.setItem("etp-best", JSON.stringify(best)); }
@@ -235,7 +315,8 @@ function buildMenu() {
     <li class="dd"><a data-k="types" href="#/practice">Question types ${IC.down}</a>
       <div class="drop wide">${groups.map(g => `<div><h5>${g.group}</h5>${g.items.map(t => `<a href="#/task/${t.id}">${t.name}</a>`).join("")}</div>`).join("")}</div></li>
     <li><a data-k="grammar" href="#/grammar">Grammar</a></li>
-    <li><a data-k="progress" href="#/progress">My progress</a></li>`;
+    <li><a data-k="progress" href="#/progress">My progress</a></li>
+    <li><a data-k="account" href="#/account" class="acct">${ACCT.current() ? `${IC.user || ""}${esc(ACCT.current().name)}` : "Sign in"}</a></li>`;
   $("#menu").onclick = e => { if (e.target.closest("a")) document.body.classList.remove("menu-open"); };
 }
 function setActive(path) {
@@ -253,18 +334,22 @@ function taskMode() { document.body.className = "task"; app.className = "wrap"; 
 function route() {
   const path = (location.hash.slice(1) || "/").replace(/\/+$/, "") || "/";
   if (MOCK && path !== "/mock") {
-    if (!confirm("Leave the mock test? Your progress in this test will be lost.")) { history.replaceState(null, "", "#/mock"); return; }
+    const where = ACCT.current() ? "You can continue it later from the Mock test page." : "You can continue it from the Mock test page until you close this tab. Sign in to keep it longer.";
+    if (!confirm("Leave the mock test? It's saved. " + where)) { history.replaceState(null, "", "#/mock"); return; }
+    snapNow(); endRun(false);
     MOCK = null;
   }
+  snapNow(); endRun(false);
   stopAll();
   setActive(path);
   document.body.classList.remove("menu-open");
   const [, a, b] = path.split("/");
   if (a === "practice") return practicePage(b);
-  if (a === "task" && findTask(b)) { taskMode(); return findTask(b).run(); }
+  if (a === "task" && findTask(b)) { taskMode(); return withBank(BANK_FOR[b], () => runPracticeTask(b, findTask(b).run)); }
   if (a === "grammar" && b && GRAMMAR.some(d => d.id === b)) { taskMode(); return grammarDeck(b); }
   if (a === "grammar") return grammarPage();
   if (a === "progress") return progressPage();
+  if (a === "account") return accountPage();
   if (a === "mock") { taskMode(); return startMock(); }
   if (a === "credits") { page("plain", ""); return credits(); }
   landing();
@@ -392,13 +477,150 @@ function placePill() {
 window.addEventListener("resize", () => { if ($("#pills")) { pillFrom = null; placePill(); } });
 document.fonts?.ready.then(() => { if ($("#pills")) { pillFrom = null; placePill(); } });
 
+// ---------- practice sessions ----------
+// Each profile can keep several practice sessions. A session records its attempts and the task left
+// unfinished, so it can be continued exactly where it was left, or started again.
+function getPractice() {
+  let p; try { p = JSON.parse(STORE.getItem("etp-practice")); } catch (e) { p = null; }
+  if (!p || !Array.isArray(p.list) || !p.list.length) p = { cur: "", list: [] };
+  if (!p.list.some(x => x.id === p.cur)) {
+    if (!p.list.length) p.list.push({ id: Date.now().toString(36), name: "Practice 1", created: new Date().toISOString(), attempts: [], snap: null });
+    p.cur = p.list[0].id;
+  }
+  return p;
+}
+const savePractice = p => STORE.setItem("etp-practice", JSON.stringify(p));
+const curPractice = p => p.list.find(x => x.id === p.cur);
+function practiceOwner(task) {
+  return {
+    save: snap => { const p = getPractice(), c = curPractice(p); c.snap = { task, at: new Date().toISOString(), ...snap }; savePractice(p); },
+    clear: () => { const p = getPractice(), c = curPractice(p); if (c.snap && c.snap.task === task) { c.snap = null; savePractice(p); } },
+  };
+}
+function practiceRecord(id, pct) {
+  if (pct === null || pct === undefined) return;
+  const p = getPractice(), c = curPractice(p);
+  c.attempts.push({ t: id, p: pct, d: new Date().toISOString() });
+  c.updated = new Date().toISOString();
+  savePractice(p);
+}
+function newPractice() {
+  const p = getPractice(), name = prompt("Name this practice session:", `Practice ${p.list.length + 1}`);
+  if (name === null) return;
+  const id = Date.now().toString(36);
+  p.list.unshift({ id, name: name.trim().slice(0, 40) || `Practice ${p.list.length + 1}`, created: new Date().toISOString(), attempts: [], snap: null });
+  p.cur = id; savePractice(p); route();
+}
+function switchPractice(id) { const p = getPractice(); p.cur = id; savePractice(p); route(); }
+function deletePractice(id) {
+  const p = getPractice(); if (p.list.length < 2 || !confirm("Delete this practice session and its history?")) return;
+  p.list = p.list.filter(x => x.id !== id); savePractice(p); route();
+}
+let PRACTICE_RESUME = null; // set by "Continue where I left off"
+function resumePractice(exact) {
+  const c = curPractice(getPractice()); if (!c.snap) return;
+  PRACTICE_RESUME = exact ? c.snap : null;
+  if (!exact) practiceOwner(c.snap.task).clear();
+  openSection(c.snap.task);
+}
+// Starts a practice task inside the current session.
+function runPracticeTask(id, run) {
+  const snap = PRACTICE_RESUME && PRACTICE_RESUME.task === id ? PRACTICE_RESUME : null;
+  PRACTICE_RESUME = null;
+  beginRun(practiceOwner(id), snap);
+  run();
+}
+function practicePanel() {
+  const p = getPractice(), c = curPractice(p), t = c.snap && findTask(c.snap.task);
+  const today = c.attempts.filter(a => a.d.slice(0, 10) === new Date().toISOString().slice(0, 10)).length;
+  return `<div class="card session">
+    <div class="sessrow"><div><small class="meta">Practice session</small>
+      <select aria-label="Switch practice session" onchange="switchPractice(this.value)">${p.list.map(x => `<option value="${x.id}"${x.id === p.cur ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
+      <span class="meta">${c.attempts.length} tasks done${today ? `, ${today} today` : ""} · started ${when(c.created)}</span></div>
+      <div class="actions"><button class="btn ghost" onclick="newPractice()">New session</button>${p.list.length > 1 ? `<button class="btn ghost" onclick="deletePractice('${c.id}')">Delete</button>` : ""}</div></div>
+    ${t ? `<div class="sessrow unfinished"><span>Unfinished: <b>${t.name}</b> (saved ${when(c.snap.at)})</span>
+      <div class="actions"><button class="btn" onclick="resumePractice(true)">Continue where I left off</button><button class="btn ghost" onclick="resumePractice(false)">Start it again</button></div></div>` : ""}
+    ${ACCT.current() ? "" : `<p class="meta"><a href="#/account">Sign in</a> to keep your sessions and never see the same question twice, even on another day. As a guest, everything is kept until you close this tab.</p>`}
+  </div>`;
+}
+
+// ---------- account page ----------
+function accountPage(msg) {
+  const me = ACCT.current(), list = ACCT.profiles();
+  const note = `<p class="meta">Profiles are saved only in this browser on this device. Nothing is sent to a server, and there are no passwords to recover. To use another device or browser, download a backup here and restore it there. Clearing your browser's data deletes profiles, so keep a backup. A PIN only stops other people on this computer from opening your profile.</p>`;
+  if (me) {
+    const p = getPractice(), mocks = getOpenMocks(), done = getMockHistory().length;
+    page("plain", `<div class="pagehead"><h1>${esc(me.name)}</h1><p class="sub">Signed in on this device since ${when(me.created)}.</p></div>
+      ${msg ? `<div class="result good">${msg}</div>` : ""}
+      <div class="card"><h2>Your saved work</h2>
+        <ul class="checklist"><li>${p.list.length} practice session${p.list.length === 1 ? "" : "s"}, ${p.list.reduce((n, x) => n + x.attempts.length, 0)} tasks done</li>
+        <li>${mocks.length} unfinished and ${done} finished mock test${done === 1 ? "" : "s"}</li>
+        <li>Questions you've seen are skipped until you've been through the whole bank</li></ul>
+        <div class="actions"><a class="btn" href="#/practice">Practice</a><a class="btn ghost" href="#/mock">Mock test</a><a class="btn ghost" href="#/progress">My progress</a></div></div>
+      <div class="card"><h2>Backup and account</h2>
+        <p class="meta">Storage used by this site in this browser: about ${ACCT.usedKB()} KB of roughly 5,000 KB.</p>
+        <div class="actions"><button class="btn" onclick="downloadBackup()">Download backup</button><button class="btn ghost" onclick="ACCT.signOut();buildMenu();accountPage()">Sign out</button>
+        <button class="btn ghost danger" onclick="deleteProfile()">Delete profile</button></div>${note}</div>`);
+    return;
+  }
+  page("plain", `<div class="pagehead"><h1>Sign in</h1><p class="sub">Keep your progress, run several mock tests and practice sessions, and continue them another day without seeing the same question twice.</p></div>
+    ${msg ? `<div class="result bad">${msg}</div>` : ""}
+    ${list.length ? `<div class="card"><h2>Profiles on this device</h2><div class="profiles">${list.map(p => `
+      <form class="prof" onsubmit="event.preventDefault();signInProfile('${p.id}', this)"><b>${esc(p.name)}</b>
+        ${p.pin ? `<input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN for ${esc(p.name)}" maxlength="8">` : ""}
+        <button class="btn">Sign in</button></form>`).join("")}</div></div>` : ""}
+    <div class="card"><h2>Create a profile</h2>
+      <form onsubmit="event.preventDefault();createProfile(this)" class="newprof">
+        <label>Name <input name="name" maxlength="40" required autocomplete="nickname"></label>
+        <label>PIN (optional, 4 to 8 digits) <input name="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+        <div class="actions"><button class="btn">Create and sign in</button></div></form></div>
+    <div class="card"><h2>Restore a backup</h2><p class="meta">Use a backup file you downloaded from this site, for example on another device.</p>
+      <input type="file" accept=".json,application/json" onchange="restoreBackup(this.files[0])" aria-label="Backup file"></div>
+    ${note}`);
+}
+async function createProfile(form) {
+  try {
+    const hadGuest = STORE.getItem("etp-practice") || STORE.getItem("etp-best") || STORE.getItem("etp-mocks"), guest = {};
+    if (hadGuest) for (const k of ["etp-best", "etp-mock", "etp-mocks", "etp-practice", "etp-seen"]) guest[k] = STORE.getItem(k);
+    await ACCT.create(form.name.value, form.pin.value);
+    // Bring along what the guest did in this tab.
+    for (const [k, v] of Object.entries(guest)) if (v) STORE.setItem(k, v);
+    buildMenu(); accountPage("Profile created. Your progress is now kept on this device.");
+  } catch (e) { accountPage(e.message); }
+}
+async function signInProfile(id, form) {
+  const ok = await ACCT.signIn(id, form.pin ? form.pin.value : "");
+  if (!ok) return accountPage("That PIN isn't right.");
+  buildMenu(); accountPage("Welcome back.");
+}
+function downloadBackup() {
+  const b = ACCT.backup(); if (!b) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: "application/json" }));
+  a.download = `english-test-practice-${b.profile.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-${b.saved.slice(0, 10)}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function restoreBackup(file) {
+  if (!file) return;
+  file.text().then(t => {
+    const p = ACCT.restore(JSON.parse(t));
+    accountPage(`Restored "${p.name}". Sign in below to use it.`);
+  }).catch(e => accountPage(e.message && !/JSON/.test(e.message) ? e.message : "That file couldn't be read as a backup."));
+}
+function deleteProfile() {
+  const me = ACCT.current(); if (!me) return;
+  if (!confirm(`Delete the profile "${me.name}" and all its progress from this device? This can't be undone. Download a backup first if you might want it later.`)) return;
+  ACCT.remove(me.id); buildMenu(); accountPage();
+}
+
 function practicePage(focus) {
   const best = getBest();
   const match = focus ? SECTIONS.filter(g => groupKey(g) === focus) : [];
   const groups = match.length ? match : SECTIONS;
   page("plain", `
     <div class="pagehead"><h1>Section practice</h1>
-      <p class="sub">Pick a question type. Every attempt draws new questions, and your best score is kept until you close this tab.</p></div>
+      <p class="sub">Pick a question type. Every attempt draws questions you haven't seen yet.</p></div>
+    ${practicePanel()}
     ${pills(match.length ? focus : "")}
     ${groups.map(g => `
       <h2 class="group">${ICON[g.group] || ""} ${g.group}</h2>
@@ -477,15 +699,15 @@ function mockSide(r) {
 function openSection(id) {
   if (location.hash !== "#/task/" + id) { location.hash = "#/task/" + id; return; }
   stopAll();
-  const t = findTask(id); if (t) { t.run(); window.scrollTo(0, 0); }
+  const t = findTask(id); if (t) { withBank(BANK_FOR[id], () => runPracticeTask(id, t.run)); window.scrollTo(0, 0); }
 }
 
 // ---------- Read and Select ----------
 function wordSelectRound(id, title, instructions, seconds, count, audio) {
   const nReal = Math.floor(count / 2) + Math.floor(Math.random() * 3) - 1;
   const items = shuffle([
-    ...pick(DATA.realWords, nReal).map(w => ({ w, real: true })),
-    ...pick(DATA.fakeWords, count - nReal).map(w => ({ w, real: false })),
+    ...draw("real", DATA.realWords, nReal).map(w => ({ w, real: true })),
+    ...draw("fake", DATA.fakeWords, count - nReal).map(w => ({ w, real: false })),
   ]);
   shell(title, `
     <p class="meta">${instructions}</p>
@@ -734,8 +956,8 @@ function gradeHtml(g, label = "Score") {
 function readSelect(count = 15 + Math.floor(Math.random() * 4)) {
   const nReal = Math.floor(count / 2) + Math.floor(Math.random() * 3) - 1;
   const items = shuffle([
-    ...pick(DATA.realWords, nReal).map(w => ({ w, real: true })),
-    ...pick(DATA.fakeWords, count - nReal).map(w => ({ w, real: false })),
+    ...draw("real", DATA.realWords, nReal).map(w => ({ w, real: true })),
+    ...draw("fake", DATA.fakeWords, count - nReal).map(w => ({ w, real: false })),
   ]);
   let idx = 0;
   const answers = [];
@@ -1283,7 +1505,7 @@ function speakTask(id, title, promptHtml, prepSec, speakSec, goodWords, onShow, 
   startTimer(prepSec, begin, "to prepare");
 }
 function speaking() {
-  speakTask("speaking", "Speaking Sample", `<p class="prompt">${esc(pick(DATA.speaking, 1)[0])}</p>`, 30, 180, 220);
+  speakTask("speaking", "Speaking Sample", `<p class="prompt">${esc(draw("speaking", DATA.speaking, 1)[0])}</p>`, 30, 180, 220);
 }
 function speakPhoto() {
   const p = draw("photo", DATA.writePhoto, 1)[0];
@@ -1291,7 +1513,7 @@ function speakPhoto() {
     photoHtml(p), 20, 90, 120, null, p.hint);
 }
 function listenSpeak() {
-  const q = pick(DATA.speaking, 1)[0];
+  const q = draw("speaking", DATA.speaking, 1)[0];
   speakTask("listenSpeak", "Listen then Speak",
     `<p class="meta">Listen to the question, then answer it out loud.</p>
      <button class="btn ghost" id="replay">${IC.sound} Play question</button>
@@ -1394,13 +1616,54 @@ const round5 = x => Math.max(10, Math.min(160, Math.round(x / 5) * 5));
 const toScale = pct => round5(10 + pct * 1.5);
 const up5 = x => Math.min(160, Math.ceil(x / 5) * 5); // averages are rounded up, as in the real test
 
+// Mock tests in progress are saved (per profile) so they can be continued another day.
+const getOpenMocks = () => { try { return JSON.parse(STORE.getItem("etp-mocks")) || []; } catch (e) { return []; } };
+function saveMock() {
+  if (!MOCK) return;
+  MOCK.updated = new Date().toISOString();
+  const { resume, ...keep } = MOCK;
+  STORE.setItem("etp-mocks", JSON.stringify([keep, ...getOpenMocks().filter(m => m.id !== MOCK.id)].slice(0, 10)));
+}
+function dropMock(id) { STORE.setItem("etp-mocks", JSON.stringify(getOpenMocks().filter(m => m.id !== id))); }
+const mockOwner = () => ({ save: snap => { if (MOCK) { MOCK.snap = snap; saveMock(); } }, clear: () => { if (MOCK) { MOCK.snap = null; saveMock(); } } });
+function runMockStep() {
+  const snap = MOCK.resume; MOCK.resume = null;
+  beginRun(mockOwner(), snap);
+  MOCK_STEPS[MOCK.step].run();
+  window.scrollTo(0, 0);
+}
+function beginNewMock(btn) {
+  btn.disabled = true; btn.textContent = "Loading questions…";
+  MOCK = { id: Date.now().toString(36), started: new Date().toISOString(), step: -1, results: {}, parts: {}, snap: null };
+  saveMock();
+  loadBank(ALL_BANKS).then(mockNext);
+}
+// exact = continue the unfinished task with the same questions and time left; otherwise restart that task.
+function continueMock(id, exact) {
+  const m = getOpenMocks().find(x => x.id === id); if (!m) return startMock();
+  MOCK = { ...m, resume: exact ? m.snap : null };
+  if (!exact) MOCK.snap = null;
+  taskMode();
+  loadBank(ALL_BANKS).then(() => { if (!MOCK) return; if (MOCK.step < 0) mockNext(); else runMockStep(); });
+}
+const when = iso => new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+function openMocksHtml() {
+  const list = getOpenMocks(); if (!list.length) return "";
+  return `<div class="card"><h2>Continue a mock test</h2>${list.map(m => {
+    const done = Object.keys(m.results || {}).length, st = MOCK_STEPS[Math.max(0, m.step)];
+    return `<div class="saved"><div><b>Started ${when(m.started)}</b><span class="meta">${done} of ${MOCK_STEPS.length} tasks done · next: ${esc(st ? st.name : "")} · saved ${when(m.updated)}</span></div>
+      <div class="actions">${m.snap ? `<button class="btn" onclick="continueMock('${m.id}', true)">Continue where I left off</button><button class="btn ghost" onclick="continueMock('${m.id}', false)">Restart this task</button>` : `<button class="btn" onclick="continueMock('${m.id}', false)">Continue</button>`}
+      <button class="btn ghost" onclick="if(confirm('Delete this unfinished mock test?')){dropMock('${m.id}');startMock()}">Delete</button></div></div>`;
+  }).join("")}${ACCT.current() ? "" : `<p class="meta">As a guest, these are kept until you close this tab. <a href="#/account">Sign in</a> to keep them on this device.</p>`}</div>`;
+}
 function startMock() {
   stopAll();
-  MOCK = { step: -1, results: {}, parts: {} };
+  MOCK = null;
   document.body.classList.remove("exam");
   loadWhisper(); // ready by the time the speaking tasks come up
-  app.innerHTML = `<div class="card">
-    <h2>Full mock test</h2>
+  loadBank(ALL_BANKS); // the question banks too
+  app.innerHTML = openMocksHtml() + `<div class="card">
+    <h2>${getOpenMocks().length ? "Start a new mock test" : "Full mock test"}</h2>
     <p>All ${taskCount()} question types in ${PARTS.length} sections. It takes about an hour, and up to 80 minutes if you use all the time. Each task has its own timer and moves on when time runs out. You can't go back to an earlier task.</p>
     <ul class="checklist">
       <li>Allow the <b>microphone</b>, so the speaking tasks can be scored. The first time, a speech checker downloads in the background (about 77 MB, or 41 MB on phones). Your voice stays on your device.</li>
@@ -1420,7 +1683,7 @@ function startMock() {
       </ul>
       <p class="meta">Rules can change, so read the <a href="https://blog.englishtest.duolingo.com/duolingo-english-test-setup-secondary-camera-room-scan" target="_blank" rel="noopener">official setup guide</a> before your test.</p></details>
     <p class="meta">You'll get an estimated overall score on the 10–160 scale, four skill scores and four combined scores. It's an estimate from this site's own questions and grading, not an official score.</p>
-    <div class="actions"><button class="btn" onclick="mockNext()">Begin</button><button class="btn ghost" onclick="MOCK=null;go('#/')">Cancel</button></div>
+    <div class="actions"><button class="btn" id="mockbegin" onclick="beginNewMock(this)">Begin</button><button class="btn ghost" onclick="go('#/')">Cancel</button></div>
   </div>`;
   window.scrollTo(0, 0);
 }
@@ -1447,18 +1710,19 @@ function sectionIntro(n, start) {
 }
 function mockNext() {
   stopAll();
-  MOCK.step++;
+  MOCK.step++; MOCK.snap = null;
   if (MOCK.step >= MOCK_STEPS.length) return mockResults();
+  saveMock();
   const part = PARTS.findIndex(p => p.first === MOCK.step);
-  if (part >= 0) { sectionIntro(part, MOCK_STEPS[MOCK.step].run); window.scrollTo(0, 0); return; }
-  MOCK_STEPS[MOCK.step].run();
-  window.scrollTo(0, 0);
+  if (part >= 0) { sectionIntro(part, runMockStep); window.scrollTo(0, 0); return; }
+  runMockStep();
 }
 function mockRecord(pct, parts) {
   const st = MOCK_STEPS[MOCK.step];
   if (!st) return;
   MOCK.results[MOCK.step] = pct;
   if (parts) MOCK.parts[MOCK.step] = parts;
+  saveMock();
   // After the task's result screen renders, swap its "try again" buttons for Continue.
   setTimeout(() => {
     if (!MOCK) return;
@@ -1505,6 +1769,7 @@ function mockResults() {
     hist.unshift({ date: new Date().toISOString().slice(0, 10), overall: sc.overall, skills: Object.fromEntries(Object.entries(sc.skill).map(([k, v]) => [SKILLS[k], v])), combined: sc.combined });
     STORE.setItem("etp-mock", JSON.stringify(hist.slice(0, 20)));
   }
+  dropMock(MOCK.id);
   MOCK = null;
   document.body.classList.remove("exam");
   const tile = (label, v) => `<div><b>${v ?? "—"}</b><span>${label}</span>${bar(onScale(v))}</div>`, low = lowSkill(Object.fromEntries(Object.entries(sc.skill).map(([k, v]) => [SKILLS[k], v])));
