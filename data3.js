@@ -1,3 +1,4 @@
+// Copyright © 2026 hammadashraf96. All rights reserved. Original content, not covered by the AGPL; see COPYRIGHT.md.
 // Questions that follow the 2026 test format. All original, written for this site.
 
 // Read and Complete: the title, the first sentence and the last sentence are always whole.

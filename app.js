@@ -800,15 +800,7 @@ const LISTEN_LEVELS = {
   medium: { name: "Medium", desc: "Study, work and travel, 15–17 words" },
   hard: { name: "Hard", desc: "Academic sentences, up to 20 words, as long as the real test gets" },
 };
-const listenQueue = {};
-function drawListen(level, n) {
-  const out = [];
-  while (out.length < n) {
-    if (!listenQueue[level] || !listenQueue[level].length) listenQueue[level] = shuffle(DATA.listenLevels[level]).filter(s => !out.includes(s));
-    out.push(listenQueue[level].pop());
-  }
-  return out;
-}
+function drawListen(level, n) { return draw("listen-" + level, DATA.listenLevels[level], n); }
 function listenMixed(perLevel) { return ["easy", "medium", "hard"].flatMap(l => drawListen(l, perLevel)); }
 
 function listenMenu() {
@@ -1369,6 +1361,8 @@ function photoHtml(p) {
 function credits() {
   stopAll(); window.scrollTo(0, 0);
   app.innerHTML = `<div class="pagehead"><h1>Credits</h1></div>
+    <div class="card"><h2>Copyright</h2>
+    <p class="meta">All practice questions, the question banks and their audio are original and © 2026 hammadashraf96, all rights reserved. Use them freely to practice here, but don't copy or republish them without permission. The site's code is open source under AGPL-3.0. <a href="COPYRIGHT.md" target="_blank" rel="noopener">Full copyright notice</a>.</p></div>
     <div class="card">
     <p class="meta">Every photo is CC0 or in the public domain, from Wikimedia Commons.</p>
     <table class="tbl"><tr><th>Photo</th><th>By</th><th>License</th></tr>

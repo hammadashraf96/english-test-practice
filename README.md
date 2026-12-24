@@ -68,7 +68,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 
 Open `index.html` in a browser, or run `python3 -m http.server` and go to http://localhost:8000.
 
-To add questions, edit `data.js`, `data2.js`, `data3.js`, `data4.js` and `listening.js`. If you add or change spoken text, run `node tools/make_audio.mjs` to make the new clips.
+To add questions (they fall under the copyright in COPYRIGHT.md), edit `data.js`, `data2.js`, `data3.js`, `data4.js` and `listening.js`. If you add or change spoken text, run `node tools/make_audio.mjs` to make the new clips.
 
 ## Disclaimer
 
@@ -76,7 +76,9 @@ The test-style questions are original and written for practice. They are not rea
 
 ## Credits and license
 
-The grammar exercises in `grammar.js` are adapted from [English-exercises](https://github.com/Areso/English-exercises) by Areso, licensed under the GNU AGPL v3.0. This whole project is therefore also licensed under the [GNU AGPL v3.0](LICENSE).
+**Questions are copyrighted.** All practice questions (`data.js`, `data2.js`, `data3.js`, `data4.js`, `listening.js`, `bank/`), their audio in `audio/` and the tips are original works, © 2026 hammadashraf96, all rights reserved. They are not covered by the AGPL. Don't copy or republish them without permission. See [COPYRIGHT.md](COPYRIGHT.md).
+
+**Code is open source.** The site's code is licensed under the [GNU AGPL v3.0](LICENSE). The grammar exercises in `grammar.js` are adapted from [English-exercises](https://github.com/Areso/English-exercises) by Areso and stay under the GNU AGPL v3.0.
 
 Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photographer and source link is listed on the site's photo credits page.
 

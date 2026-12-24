@@ -1,3 +1,4 @@
+// Copyright © 2026 hammadashraf96. All rights reserved. Original content, not covered by the AGPL; see COPYRIGHT.md.
 // Questions for the newer task types. All original, written for this site.
 
 // Fill in the Blanks: complete one word in a sentence. "show" = letters given.

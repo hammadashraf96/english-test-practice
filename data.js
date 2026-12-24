@@ -1,3 +1,4 @@
+// Copyright © 2026 hammadashraf96. All rights reserved. Original content, not covered by the AGPL; see COPYRIGHT.md.
 // All questions are original, written for this site in the style of
 // English proficiency test question types. None are taken from any real exam.
 

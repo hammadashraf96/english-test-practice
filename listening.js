@@ -1,3 +1,4 @@
+// Copyright © 2026 hammadashraf96. All rights reserved. Original content, not covered by the AGPL; see COPYRIGHT.md.
 // Listen and Type sentences by level. All original, written for this site.
 // Easy: 11-14 words. Medium: 15-17 words. Hard: 17-20 words, the longest the real test uses.
 // Avoid digits and words with two common spellings, so typed answers can be marked fairly.
