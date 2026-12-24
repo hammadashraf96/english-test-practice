@@ -87,6 +87,26 @@ function snapNow() {
   if (!RUN || !RUN.owner) return;
   RUN.owner.save({ draws: RUN.draws, timer: timerLeftNow === null ? null : { n: RUN.timers, left: timerLeftNow }, inputs: taskFields().map(el => el.value) });
 }
+// ---------- adaptive difficulty ----------
+// As in the real test (2026 Question Guide), adaptive question types get harder after a good answer
+// and easier after a poor one. Bank questions carry a level d (1 easy, 2 medium, 3 hard), rated from
+// how uncommon their words are and how long their sentences are; words use WORD_LEVEL. Unrated = 2.
+const WORD_LEVEL = {}, ADAPT = {};
+const levelOf = x => typeof x === "string" ? WORD_LEVEL[x] || 2 : (x && x.d) || 2;
+const curLevel = k => ADAPT[k] || 2;
+function adapt(k, score) { // score: true/false/null, or a percentage
+  const up = score === true || (typeof score === "number" && score >= 80);
+  const down = score === false || score === null || (typeof score === "number" && score < 50);
+  ADAPT[k] = Math.max(1, Math.min(3, curLevel(k) + (up ? 1 : down ? -1 : 0)));
+}
+// Draws from the current level (falls back to any level if that level has too few questions).
+function drawAdaptive(seenKey, arr, n, levelKey = seenKey) {
+  const lv = curLevel(levelKey), pool = arr.filter(x => levelOf(x) === lv);
+  return pool.length >= Math.max(3, n) ? draw(seenKey + "@" + lv, pool, n) : draw(seenKey, arr, n);
+}
+// Question types that adapt from one question (or set) to the next by their score.
+const ADAPT_BY_SCORE = { cloze: 1, interactive: 1, interactiveListening: 1, interactiveSpeaking: 1 };
+
 function endRun(finished) {
   if (!RUN) return;
   clearInterval(RUN.tick);
@@ -104,7 +124,7 @@ const BANK_FOR = { readSelect: ["words"], listenSelect: ["words"], fillBlank: ["
 const ALL_BANKS = [...new Set(Object.values(BANK_FOR).flat())];
 const banks = {};
 function mergeBank(name, d) {
-  if (name === "words") { DATA.realWords.push(...d.realWords); DATA.fakeWords.push(...d.fakeWords); }
+  if (name === "words") { Object.assign(WORD_LEVEL, d.level || {}); DATA.realWords.push(...d.realWords); DATA.fakeWords.push(...d.fakeWords); }
   else if (name === "listen") for (const k of Object.keys(d)) (DATA.listenLevels[k] = DATA.listenLevels[k] || []).push(...d[k]);
   else DATA[name].push(...d);
 }
@@ -167,6 +187,7 @@ try { localStorage.removeItem("etp-best"); localStorage.removeItem("etp-mock"); 
 function getBest() { try { return JSON.parse(STORE.getItem("etp-best") || "{}"); } catch (e) { return {}; } }
 function saveScore(id, pct, parts) {
   endRun(true);
+  if (ADAPT_BY_SCORE[id]) adapt(id, pct);
   if (MOCK) mockRecord(pct, parts);
   else practiceRecord(id, pct);
   if (pct === null || pct === undefined) return;
@@ -750,7 +771,7 @@ function listenSelect() { wordSelectRound("listenSelect", "Listen and Select", "
 
 // ---------- Fill in the Blanks (C-test) ----------
 function cloze() {
-  const { title, text } = draw("cloze", DATA.cloze, 1)[0];
+  const { title, text } = drawAdaptive("cloze", DATA.cloze, 1)[0];
   // The title, first sentence and last sentence stay whole. Names, one-letter words, contractions and
   // hyphenated words are never blanked, as in the official handbook.
   const sents = text.match(/[^.!?]+[.!?]+\s*/g);
@@ -810,17 +831,39 @@ function listenMenu() {
     <p class="meta">Type each sentence you hear. Each one plays by itself once, then you can replay it 2 more times. You have 1 minute per sentence. After you answer, you can replay it as often as you like, at normal or slow speed.</p>
     <div class="grid">
       ${Object.entries(LISTEN_LEVELS).map(([id, l]) => tile(id, l.name, `${l.desc}. ${DATA.listenLevels[id].length} sentences, 10 per round.`)).join("")}
+      ${tile("adaptive", "Like the real test", "8 sentences. Each one gets harder after a good answer and easier after a weak one.")}
       ${tile("mixed", "Mixed", "2 easy, 2 medium and 2 hard, getting harder as you go.")}
     </div>`, "Choose a level");
   $(".clock").style.visibility = "hidden";
 }
 function listenPractice(level) {
   stopAll();
-  listenType(level === "mixed" ? listenMixed(2) : drawListen(level, 10), level);
+  listenType(level === "adaptive" ? Array(8).fill(null) : level === "mixed" ? listenMixed(2) : drawListen(level, 10), level);
   window.scrollTo(0, 0);
 }
 
-function listenType(items, level) {
+// Punctuation inside the sentence (commas, ; : ? !), which the official guide says counts. Apostrophes are
+// already checked as part of the words.
+// Marks are matched by the word they follow, so a missed word doesn't also count as a punctuation slip.
+function innerPunct(target, typed) {
+  const marks = t => { const m = new Map(), w = t.replace(/[\u2018\u2019]/g, "'").trim().split(/\s+/);
+    w.slice(0, -1).forEach(x => { const p = x.match(/[,;:?!.]+$/); if (p) m.set(x.toLowerCase().replace(/[^a-z0-9']/g, ""), p[0]); });
+    return { m }; };
+  const a = marks(target), b = marks(typed), out = [];
+  let missing = 0, extra = 0;
+  for (const [w, p] of a.m) if (b.m.get(w) !== p && typed.toLowerCase().includes(w)) missing++;
+  for (const [w] of b.m) if (!a.m.has(w)) extra++;
+  if (missing) out.push(`${missing === 1 ? "a" : missing} ${missing === 1 ? "mark" : "marks"} inside the sentence missing or different`);
+  if (extra) out.push(`${extra === 1 ? "an extra mark" : extra + " extra marks"} inside the sentence`);
+  return out;
+}
+// Adaptive Listen and Type: easy, medium or hard sentences by the current level; the test-style sentences
+// are sorted into the same levels by length.
+function listenPool(lv) {
+  const band = n => n <= 10 ? 1 : n <= 14 ? 2 : 3;
+  return [...DATA.listenLevels[["easy", "medium", "hard"][lv - 1]], ...DATA.listenLevels.test.filter(x => band(x.split(/\s+/).length) === lv)];
+}
+function listenType(items, level, adaptive = level === "adaptive") {
   let idx = 0, total = 0;
   const missed = [];
   const next = () => {
@@ -836,7 +879,7 @@ function listenType(items, level) {
       saveScore("listenType", pct);
       return;
     }
-    const target = items[idx];
+    const target = items[idx] = items[idx] || (() => { const lv = curLevel("listenType"); return draw("listen-a" + lv, listenPool(lv), 1)[0]; })();
     let plays = 2; // replays left after the automatic first play
     shell("Listen and Type", `
       <button class="playbig" id="play" aria-label="Replay the sentence">${SPK}</button>
@@ -857,9 +900,10 @@ function listenType(items, level) {
     const finish = () => {
       if (done) return; done = true; stopAll();
       const typed = $("#ans").value.trim(), d = diffWords(target, typed);
-      const slips = typed ? [/^[^A-Za-z]*[a-z]/.test(typed) && "start with a capital letter", typed.slice(-1) !== target.slice(-1) && `end with "${target.slice(-1)}"`].filter(Boolean) : [];
-      d.pct = Math.max(0, d.pct - 3 * slips.length);
+      const slips = typed ? [/^[^A-Za-z]*[a-z]/.test(typed) && "start with a capital letter", typed.slice(-1) !== target.slice(-1) && `end with "${target.slice(-1)}"`, ...innerPunct(target, typed)].filter(Boolean) : [];
+      d.pct = Math.max(0, d.pct - 3 * Math.min(slips.length, 4));
       total += d.pct; idx++;
+      if (adaptive) adapt("listenType", d.pct);
       if (d.pct < 100) missed.push({ s: target, pct: d.pct });
       $("#ans").disabled = true; $("#submit").disabled = true; $("#play").disabled = true;
       $("#out").innerHTML = resultBox(d.pct, `<b>Correct:</b> ${esc(target)}${slips.length ? `<br>Punctuation counts: ${slips.join(" and ")}.` : ""}`) +
@@ -946,20 +990,21 @@ function gradeHtml(g, label = "Score") {
 
 // ---------- Read and Select (one word at a time) ----------
 function readSelect(count = 15 + Math.floor(Math.random() * 4)) {
+  // Adaptive: each word is drawn at the current level, which goes up after a right answer and down after a wrong one.
   const nReal = Math.floor(count / 2) + Math.floor(Math.random() * 3) - 1;
-  const items = shuffle([
-    ...draw("real", DATA.realWords, nReal).map(w => ({ w, real: true })),
-    ...draw("fake", DATA.fakeWords, count - nReal).map(w => ({ w, real: false })),
-  ]);
+  const kinds = shuffle([...Array(nReal).fill(true), ...Array(count - nReal).fill(false)]);
+  const items = [];
   let idx = 0;
   const answers = [];
   const show = () => {
-    if (idx >= items.length) return done();
+    if (idx >= kinds.length) return done();
+    const real = kinds[idx];
+    items[idx] = { w: drawAdaptive(real ? "real" : "fake", real ? DATA.realWords : DATA.fakeWords, 1, "readSelect")[0], real };
     shell("Read and Select", `
       <div class="bigword">${esc(items[idx].w)}</div>
       <div class="yesno"><button id="yes"><b>✓</b>Yes</button><button id="no"><b>✕</b>No</button></div>`);
-    $("#progress").textContent = `Word ${idx + 1} of ${items.length}`;
-    const answer = v => { if (answers.length > idx) return; answers.push(v); clearInterval(timerId); idx++; show(); };
+    $("#progress").textContent = `Word ${idx + 1} of ${kinds.length}`;
+    const answer = v => { if (answers.length > idx) return; answers.push(v); clearInterval(timerId); adapt("readSelect", v === items[idx].real); idx++; show(); };
     $("#yes").onclick = () => answer(true);
     $("#no").onclick = () => answer(false);
     startTimer(5, () => answer(null));
@@ -1034,7 +1079,7 @@ function fillBlank(n = 8) {
 
 // ---------- Interactive Reading (5 parts) ----------
 function interactive(kind) {
-  const it = kind ? draw("ir-" + kind, DATA.interactive.filter(p => p.kind === kind), 1)[0] : draw("ir", DATA.interactive, 1)[0];
+  const it = kind ? drawAdaptive("ir-" + kind, DATA.interactive.filter(p => p.kind === kind), 1, "interactive")[0] : drawAdaptive("ir", DATA.interactive, 1, "interactive")[0];
   const seconds = it.blanks.length > 7 ? 480 : 420;
   const orders = it.blanks.map(b => shuffle(b.options.map((o, i) => i)));
   const sOrder = shuffle(it.sentence.options.map((o, i) => i));
@@ -1142,7 +1187,7 @@ function playOnce(text, sel) {
   return Promise.race([Promise.resolve(speak(text)), new Promise(r => setTimeout(r, 40000))]).then(() => v.classList.remove("on"));
 }
 function interactiveListening(who) {
-  const sc = who ? draw("il-" + who, DATA.listening.filter(x => x.with === who), 1)[0] : draw("il", DATA.listening, 1)[0];
+  const sc = who ? drawAdaptive("il-" + who, DATA.listening.filter(x => x.with === who), 1, "interactiveListening")[0] : drawAdaptive("il", DATA.listening, 1, "interactiveListening")[0];
   const T = "Interactive Listening";
   let turn = 0, correct = 0, left = 390, stage = 1; // 6 min 30 s for parts 1 and 2 together
   let filled = sc.complete.map(() => "");
@@ -1234,7 +1279,7 @@ function interactiveListening(who) {
 
 // ---------- Interactive Speaking ----------
 function interactiveSpeaking() {
-  const topics = draw("convo", DATA.convo, 2);
+  const topics = drawAdaptive("convo", DATA.convo, 2, "interactiveSpeaking");
   const list = topics.flatMap((t, ti) => t.questions.map((text, i) => ({ text, before: i ? pick(DATA.convoNext, 1)[0] : ti ? DATA.convoSwitch(t.topic) : DATA.convoIntro(t.topic) })));
   let q = 0;
   const answers = []; // one promise per answer, checked while you carry on
@@ -1585,7 +1630,7 @@ let MOCK = null;
 // No shares are published for reading and listening, so there each task type counts equally.
 const MIXED = [1, 2, 3].flatMap(i => [
   { id: "cloze", name: `Read and Complete (${i} of 3)`, w: { R: 1 / 3 }, run: () => cloze() },
-  { id: "listenType", name: `Listen and Type (set ${i} of 3)`, w: { L: 1 / 3 }, run: () => listenType(drawListen("test", 2)) },
+  { id: "listenType", name: `Listen and Type (set ${i} of 3)`, w: { L: 1 / 3 }, run: () => listenType(Array(2).fill(null), undefined, true) },
 ]);
 const PHOTOS = [1, 2, 3].map(i => ({ id: "writePhoto", name: `Write About the Photo (${i} of 3)`, w: { W: 11 }, run: () => writePhoto() }));
 const MOCK_STEPS = [
@@ -1614,7 +1659,7 @@ const up5 = x => Math.min(160, Math.ceil(x / 5) * 5); // averages are rounded up
 const getOpenMocks = () => { try { return JSON.parse(STORE.getItem("etp-mocks")) || []; } catch (e) { return []; } };
 function saveMock() {
   if (!MOCK) return;
-  MOCK.updated = new Date().toISOString();
+  MOCK.updated = new Date().toISOString(); MOCK.adapt = { ...ADAPT };
   const { resume, ...keep } = MOCK;
   STORE.setItem("etp-mocks", JSON.stringify([keep, ...getOpenMocks().filter(m => m.id !== MOCK.id)].slice(0, 10)));
 }
@@ -1628,6 +1673,7 @@ function runMockStep() {
 }
 function beginNewMock(btn) {
   btn.disabled = true; btn.textContent = "Loading questions…";
+  for (const k in ADAPT) delete ADAPT[k]; // every new test starts at medium
   MOCK = { id: Date.now().toString(36), started: new Date().toISOString(), step: -1, results: {}, parts: {}, snap: null };
   saveMock();
   loadBank(ALL_BANKS).then(mockNext);
@@ -1636,6 +1682,7 @@ function beginNewMock(btn) {
 function continueMock(id, exact) {
   const m = getOpenMocks().find(x => x.id === id); if (!m) return startMock();
   MOCK = { ...m, resume: exact ? m.snap : null };
+  for (const k in ADAPT) delete ADAPT[k]; Object.assign(ADAPT, m.adapt || {});
   if (!exact) MOCK.snap = null;
   taskMode();
   loadBank(ALL_BANKS).then(() => { if (!MOCK) return; if (MOCK.step < 0) mockNext(); else runMockStep(); });
