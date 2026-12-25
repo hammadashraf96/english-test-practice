@@ -10,7 +10,7 @@ const SECTIONS = [
     { id: "interactive", name: "Interactive Reading", desc: "One passage, six questions. 7–8 min.", run: () => interactive() },
   ]},
   { group: "Listening", items: [
-    { id: "listenType", name: "Listen and Type", desc: "Type the sentence you hear. 120 sentences in 4 levels, 1 min each.", run: () => listenMenu() },
+    { id: "listenType", name: "Listen and Type", desc: "Type the sentence you hear. 1,200 sentences in 4 levels, 1 min each.", run: () => listenMenu() },
     { id: "interactiveListening", name: "Interactive Listening", desc: "Complete the situation, reply in a conversation, then summarize it. 7 min 45 s.", run: () => interactiveListening() },
   ]},
   { group: "Writing", items: [
@@ -419,7 +419,7 @@ function landing() {
             <a class="bigbtn primary" href="#/mock">Take a mock test</a>
             <a class="bigbtn" href="#/practice">Practice by section</a>
           </div>
-          <p class="fine">Free, with no account.</p>
+          <p class="fine">Free, with no account required. An optional on-device profile saves your progress.</p>
         </div>
         <div class="try">
           <h2>Pick the real English words</h2>
@@ -457,7 +457,7 @@ function landing() {
           <div><dt>Four skills</dt><dd>${Object.values(SKILLS).join(", ")}.</dd></div>
           <div><dt>Combined scores</dt><dd>${Object.keys(COMBINED).join(", ")}.</dd></div>
           <div><dt>Feedback</dt><dd>Writing and speaking answers are checked against a rubric, with tips on what to fix.</dd></div>
-          <div><dt>Your progress</dt><dd>Kept in this tab only. Close the tab and it is gone.</dd></div>
+          <div><dt>Your progress</dt><dd>Guest progress lasts for this tab. An optional on-device profile saves progress in this browser.</dd></div>
         </dl>
       </div>
     </section>
@@ -682,7 +682,7 @@ function progressPage() {
   const best = getBest();
   const total = SECTIONS.slice(0, 4).flatMap(g => g.items), tried = total.filter(s => best[s.id] !== undefined).length;
   page("plain", `
-    <div class="pagehead"><h1>My progress</h1><p class="sub">Kept only while this tab is open. Closing the tab clears it, and nothing is stored anywhere else.</p></div>
+    <div class="pagehead"><h1>My progress</h1><p class="sub">Guest progress lasts for this tab. With an on-device profile, progress is saved in this browser; nothing is sent to a server.</p></div>
     ${mockPanel()}
     <h2 class="group">Best score by question type</h2>
     <p class="sub">${tried ? `You have tried ${tried} of ${total.length} question types.` : "Nothing tried yet. Pick any question type to start."}</p>
