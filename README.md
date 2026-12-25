@@ -1,6 +1,6 @@
 # English Test Practice
 
-**Free practice for every current English proficiency test question type, with a full timed mock test and an estimated score.**
+**Free Duolingo English Test practice for all 13 question types, with about 12,000 practice questions, a full timed mock test, and an estimated 10–160 score.**
 
 **Live site: https://hammadashraf96.github.io/english-test-practice/**
 
@@ -12,14 +12,14 @@
 - **Estimated score.** An overall score on the 10–160 scale, four skill scores (Reading, Writing, Listening, Speaking) and four combined scores (Literacy, Comprehension, Conversation, Production).
 - **Grading on every task.** Objective tasks are marked right or wrong, with the correct answer shown. Writing and speaking are graded by a rubric covering length, vocabulary, sentence structure, linking words, mechanics and relevance, with a breakdown and tips after each answer.
 - **Practice one question type at a time,** with new questions on every attempt.
-- **Listen and Type practice** with 120 sentences in four levels, including a test-style set with contractions and questions, replay at normal or slow speed, and a review list of the ones you missed.
+- **Listen and Type practice** with 1,200 sentences in four levels, including a test-style set with contractions and questions, replay at normal or slow speed, and a review list of the ones you missed.
 - **Interactive Listening and Interactive Speaking like the real test:** finish the situation, reply in a conversation where each line plays once, then summarize it; and answer six spoken questions on two topics, with no replays.
 - **Screens laid out like the real test:** timer on top, one instruction in the middle, Continue at the bottom, letter boxes for missing letters, and the passage beside each reading question.
 - **Adaptive Fill in the Blanks** that gets harder as you improve.
 - **Score-higher tips** on every current task, with links to free lessons.
 - **674 grammar questions** in 22 topics: articles, prepositions, phrasal verbs, irregular verbs and more.
 - **Progress dashboard.** Your last 12 mock tests as a chart, the four skill scores for any test you pick, your weakest skill to practice next, and your best score on every question type.
-- **Private by design.** No account and no server. Progress is kept only while the tab is open and cleared when it closes.
+- **Private by design.** No account required and no server. Guest progress lasts for the tab; an optional on-device profile saves progress, mock history, and seen-question tracking in this browser.
 
 | Interactive Reading | Mock test results |
 |---|---|

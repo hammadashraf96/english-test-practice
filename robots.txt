@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hammadashraf96.github.io/english-test-practice/sitemap.xml
