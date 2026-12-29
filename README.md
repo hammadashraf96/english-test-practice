@@ -17,7 +17,7 @@
 - **Screens laid out like the real test:** timer on top, one instruction in the middle, Continue at the bottom, letter boxes for missing letters, and the passage beside each reading question.
 - **Adaptive Fill in the Blanks** that gets harder as you improve.
 - **Score-higher tips** on every current task, with links to free lessons.
-- **674 grammar questions** in 22 topics: articles, prepositions, phrasal verbs, irregular verbs and more.
+- **782 grammar questions** in 27 topics: articles, tenses, conditionals, prepositions, phrasal verbs, irregular verbs and more.
 - **Progress dashboard.** Your last 12 mock tests as a chart, the four skill scores for any test you pick, your weakest skill to practice next, and your best score on every question type.
 - **Private by design.** No account required and no server. Guest progress lasts for the tab; an optional on-device profile saves progress, mock history, and seen-question tracking in this browser.
 
@@ -60,7 +60,8 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no backend.
 | `speech.js`, `audio/` | Audio player and the Kokoro voice clips |
 | `whisper.js`, `whisper-worker.js` | Microphone recording and speech recognition |
 | `tools/make_audio.mjs` | Makes the voice clips with a local Kokoro server |
-| `grammar.js` | Grammar exercises |
+| `grammar.js` | Grammar questions, one line each |
+| `drawing.js` | The line drawing on the home page |
 | `style.css` | Styling, including dark mode and mobile layouts |
 | `images/` | Photos for the picture tasks |
 
@@ -76,16 +77,15 @@ The test-style questions are original and written for practice. They are not rea
 
 ## Credits and license
 
-**Questions are copyrighted.** All practice questions (`data.js`, `data2.js`, `data3.js`, `data4.js`, `listening.js`, `bank/`), their audio in `audio/` and the tips are original works, © 2026 hammadashraf96, all rights reserved. They are not covered by the AGPL. Don't copy or republish them without permission. See [COPYRIGHT.md](COPYRIGHT.md).
+**All rights reserved, use by permission.** The questions, their audio, the tips, the grammar exercises, the drawing, the design and the code are © 2026 Hammad Ashraf. You're welcome to practice on the site. To use any part of it elsewhere, ask first: see [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
 
-**Code is open source.** The site's code is licensed under the [GNU AGPL v3.0](LICENSE). The grammar exercises in `grammar.js` are adapted from [English-exercises](https://github.com/Areso/English-exercises) by Areso and stay under the GNU AGPL v3.0.
+These parts were made by other people and keep their own licenses:
 
-Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photographer and source link is listed on the site's photo credits page.
-
-The voice clips in `audio/` were generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0). Speech recognition uses [Whisper](https://github.com/openai/whisper) (the [base.en](https://huggingface.co/onnx-community/whisper-base.en) and [tiny.en](https://huggingface.co/onnx-community/whisper-tiny.en) models, Apache-2.0) and Transformers.js (Apache-2.0), loaded from Hugging Face and jsDelivr.
+- Photos in `images/` are CC0 or public domain, from Wikimedia Commons. Each photographer and source link is listed on the site's photo credits page.
+- The voice clips in `audio/` were generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0).
+- Speech recognition uses [Whisper](https://github.com/openai/whisper) (the [base.en](https://huggingface.co/onnx-community/whisper-base.en) and [tiny.en](https://huggingface.co/onnx-community/whisper-tiny.en) models, Apache-2.0) and [Transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0), loaded from Hugging Face and jsDelivr.
+- The typeface is [Lexend](https://fonts.google.com/specimen/Lexend) (SIL Open Font License, in `fonts/`).
 
 Task formats, timings and score weights follow the facts published in the official 2026 scoring guide. The tips are written in our own words and draw on the free lessons of [Teacher Luke](https://www.youtube.com/@TeacherLuke-DET), who isn't connected to this project.
 
-## Design
-
-The page theme is adapted from Hum in [Hallmark](https://github.com/Nutlope/hallmark) (MIT). The token scale follows [Astryx](https://github.com/meta/astryx) (MIT). The line drawing on the home page is [Hairline](https://github.com/lucasmarkes/hairline) (MIT, in `vendor/`). The progress panel and section filter are plain JavaScript versions of two ideas from 21st.dev, [Traffic Bars](https://21st.dev/@louisstudios/components/traffic-bars) and [Glide Pill Tabs](https://21st.dev/@henriquegpb/components/microkit-glide-pill-tabs). The typeface is [Lexend](https://fonts.google.com/specimen/Lexend) (SIL OFL, in `fonts/`). Colors, spacing and type sizes are CSS variables at the top of `style.css`. Task screens reset them to plain white so they stay close to the real test.
+Colors, spacing and type sizes are CSS variables at the top of `style.css`. Task screens reset them to plain white so they stay close to the real test.

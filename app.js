@@ -402,7 +402,7 @@ function drawFigure() {
   const seen = new IntersectionObserver(async ([e]) => {
     if (!e.isIntersecting) return;
     seen.disconnect();
-    try { const { riffle } = await import("./vendor/hairline.js"); if (el.isConnected) riffle(el, { play: true, theme: "dark", label: "A deck of question cards. Move over it, or use the arrow keys, to lift one." }); } catch (e) { el.remove(); }
+    try { const { cardDeck } = await import("./drawing.js"); if (el.isConnected) cardDeck(el, { label: "A deck of question cards. Move over it, or use the arrow keys, to lift one." }); } catch (e) { el.remove(); }
   }, { rootMargin: "300px" });
   seen.observe(el);
 }
@@ -466,7 +466,7 @@ function landing() {
         <div>
           <h2>Fix the grammar that costs you points</h2>
           <p>${grammarTotal()} questions in ${GRAMMAR.length} topics, ten at a time, with the answer after each one.</p>
-          <ul class="topics">${GRAMMAR.filter(d => !/p\d/.test(d.topic)).slice(0, 9).map(d => `<li><a href="#/grammar/${d.id}">${esc(prettyTopic(d.topic))}</a></li>`).join("")}</ul>
+          <ul class="topics">${GRAMMAR.slice(0, 9).map(d => `<li><a href="#/grammar/${d.id}">${esc(d.topic)}</a></li>`).join("")}</ul>
           <a class="bigbtn small" href="#/grammar">See all topics</a>
         </div>
         <div>
@@ -480,23 +480,13 @@ function landing() {
   tryRound(); drawFigure();
 }
 
-// Section filter. The dark pill slides from the last choice to the new one.
+// Section filter: one link for each group of question types
 const groupKey = g => g.group.toLowerCase().split(" ")[0];
-let pillFrom = null;
-function pills(now) {
-  const all = [["", "All"], ...SECTIONS.map(g => [groupKey(g), g.group.split(" ")[0]])];
-  return `<nav class="pills" id="pills" aria-label="Sections"><span class="pill" aria-hidden="true"></span>${all.map(([k, n]) => `<a href="#/practice${k ? "/" + k : ""}" ${k === now ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>`;
+function sectionFilter(now) {
+  const link = (key, name) => `<a href="#/practice${key ? "/" + key : ""}"${key === now ? ' aria-current="page"' : ""}>${name}</a>`;
+  return `<nav class="pills" aria-label="Sections">${link("", "All")}${SECTIONS.map(g => link(groupKey(g), g.group.split(" ")[0])).join("")}</nav>`;
 }
-function placePill() {
-  const row = $("#pills"), on = row.querySelector("[aria-current]"), pill = row.querySelector(".pill");
-  const to = x => { pill.style.transform = `translateX(${x.left}px)`; pill.style.width = x.width + "px"; };
-  const end = { left: on.offsetLeft, width: on.offsetWidth };
-  pill.style.transition = "none"; to(pillFrom || end); void pill.offsetWidth; pill.style.transition = ""; to(end);
-  pillFrom = end;
-  row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
-}
-window.addEventListener("resize", () => { if ($("#pills")) { pillFrom = null; placePill(); } });
-document.fonts?.ready.then(() => { if ($("#pills")) { pillFrom = null; placePill(); } });
+
 
 // ---------- practice sessions ----------
 // Each profile can keep several practice sessions. A session records its attempts and the task left
@@ -642,7 +632,7 @@ function practicePage(focus) {
     <div class="pagehead"><h1>Section practice</h1>
       <p class="sub">Pick a question type. Every attempt draws questions you haven't seen yet.</p></div>
     ${practicePanel()}
-    ${pills(match.length ? focus : "")}
+    ${sectionFilter(match.length ? focus : "")}
     ${groups.map(g => `
       <h2 class="group">${ICON[g.group] || ""} ${g.group}</h2>
       <div class="grid">
@@ -652,7 +642,6 @@ function practicePage(focus) {
             ${best[s.id] !== undefined ? `<div class="best">Best: ${best[s.id]}%</div>` : ""}
           </a>`).join("")}
       </div>`).join("")}`);
-  placePill();
 }
 
 function grammarPage() {
@@ -662,11 +651,10 @@ function grammarPage() {
     <div class="grid">
       ${GRAMMAR.map(d => `
         <a class="tile" href="#/grammar/${d.id}">
-          <b>${esc(prettyTopic(d.topic))}</b><small>${d.cards.length} questions</small>
+          <b>${esc(d.topic)}</b><small>${d.cards.length} questions</small>
           ${best["g-" + d.id] !== undefined ? `<div class="best">Best: ${best["g-" + d.id]}%</div>` : ""}
         </a>`).join("")}
-    </div>
-    <p class="meta" style="margin-top:18px">Grammar exercises adapted from <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso (AGPL-3.0).</p>`);
+    </div>`);
 }
 
 const onScale = v => v === null || v === undefined ? 0 : (v - 10) / 1.5; // 10–160 as a share of the scale
@@ -1407,16 +1395,15 @@ function credits() {
   stopAll(); window.scrollTo(0, 0);
   app.innerHTML = `<div class="pagehead"><h1>Credits</h1></div>
     <div class="card"><h2>Copyright</h2>
-    <p class="meta">All practice questions, the question banks and their audio are original and © 2026 hammadashraf96, all rights reserved. Use them freely to practice here, but don't copy or republish them without permission. The site's code is open source under AGPL-3.0. <a href="COPYRIGHT.md" target="_blank" rel="noopener">Full copyright notice</a>.</p></div>
+    <p class="meta">All practice questions, the question banks and their audio are original and © 2026 hammadashraf96, all rights reserved. Use them freely to practice here, but don't copy or republish them without permission. The grammar questions, drawings and code are covered too. <a href="COPYRIGHT.md" target="_blank" rel="noopener">Full copyright notice</a>.</p></div>
     <div class="card">
     <p class="meta">Every photo is CC0 or in the public domain, from Wikimedia Commons.</p>
     <table class="tbl"><tr><th>Photo</th><th>By</th><th>License</th></tr>
     ${DATA.writePhoto.map(p => `<tr><td><a href="${p.source}" target="_blank" rel="noopener"><img src="${p.img}" alt="" class="thumb" loading="lazy" width="96" height="64"></a></td><td>${esc(p.artist)}</td><td>${esc(p.license)}</td></tr>`).join("")}
     </table>
-    <p class="meta" style="margin-top:14px">Grammar exercises: <a href="https://github.com/Areso/English-exercises" target="_blank" rel="noopener">English-exercises</a> by Areso, AGPL-3.0.</p>
     <p class="meta">Voices: made with <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro</a>, an open text-to-speech model (Apache-2.0).</p>
     <p class="meta">Speech recognition: <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">Whisper</a>, run in your browser with <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a> (Apache-2.0).</p>
-    <p class="meta">Design: theme adapted from Hum in <a href="https://github.com/Nutlope/hallmark" target="_blank" rel="noopener">Hallmark</a> (MIT), token scale after <a href="https://github.com/meta/astryx" target="_blank" rel="noopener">Astryx</a> (MIT), line drawing by <a href="https://github.com/lucasmarkes/hairline" target="_blank" rel="noopener">Hairline</a> (MIT), progress panel and section filter modeled on <a href="https://21st.dev/@louisstudios/components/traffic-bars" target="_blank" rel="noopener">Traffic Bars</a> and <a href="https://21st.dev/@henriquegpb/components/microkit-glide-pill-tabs" target="_blank" rel="noopener">Glide Pill Tabs</a> from 21st.dev, <a href="https://fonts.google.com/specimen/Lexend" target="_blank" rel="noopener">Lexend</a> typeface (OFL).</p></div>`;
+    <p class="meta">Typeface: <a href="https://fonts.google.com/specimen/Lexend" target="_blank" rel="noopener">Lexend</a> (SIL Open Font License).</p></div>`;
 }
 function writePhoto() {
   const p = draw("photo", DATA.writePhoto, 1)[0];
@@ -1559,40 +1546,31 @@ function listenSpeak() {
      <details class="notes" style="margin-top:10px"><summary>Show the question as text</summary><div>${esc(q)}</div></details>`, 20, 90, 120,
     () => { $("#replay").onclick = () => speak(q); speak(q); });
 }
-// ---------- Grammar (data in grammar.js, AGPL-3.0, by Areso) ----------
-function prettyTopic(t) { t = t.trim().replace(/\.$/, ""); return t.charAt(0).toUpperCase() + t.slice(1); }
-const gNorm = s => String(s).toLowerCase().replace(/\s+/g, " ").trim();
-function fillCard(c) {
-  let q = c.q;
-  const i = c.arg1 ? Math.floor(Math.random() * c.arg1.length) : 0;
-  if (c.arg1) q = q.replace("%arg1", c.arg1[i]);
-  if (c.arg2) q = q.replace("%arg2", c.tied ? c.arg2[i] : c.arg2[Math.floor(Math.random() * c.arg2.length)]);
-  return q.replace(/%arg\d/g, "").replace(/\s+/g, " ").trim();
-}
-const accepted = c => (Array.isArray(c.a) ? c.a : [c.a]).map(gNorm);
-const shownAnswer = c => (Array.isArray(c.a) ? c.a.filter(x => x && x !== "-")[0] || "no word needed" : c.a);
-const fmtQ = q => esc(q).replace(/_([^_]+)_/g, "<b>$1</b>").replace(/\.\.\./g, "<span class=\"gap\">____</span>");
+// ---------- Grammar (questions in grammar.js) ----------
+const sameText = s => String(s).toLowerCase().replace(/[\u2019]/g, "'").replace(/\s+/g, " ").trim();
+const isRight = (c, val) => c.a.some(x => sameText(x) === sameText(val));
+const withGap = q => esc(q).replace("___", '<span class="gap">____</span>');
 
 function grammarDeck(id) {
   stopAll(); window.scrollTo(0, 0);
   const deck = GRAMMAR.find(d => d.id === id);
   const cards = pick(deck.cards, Math.min(10, deck.cards.length));
   let idx = 0, correct = 0;
-  const notes = deck.notes ? `<details class="notes"><summary>Grammar notes</summary><div>${deck.notes.replace(/_([^_]+)_/g, "<b>$1</b>")}</div></details>` : "";
+  const notes = deck.notes ? `<details class="notes"><summary>Grammar notes</summary><div>${deck.notes}</div></details>` : "";
   const next = () => {
     if (idx >= cards.length) {
       const pct = Math.round(correct / cards.length * 100);
       saveScore("g-" + id, pct);
-      shell(esc(prettyTopic(deck.topic)), resultBox(pct, `${correct} of ${cards.length} correct.`) +
+      shell(esc(deck.topic), resultBox(pct, `${correct} of ${cards.length} correct.`) +
         `<div class="actions"><button class="btn" onclick="grammarDeck('${id}')">New set</button><a class="btn ghost" href="#/grammar">All topics</a></div>`);
       $(".clock").style.visibility = "hidden";
       return;
     }
-    const c = cards[idx], q = fillCard(c);
+    const c = cards[idx];
     const typed = !c.opts;
-    shell(esc(prettyTopic(deck.topic)), `${notes}
-      <p class="prompt">${fmtQ(q)}</p>
-      ${typed ? `<input class="text" id="ans" placeholder="${id === "irregular_verbs" ? "Type both forms, e.g. went gone" : "Type the missing word"}" autocomplete="off" spellcheck="false">
+    shell(esc(deck.topic), `${notes}
+      <p class="prompt">${withGap(c.q)}</p>
+      ${typed ? `<input class="text" id="ans" placeholder="${id === "irregular-verbs" ? "Type both forms, e.g. went gone" : "Type the missing word"}" autocomplete="off" spellcheck="false">
         <div class="actions"><button class="btn" id="submit">Check</button></div>`
       : `<div class="words">${c.opts.map(o => `<button class="word opt" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
       <div id="out"></div>`);
@@ -1601,16 +1579,16 @@ function grammarDeck(id) {
     let done = false;
     const check = val => {
       if (done) return; done = true;
-      const ok = accepted(c).includes(gNorm(val));
+      const ok = isRight(c, val);
       if (ok) correct++;
       idx++;
       app.querySelectorAll(".opt").forEach(b => {
         b.disabled = true;
-        if (accepted(c).includes(gNorm(b.dataset.v))) b.classList.add("good");
+        if (isRight(c, b.dataset.v)) b.classList.add("good");
         else if (b.dataset.v === val) b.classList.add("bad");
       });
       if (typed) { $("#ans").disabled = true; $("#submit").disabled = true; }
-      $("#out").innerHTML = `<div class="result ${ok ? "good" : "bad"}">${ok ? "Correct!" : `Answer: <b>${esc(shownAnswer(c))}</b>`}</div>
+      $("#out").innerHTML = `<div class="result ${ok ? "good" : "bad"}">${ok ? "Correct!" : `Answer: <b>${esc(c.a[0])}</b>`}</div>
         <div class="actions"><button class="btn" id="next">${idx < cards.length ? "Next" : "See results"}</button></div>`;
       $("#next").onclick = next; $("#next").focus();
     };

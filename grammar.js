@@ -1,5896 +1,778 @@
-// Grammar exercises adapted from "English-exercises" by Areso
-// https://github.com/Areso/English-exercises
-// Licensed under the GNU Affero General Public License v3.0 (see LICENSE).
-// Converted to a single data file for this site. The synonyms deck was left out
-// because the original project lists it as needing fixes.
-const GRAMMAR = [
- {
-  "id": "adjectives",
-  "topic": "Superlative and Comparative Adjectives",
-  "notes": "If one syllable, then +er / +est<br>E.g. old->older, old->oldest.<br>If one syllable and ends with -e, add +r / +st.<br>E.g. nice->nicer, nice->nicest.<br>If one syllable and ends with a vovel and a consonant (g,t,l,p)<br>then double the consonant +er / +est.<br>E.g. fat->fatter, fat->fattest.<br>If ends in a conosonant and -y, change -y to -i and add -er/est<br>E.g. silly->sillier-silliest, happy->happier->happiest<br>Two or more syllables with 'more' and 'the most'<br>E.g. More colorful, the most delightful<br>But you need to be careful with exceptions<br>Good-better-the best, bad-worse-the worst)<br>Also, these words could be used wit +er/est or more/most:<br>common/cruel/gentle/handsome/likely/narrow<br>pleasant/polite/simple/stupid<br>The is not used with superlatives in predicative position,<br>when we compare the same person or thing in different situations.<br>",
-  "cards": [
-   {
-    "q": "My car is ... (big) car than his",
-    "a": "bigger"
-   },
-   {
-    "q": "It is ... (big) building in the town",
-    "a": [
-     "the biggest",
-     "biggest"
-    ]
-   },
-   {
-    "q": "This is ...  (small) I have ever seen",
-    "a": [
-     "the smallest",
-     "smallest"
-    ]
-   },
-   {
-    "q": "She is ... (cruel) than Cruela!",
-    "a": [
-     "more cruel",
-     "crueler"
-    ]
-   },
-   {
-    "q": "He is ... (gentle) than most",
-    "a": [
-     "more gentle",
-     "gentler"
-    ]
-   },
-   {
-    "q": "It was ... (bad) day ever!",
-    "a": [
-     "the worst",
-     "worst"
-    ]
-   },
-   {
-    "q": "He is ... (good) team member",
-    "a": [
-     "the best",
-     "best"
-    ]
-   },
-   {
-    "q": "He is ... (good), whe he works alone",
-    "a": [
-     "best",
-     "the best"
-    ]
-   }
-  ]
- },
- {
-  "id": "articles_p1",
-  "topic": "Basic usage of articles",
-  "notes": "a/an use with a jobs, e.g. he is a doctor, an ambulance driver<br>a/an used with singular, countable nouns. e.g. a potato, an umbrella<br>be careful with _an hour_, _an university_, an user and so on<br>We use the the definite article when a person already knows which thing we are talking about<br>because it was mentioned before or because there's only one of them.<br>When we talk about a particular group of things, we use the.<br>",
-  "cards": [
-   {
-    "q": "I have ... apple",
-    "a": "an",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I have ... apples",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I saw some apples back home. Did you bring ... apples?",
-    "a": "the",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "Do you like ... children?",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "Could you pickup ... children from school?",
-    "a": "the",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "Right not I am not a developer, I am ... user",
-    "a": "a",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "Could you add ... sugar to my cofee ... %arg1",
-    "a": [
-     "",
-     "no article",
-     "-",
-     "some"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I was there for ... hour or two",
-    "a": "an",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I was there for ... hour or two",
-    "a": "an",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   }
-  ]
- },
- {
-  "id": "articles_p2",
-  "topic": "Basic usage of articles (p2)",
-  "notes": "We don't use articles with (move to, or be at) bed, work, home<br>We usually don't the ariticles with school, university, prison and hospital.<br>However, with visiting not as a student/prisoner/patient - the article is needed.<br>",
-  "cards": [
-   {
-    "q": "I am going to ... bed",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I am running to ... work",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I am at ... bed",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I am at ... work",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I start ... work at 9 o'clock",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I finish ... work at 9 o'clock",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "My work? ... work is hard",
-    "a": "the",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I go to ... home",
-    "a": [
-     "",
-     "no article",
-     "-",
-     "some"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "Where am I? I am ... home, dude",
-    "a": [
-     "",
-     "no article",
-     "-",
-     "some"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "You need to get ... home",
-    "a": [
-     "",
-     "no article",
-     "-",
-     "some"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I have ... home",
-    "a": "a",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I have ... home",
-    "a": "a",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "Now we have ... school in our village",
-    "a": "a",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "My son %arg1 ... school this year",
-    "a": [
-     "",
-     "no article",
-     "-",
-     "some"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ],
-    "arg1": [
-     "started",
-     "finished",
-     "went to"
-    ]
-   },
-   {
-    "q": "I visited ... school to talk with my son's teacher",
-    "a": "the",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "My son should be at ... school right now",
-    "a": [
-     "",
-     "no article",
-     "-",
-     "some"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   }
-  ]
- },
- {
-  "id": "articles_p3",
-  "topic": "Articles and countries",
-  "notes": "Usually we don't need articles with countries<br>However, some countries require def. article: the USA(US), the UK, etc<br>Be careful, though: I live in Great Britain<br>Rule of _the_ article: if country has special word, such as Kingdom/Federation/Republic/<br>",
-  "cards": [
-   {
-    "q": "I live in ... Spain",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I am from ... US",
-    "a": [
-     "the"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I live in ... Great Britain",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "Who is the Ruler of ... Kingdom of Spain?",
-    "a": "the",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I am from ... Russia",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I am represent ... Russian Federation",
-    "a": "the",
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "I live in ... Cyprus",
-    "a": [
-     "",
-     "no article",
-     "-"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   },
-   {
-    "q": "... Republic of Cyprus has doubled tourists' visits this year",
-    "a": [
-     "the"
-    ],
-    "opts": [
-     "a",
-     "an",
-     "the",
-     "no article"
-    ]
-   }
-  ]
- },
- {
-  "id": "do_or_make",
-  "topic": "Usage of verbs Do and Make.",
-  "notes": "Use 'make' when you create or produce something<br>Use 'do' for actions: jobs, work, general activities you repeat often<br>",
-  "cards": [
-   {
-    "q": "I ... a %arg1 for you",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ],
-    "arg1": [
-     "cake",
-     "coctail",
-     "present"
-    ]
-   },
-   {
-    "q": "You ... too much noise",
-    "a": "make",
-    "opts": [
-     "make",
-     "do"
-    ]
-   },
-   {
-    "q": "Could you ... %arg1?",
-    "a": "make",
-    "opts": [
-     "make",
-     "do"
-    ],
-    "arg1": [
-     "a comment",
-     "a speech",
-     "a suggestion"
-    ]
-   },
-   {
-    "q": "Could you not ... %arg1?",
-    "a": "make",
-    "opts": [
-     "make",
-     "do"
-    ],
-    "arg1": [
-     "this noise"
-    ]
-   },
-   {
-    "q": "I ... my %arg1",
-    "a": "did",
-    "opts": [
-     "did",
-     "made"
-    ],
-    "arg1": [
-     "homework",
-     "housework",
-     "chores",
-     "job"
-    ]
-   },
-   {
-    "q": "I ... %arg1",
-    "a": "did",
-    "opts": [
-     "did",
-     "made"
-    ],
-    "arg1": [
-     "something",
-     "nothing",
-     "everything"
-    ]
-   },
-   {
-    "q": "I will ... %arg1 for you",
-    "a": "do",
-    "opts": [
-     "do",
-     "make"
-    ],
-    "arg1": [
-     "anything"
-    ]
-   },
-   {
-    "q": "I have already ... plans for the upcoming weekend",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ]
-   },
-   {
-    "q": "I ... a %arg1",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ],
-    "arg1": [
-     "decision",
-     "plan",
-     "choice"
-    ]
-   },
-   {
-    "q": "We ... %arg1",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ],
-    "arg1": [
-     "an arrangement"
-    ]
-   },
-   {
-    "q": "Have you ... the dishes yet?",
-    "a": "done",
-    "opts": [
-     "done",
-     "made"
-    ]
-   },
-   {
-    "q": "I'll ... the lawns, if you ... the kitchen",
-    "a": "do",
-    "opts": [
-     "make",
-     "do"
-    ]
-   },
-   {
-    "q": "This building is ... of concrete",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ]
-   },
-   {
-    "q": "This watchtower is ... from wood",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ]
-   },
-   {
-    "q": "This PC ... in PRC",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ]
-   },
-   {
-    "q": "This present is ... by me",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ]
-   },
-   {
-    "q": "She ... me happy",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ]
-   },
-   {
-    "q": "Onions always ... your eyes water",
-    "a": "make",
-    "opts": [
-     "make",
-     "do"
-    ]
-   },
-   {
-    "q": "You always ... me happy",
-    "a": "make",
-    "opts": [
-     "do",
-     "make"
-    ]
-   },
-   {
-    "q": "It's not his fault. I ... him do it!",
-    "a": "made",
-    "opts": [
-     "made",
-     "did"
-    ]
-   },
-   {
-    "q": "Have you ... your homework?",
-    "a": "done",
-    "opts": [
-     "made",
-     "done"
-    ]
-   },
-   {
-    "q": "I %arg1 ... this job",
-    "a": "do",
-    "opts": [
-     "do",
-     "make"
-    ],
-    "arg1": [
-     "won't",
-     "wouldn't like to"
-    ]
-   },
-   {
-    "q": "Don't just stare -- ... something!",
-    "a": "do",
-    "opts": [
-     "do",
-     "make"
-    ]
-   },
-   {
-    "q": "Is there anything I could ... to help you?",
-    "a": "do",
-    "opts": [
-     "do",
-     "make"
-    ]
-   },
-   {
-    "q": "Can you ... %arg1?",
-    "a": "make",
-    "opts": [
-     "do",
-     "make"
-    ],
-    "arg1": [
-     "a call",
-     "a promise"
-    ]
-   },
-   {
-    "q": "I ... %arg1?",
-    "a": "made",
-    "opts": [
-     "did",
-     "made"
-    ],
-    "arg1": [
-     "dinner",
-     "a cocktail",
-     "a cup of tea"
-    ]
-   },
-   {
-    "q": "Can you ... %arg1?",
-    "a": "do",
-    "opts": [
-     "do",
-     "make"
-    ],
-    "arg1": [
-     "a course",
-     "a crossword",
-     "a dance",
-     "a drawing of this house",
-     "a fart",
-     "a favour",
-     "a favor",
-     "a painting",
-     "a project",
-     "a service",
-     "an assignment",
-     "anything",
-     "business",
-     "chores",
-     "damage to the boss",
-     "harm to yourself",
-     "exercises",
-     "good",
-     "badly",
-     "nothing",
-     "research",
-     "right",
-     "the right thing",
-     "something",
-     "the dishes",
-     "the gardening",
-     "the housework",
-     "the ironing",
-     "the laundry",
-     "the rest",
-     "the shopping",
-     "the wasshing",
-     "well",
-     "wrong",
-     "the wrong thing",
-     "your best",
-     "your homework",
-     "your nails",
-     "your work"
-    ]
-   },
-   {
-    "q": "Can you ... %arg1?",
-    "a": "make",
-    "opts": [
-     "do",
-     "make"
-    ],
-    "arg1": [
-     "a cake",
-     "a bet",
-     "a call",
-     "a change",
-     "a choice",
-     "a comment",
-     "a complaint",
-     "a confession",
-     "a connection",
-     "a cup of tea",
-     "a cup of coffee",
-     "a date",
-     "a decision",
-     "a demand",
-     "a difference",
-     "a discovery",
-     "a face",
-     "a fool of yourself",
-     "a fortune",
-     "a friend",
-     " a fuss",
-     "a joke",
-     "a line",
-     "a list",
-     "a loss",
-     " a mess",
-     " a mistake",
-     "a noise",
-     "a pass at someone (to do or say something that clearly shows one wants to begin a romantic or sexual relationship with (someone))",
-     "a phone call",
-     "a plan",
-     "a point",
-     "a prediction",
-     "a profit",
-     "a promise",
-     "a reservation",
-     "a sandwich",
-     "a scene",
-     "a sound",
-     "a speech",
-     "a statement",
-     "a suggestion",
-     "advances",
-     "alterations",
-     "an appointment",
-     "an announecement",
-     "an attempt",
-     "an effort",
-     "an error",
-     "an escape",
-     "an exception",
-     "an excuse",
-     "an impression",
-     "an observation",
-     "an offer",
-     "amends",
-     "arrangements",
-     "breakfast",
-     "certain",
-     "clear",
-     "dinner",
-     "faces",
-     "famous",
-     "fun of someone",
-     "love",
-     "lunch",
-     "inquiries",
-     "peace",
-     "possible",
-     "progress",
-     "money",
-     "room",
-     "sales",
-     "sense",
-     "someone rich",
-     "someone smile",
-     "sure",
-     "trouble",
-     "war",
-     "your bed",
-     "your mind up",
-     "your way"
-    ]
-   }
-  ]
- },
- {
-  "id": "irregular_verbs",
-  "topic": "Irregular verbs. Write 2nd and 3rd forms of a verb.",
-  "notes": "",
-  "cards": [
-   {
-    "q": "be",
-    "a": [
-     "was been",
-     "were been"
-    ]
-   },
-   {
-    "q": "bear",
-    "a": "bore borne"
-   },
-   {
-    "q": "beat",
-    "a": "beat beaten"
-   },
-   {
-    "q": "become",
-    "a": "became become"
-   },
-   {
-    "q": "begin",
-    "a": "began begun"
-   },
-   {
-    "q": "bend",
-    "a": "bent bent"
-   },
-   {
-    "q": "bet",
-    "a": "bet bet"
-   },
-   {
-    "q": "bind",
-    "a": "bound bound"
-   },
-   {
-    "q": "bite",
-    "a": "bit bitten"
-   },
-   {
-    "q": "bleed",
-    "a": "bled bled"
-   },
-   {
-    "q": "blow",
-    "a": "blew blown"
-   },
-   {
-    "q": "break",
-    "a": "broke broken"
-   },
-   {
-    "q": "bring",
-    "a": "brought brought"
-   },
-   {
-    "q": "build",
-    "a": "built built"
-   },
-   {
-    "q": "burn",
-    "a": [
-     "burnt burnt",
-     "burned burned"
-    ]
-   },
-   {
-    "q": "burst",
-    "a": "burst burst"
-   },
-   {
-    "q": "buy",
-    "a": "bought bought"
-   },
-   {
-    "q": "cast",
-    "a": "cast cast"
-   },
-   {
-    "q": "catch",
-    "a": "caught caught"
-   },
-   {
-    "q": "choose",
-    "a": "chose chosen"
-   },
-   {
-    "q": "come",
-    "a": "came come"
-   },
-   {
-    "q": "cost",
-    "a": "cost cost"
-   },
-   {
-    "q": "cut",
-    "a": "cut cut"
-   },
-   {
-    "q": "deal",
-    "a": "dealt dealt"
-   },
-   {
-    "q": "dig",
-    "a": "dug dug"
-   },
-   {
-    "q": "do",
-    "a": "did done"
-   },
-   {
-    "q": "draw",
-    "a": "drew drawn"
-   },
-   {
-    "q": "dream",
-    "a": [
-     "dreamt dreamt",
-     "dream dream"
-    ]
-   },
-   {
-    "q": "drink",
-    "a": "drank drunk"
-   },
-   {
-    "q": "drive",
-    "a": "drove driven"
-   },
-   {
-    "q": "eat",
-    "a": "ate eaten"
-   },
-   {
-    "q": "fall",
-    "a": "fell fallen"
-   },
-   {
-    "q": "feed",
-    "a": "fed fed"
-   },
-   {
-    "q": "feel",
-    "a": "felt felt"
-   },
-   {
-    "q": "fight",
-    "a": "fought fought"
-   },
-   {
-    "q": "find",
-    "a": "found found"
-   },
-   {
-    "q": "fly",
-    "a": "flew flown"
-   },
-   {
-    "q": "forbid",
-    "a": "forbade forbidden"
-   },
-   {
-    "q": "forget",
-    "a": "forgot forgotten"
-   },
-   {
-    "q": "forgive",
-    "a": "forgave forgiven"
-   },
-   {
-    "q": "get",
-    "a": "got got"
-   },
-   {
-    "q": "give",
-    "a": "gave given"
-   },
-   {
-    "q": "go",
-    "a": "went gone"
-   },
-   {
-    "q": "grow",
-    "a": "grew grown"
-   },
-   {
-    "q": "hang",
-    "a": "hung hung"
-   },
-   {
-    "q": "have",
-    "a": "had had"
-   },
-   {
-    "q": "hear",
-    "a": "heard heard"
-   },
-   {
-    "q": "hide",
-    "a": "hid hidden"
-   },
-   {
-    "q": "hit",
-    "a": "hit hit"
-   },
-   {
-    "q": "hold",
-    "a": "held held"
-   },
-   {
-    "q": "hurt",
-    "a": "hurt hurt"
-   },
-   {
-    "q": "keep",
-    "a": "kept kept"
-   },
-   {
-    "q": "know",
-    "a": "knew known"
-   },
-   {
-    "q": "lay (put something on something)",
-    "a": "laid laid"
-   },
-   {
-    "q": "lead",
-    "a": "led led"
-   },
-   {
-    "q": "learn",
-    "a": [
-     "learnt learnt",
-     "learned learned"
-    ]
-   },
-   {
-    "q": "leave",
-    "a": "left left"
-   },
-   {
-    "q": "lend",
-    "a": "lent lent"
-   },
-   {
-    "q": "let",
-    "a": "let let"
-   },
-   {
-    "q": "lie (on a bed)",
-    "a": "lay lain"
-   },
-   {
-    "q": "lose",
-    "a": "lost lost"
-   },
-   {
-    "q": "make",
-    "a": "made made"
-   },
-   {
-    "q": "mean",
-    "a": "meant meant"
-   },
-   {
-    "q": "meet",
-    "a": "met met"
-   },
-   {
-    "q": "mislead",
-    "a": "misled misled"
-   },
-   {
-    "q": "overcome",
-    "a": "overcame overcome"
-   },
-   {
-    "q": "overhear",
-    "a": "overheard overheard"
-   },
-   {
-    "q": "oversleep",
-    "a": "overslept overslept"
-   },
-   {
-    "q": "pay",
-    "a": "paid paid"
-   },
-   {
-    "q": "put",
-    "a": "put put"
-   },
-   {
-    "q": "read",
-    "a": "read read"
-   },
-   {
-    "q": "rid",
-    "a": "rid rid"
-   },
-   {
-    "q": "ride",
-    "a": "rode ridden"
-   },
-   {
-    "q": "ring",
-    "a": "rang rung"
-   },
-   {
-    "q": "rise",
-    "a": "rose risen"
-   },
-   {
-    "q": "run",
-    "a": "ran run"
-   },
-   {
-    "q": "say",
-    "a": "said said"
-   },
-   {
-    "q": "see",
-    "a": "saw seen"
-   },
-   {
-    "q": "seek",
-    "a": "sought sought"
-   },
-   {
-    "q": "sell",
-    "a": "sold sold"
-   },
-   {
-    "q": "send",
-    "a": "sent sent"
-   },
-   {
-    "q": "set",
-    "a": "set set"
-   },
-   {
-    "q": "shake",
-    "a": "shook shaken"
-   },
-   {
-    "q": "shine",
-    "a": "shone shone"
-   },
-   {
-    "q": "shoot",
-    "a": "shot shot"
-   },
-   {
-    "q": "show",
-    "a": "showed shown"
-   },
-   {
-    "q": "shut",
-    "a": "shut shut"
-   },
-   {
-    "q": "sing",
-    "a": "sang sung"
-   },
-   {
-    "q": "sink",
-    "a": "sank sunk"
-   },
-   {
-    "q": "sit",
-    "a": "sat sat"
-   },
-   {
-    "q": "sleep",
-    "a": "slept slept"
-   },
-   {
-    "q": "slide",
-    "a": "slid slid"
-   },
-   {
-    "q": "smell",
-    "a": "smelt smelt"
-   },
-   {
-    "q": "speak",
-    "a": "spoke spoken"
-   },
-   {
-    "q": "spell",
-    "a": "spelt spelt"
-   },
-   {
-    "q": "spend",
-    "a": "spent spent"
-   },
-   {
-    "q": "spin",
-    "a": "spun spun"
-   },
-   {
-    "q": "split",
-    "a": "split split"
-   },
-   {
-    "q": "spread",
-    "a": "spread spread"
-   },
-   {
-    "q": "stand",
-    "a": "stood stood"
-   },
-   {
-    "q": "steal",
-    "a": "stole stolen"
-   },
-   {
-    "q": "stick",
-    "a": "stuck stuck"
-   },
-   {
-    "q": "sting",
-    "a": "stung stung"
-   },
-   {
-    "q": "strike",
-    "a": "struck struck"
-   },
-   {
-    "q": "swear",
-    "a": "swore sworn"
-   },
-   {
-    "q": "sweep",
-    "a": "swept swept"
-   },
-   {
-    "q": "swim",
-    "a": "swam swum"
-   },
-   {
-    "q": "swing",
-    "a": "swung swung"
-   },
-   {
-    "q": "take",
-    "a": "took taken"
-   },
-   {
-    "q": "teach",
-    "a": "taught taught"
-   },
-   {
-    "q": "tear",
-    "a": "tore torn"
-   },
-   {
-    "q": "tell",
-    "a": "told told"
-   },
-   {
-    "q": "think",
-    "a": "thought thought"
-   },
-   {
-    "q": "throw",
-    "a": "threw thrown"
-   },
-   {
-    "q": "understand",
-    "a": "understood understood"
-   },
-   {
-    "q": "undertake",
-    "a": "undertook undertaken"
-   },
-   {
-    "q": "wake",
-    "a": "woke woken"
-   },
-   {
-    "q": "wear",
-    "a": "wore worn"
-   },
-   {
-    "q": "win",
-    "a": "won won"
-   },
-   {
-    "q": "wind",
-    "a": "wound wound"
-   },
-   {
-    "q": "withdraw",
-    "a": "withdrew withdrawn"
-   },
-   {
-    "q": "write",
-    "a": "wrote written"
-   }
-  ]
- },
- {
-  "id": "negative_prefixes",
-  "topic": "Usage of negative prefixes.",
-  "notes": "Use in-, im-, il-, ir- with Latin-derived roots, e.g. 'intolerant'<br>Use il- before l, im before b,m,p, -ir before r<br>Use un- with word of Latin origin with -ed ending, e.g. 'unfounded'<br>Use non. Use as you like, no hyphen needed<br>De- is affixed to denote reversal of an action.<br>Dis- could be used as de-, or as un- affixes<br>A-, ab- used with adjectives ending in -al<br>Anti- means against<br>Mis- used with Old English and some French words, means bad, wrong(ly)<br>",
-  "cards": [
-   {
-    "q": "It is ... (not possible) to do that",
-    "a": "impossible"
-   },
-   {
-    "q": "Your homework is ... (not adequate) - you'll have to do it again",
-    "a": "inadeqaute"
-   },
-   {
-    "q": "It was ... (not responsible) to leave younger brother alone",
-    "a": "irresposible"
-   },
-   {
-    "q": "It was totally ... (not believable)",
-    "a": "unbelievable"
-   },
-   {
-    "q": "It is ... (not immigrant) visa. You can't apply for the resident card",
-    "a": "nonimmigrant"
-   },
-   {
-    "q": "We need to ... (undo hydrate) it before starts rottening",
-    "a": "dehydrate"
-   },
-   {
-    "q": "... (stop regulating) it and you will see this sector blooming",
-    "a": "deregulate"
-   },
-   {
-    "q": "You need to ...(undo toxicating) in order to feel better",
-    "a": [
-     "detoxify",
-     "detox"
-    ]
-   },
-   {
-    "q": "You need to ... (revert assemble) it first",
-    "a": "disassemble"
-   },
-   {
-    "q": "This is 100% ... (not normal)",
-    "a": "abnormal"
-   },
-   {
-    "q": "This ... (working against graviation) engine still works fine. But you need to tune it",
-    "a": [
-     "antigraviation",
-     "antrigrav"
-    ]
-   },
-   {
-    "q": "Why you rebooted the server? I was ... (have wrong guide) about the plan",
-    "a": "misguided"
-   },
-   {
-    "q": "I made wrong decision, because I was ... (informed wrongly)",
-    "a": "misinformed"
-   },
-   {
-    "q": "You need to ... (undo activating) the countdown timer now!",
-    "a": "deactivate"
-   },
-   {
-    "q": "You need to ... (code) the message before reading",
-    "a": "decode"
-   },
-   {
-    "q": "You need to ... (undo composing) the task to smaller tasks",
-    "a": "decompose"
-   },
-   {
-    "q": "You need to ... (undo construcsion) this thing to the ground",
-    "a": "deconstruct"
-   },
-   {
-    "q": "Antibiotics wiil help you to ... (undo constaminate)",
-    "a": "decontaminate"
-   },
-   {
-    "q": "You need to ... (undo inflate) this balloon",
-    "a": "deflate"
-   },
-   {
-    "q": "You need to ... (v. flect) all these attacks",
-    "a": "deflect"
-   },
-   {
-    "q": "You need to ... (undo form) this ugly mask",
-    "a": "deform"
-   },
-   {
-    "q": "You need to ... (undo mythologize) this weapon",
-    "a": "demythologize"
-   },
-   {
-    "q": "This train ... (rails off) yesterday",
-    "a": "derailed"
-   },
-   {
-    "q": "She ... (v. track) from her achievement",
-    "a": [
-     "detracts",
-     "detrackted"
-    ]
-   },
-   {
-    "q": "She ... (not agrees) on that with him",
-    "a": "disagrees"
-   },
-   {
-    "q": "We agree to ... (not agree) on that",
-    "a": "disagree"
-   },
-   {
-    "q": "Military plot ...(affected) group with the current government",
-    "a": "disaffected"
-   },
-   {
-    "q": "... (void of belief) will collapse this society one day",
-    "a": "disbelief"
-   },
-   {
-    "q": "... (void of honor) you braught shall be paid off with your blood!",
-    "a": "dishonor"
-   },
-   {
-    "q": "... (negative verb of infect) your wound ASAP",
-    "a": "disinfect"
-   },
-   {
-    "q": "... (non infection) is in order!",
-    "a": "disinfection"
-   },
-   {
-    "q": "You should ... (verb of inherit) your son because of his dishonor",
-    "a": "disinherit"
-   },
-   {
-    "q": "... (non loyalty) to your liege is punished by death",
-    "a": "disloyalty"
-   },
-   {
-    "q": "Being ... (non loyal) to your superior is somewhat common nowadays",
-    "a": "disloyal"
-   },
-   {
-    "q": "... (non please) him once and he will hate you forever",
-    "a": "displease"
-   },
-   {
-    "q": "... (non trust) is very common nowadays",
-    "a": "distrust"
-   },
-   {
-    "q": "It is ... (non illegal) to be here without proper docs.",
-    "a": "illegal"
-   },
-   {
-    "q": "... (non conduct) is a first step toward imprisonment",
-    "a": "misconduct"
-   }
-  ]
- },
- {
-  "id": "phrasal_verbs",
-  "topic": "Phrasal verbs",
-  "notes": "",
-  "cards": [
-   {
-    "q": "We going ... to a restaurant tonight",
-    "a": "out"
-   },
-   {
-    "q": "We are moving ... to this new apartment, finally",
-    "a": "in"
-   },
-   {
-    "q": "Look ...! (Be careful//watch for smth)",
-    "a": "out"
-   },
-   {
-    "q": "I usually get ... at 7 am in the morning",
-    "a": "up"
-   },
-   {
-    "q": "Could you wake me ... at 6 am? I have an important meeting",
-    "a": "up"
-   },
-   {
-    "q": "This work is not good enough, you need to do it ...",
-    "a": "over"
-   },
-   {
-    "q": "I need to log ... and check my email",
-    "a": "in"
-   },
-   {
-    "q": "Don't forget to log ... after finishing your work",
-    "a": "out"
-   },
-   {
-    "q": "The thieves tried to break ... the house last night",
-    "a": "into"
-   },
-   {
-    "q": "I came ... an old friend in the supermarket yesterday",
-    "a": "across"
-   },
-   {
-    "q": "I'm busy now, can I call you ... later?",
-    "a": "back"
-   },
-   {
-    "q": "We need to check ... at the hotel before 3 pm",
-    "a": "in"
-   },
-   {
-    "q": "Please write ... this important information",
-    "a": "down"
-   },
-   {
-    "q": "I'm looking ... my keys, have you seen them?",
-    "a": "for"
-   },
-   {
-    "q": "She gets ... well with her colleagues",
-    "a": "on"
-   },
-   {
-    "q": "Please get ... the bus carefully",
-    "a": "on"
-   },
-   {
-    "q": "When will you come ... from your trip?",
-    "a": "back"
-   },
-   {
-    "q": "It's cold outside, put ... your warm coat",
-    "a": "on"
-   },
-   {
-    "q": "You need to take ... your shoes before entering",
-    "a": "off"
-   },
-   {
-    "q": "Please come ... and have a seat",
-    "a": "in"
-   },
-   {
-    "q": "Prices are going ... because of inflation",
-    "a": "up"
-   },
-   {
-    "q": "Children grow ... so fast these days",
-    "a": "up"
-   },
-   {
-    "q": "Can you turn ... the lights? It's too dark",
-    "a": "on"
-   },
-   {
-    "q": "Please turn ... the music, it's too loud",
-    "a": "down"
-   },
-   {
-    "q": "Can you speak ...? I can't hear you",
-    "a": "up"
-   },
-   {
-    "q": "Sorry, John is ... at the moment",
-    "a": "out"
-   },
-   {
-    "q": "We need to do ... the old house",
-    "a": "up"
-   },
-   {
-    "q": "They decided to call ... the meeting due to bad weather",
-    "a": "off"
-   },
-   {
-    "q": "We have to put ... the meeting until next week",
-    "a": "off"
-   },
-   {
-    "q": "Hurry ... or we'll be late!",
-    "a": "up"
-   },
-   {
-    "q": "The child tried to run ... from home",
-    "a": "away"
-   },
-   {
-    "q": "I decided to give ... smoking last year",
-    "a": "up"
-   },
-   {
-    "q": "I'm really looking forward ... seeing you again",
-    "a": "to"
-   },
-   {
-    "q": "Please look ... this document carefully",
-    "a": "at"
-   },
-   {
-    "q": "The police will look ... this matter",
-    "a": "into"
-   },
-   {
-    "q": "Can you help me wash ... after dinner?",
-    "a": "up"
-   },
-   {
-    "q": "Please go ... with your story, it's interesting",
-    "a": "on"
-   },
-   {
-    "q": "We need to carry ... more research on this topic",
-    "a": "out"
-   },
-   {
-    "q": "The car began to speed ... when we reached the highway",
-    "a": "up"
-   },
-   {
-    "q": "Please slow ... in this area, there are children playing",
-    "a": "down"
-   },
-   {
-    "q": "Can you look ... the cat? I'll be back tomorrow",
-    "a": "after"
-   },
-   {
-    "q": "She takes ... her mother in appearance",
-    "a": "after"
-   },
-   {
-    "q": "Don't look ..., focus on the future",
-    "a": "back"
-   },
-   {
-    "q": "I need to look ... this report before the meeting",
-    "a": "through"
-   },
-   {
-    "q": "How did you get ... such trouble?",
-    "a": "into"
-   },
-   {
-    "q": "You need to focus ... your studies",
-    "a": "on"
-   },
-   {
-    "q": "I'm saving ... for a new car",
-    "a": "up"
-   },
-   {
-    "q": "My car broke ... on the way to work",
-    "a": "down"
-   },
-   {
-    "q": "They decided to break ... after three years together",
-    "a": "up"
-   },
-   {
-    "q": "We're running ... of milk, can you buy some?",
-    "a": "out"
-   },
-   {
-    "q": "Please stand ... when the teacher enters",
-    "a": "up"
-   },
-   {
-    "q": "You can sit ... and relax here",
-    "a": "down"
-   },
-   {
-    "q": "I'm fed up ... your constant complaints",
-    "a": "with"
-   },
-   {
-    "q": "You should lie ... and rest for a while",
-    "a": "down"
-   },
-   {
-    "q": "If you don't know the word, look it ... in the dictionary",
-    "a": "up"
-   },
-   {
-    "q": "Many people look up ... their parents",
-    "a": "to"
-   },
-   {
-    "q": "She looks down ... people who are less educated",
-    "a": "on"
-   },
-   {
-    "q": "The product didn't live up ... our expectations",
-    "a": "to"
-   },
-   {
-    "q": "Can you help me ... with this project?",
-    "a": "out"
-   },
-   {
-    "q": "You need to dress ... for the formal event",
-    "a": "up"
-   },
-   {
-    "q": "What are you trying to get ...?",
-    "a": "at"
-   },
-   {
-    "q": "I bumped ... an old friend in the city center",
-    "a": "into"
-   },
-   {
-    "q": "We plan to set ... early in the morning",
-    "a": "off"
-   },
-   {
-    "q": "I'd like to point ... several important issues",
-    "a": "out"
-   },
-   {
-    "q": "I can't figure ... how this machine works",
-    "a": "out"
-   },
-   {
-    "q": "Children often make ... stories about monsters",
-    "a": "up"
-   },
-   {
-    "q": "I've made ... my mind to learn Spanish this year",
-    "a": "up"
-   },
-   {
-    "q": "Let's meet ... for coffee next week",
-    "a": "up"
-   },
-   {
-    "q": "To sum ..., we need to work harder",
-    "a": "up"
-   },
-   {
-    "q": "I need to catch up ... the latest news",
-    "a": "with"
-   },
-   {
-    "q": "Come ...! We're going to be late",
-    "a": "on"
-   },
-   {
-    "q": "They often fall ... about small things",
-    "a": "out"
-   },
-   {
-    "q": "He always tries to show ... with his knowledge",
-    "a": "off"
-   },
-   {
-    "q": "Why didn't you show ... at the party?",
-    "a": "up"
-   },
-   {
-    "q": "I know I can count ... you for help",
-    "a": "on"
-   },
-   {
-    "q": "Don't let them take you ...",
-    "a": "in"
-   },
-   {
-    "q": "I'll see you ... at the airport",
-    "a": "off"
-   },
-   {
-    "q": "The flowers give ... a pleasant fragrance",
-    "a": "off"
-   },
-   {
-    "q": "He passed ... from exhaustion",
-    "a": "out"
-   },
-   {
-    "q": "Hold ... a minute, I'll check",
-    "a": "on"
-   },
-   {
-    "q": "We managed to get ... the whole museum in one day",
-    "a": "round"
-   },
-   {
-    "q": "It's hard to get ... complex ideas to beginners",
-    "a": "across"
-   },
-   {
-    "q": "We ended up ... having dinner together",
-    "a": "with"
-   },
-   {
-    "q": "The car almost ran ... a dog",
-    "a": "over"
-   },
-   {
-    "q": "The teacher read ... the instructions to the class",
-    "a": "out"
-   },
-   {
-    "q": "I'll drop in ... you on my way home",
-    "a": "on"
-   },
-   {
-    "q": "This theory is based ... extensive research",
-    "a": "on"
-   },
-   {
-    "q": "Can you print ... this document for me?",
-    "a": "out"
-   },
-   {
-    "q": "Don't mix ... the dates, they're important",
-    "a": "up"
-   },
-   {
-    "q": "I think I'll stay ... tonight and watch a movie",
-    "a": "in"
-   },
-   {
-    "q": "Let's eat ... tonight, I don't want to cook",
-    "a": "out"
-   },
-   {
-    "q": "They often stay ... late on weekends",
-    "a": "up"
-   },
-   {
-    "q": "Can you pick me ... from the station?",
-    "a": "up"
-   },
-   {
-    "q": "We need to sort ... this problem quickly",
-    "a": "out"
-   },
-   {
-    "q": "Breathe ... deeply and relax",
-    "a": "in"
-   },
-   {
-    "q": "Don't forget to back ... your files regularly",
-    "a": "up"
-   },
-   {
-    "q": "I work ... three times a week at the gym",
-    "a": "out"
-   },
-   {
-    "q": "You should try ... the new software before buying",
-    "a": "out"
-   },
-   {
-    "q": "I finally got ... to the manager after many attempts",
-    "a": "through"
-   },
-   {
-    "q": "They decided to set ... their own business",
-    "a": "up"
-   },
-   {
-    "q": "We might come up ... some difficulties",
-    "a": "against"
-   },
-   {
-    "q": "The publisher will come ... the book next month",
-    "a": "out"
-   },
-   {
-    "q": "The milk has gone ..., don't drink it",
-    "a": "off"
-   },
-   {
-    "q": "The company had to close ... due to financial problems",
-    "a": "down"
-   },
-   {
-    "q": "He nodded ... during the boring lecture",
-    "a": "off"
-   },
-   {
-    "q": "Let's put ... this poster in the living room",
-    "a": "up"
-   },
-   {
-    "q": "I can't put up ... his bad behavior anymore",
-    "a": "with"
-   },
-   {
-    "q": "We're moving ... to our new apartment next week",
-    "a": "in"
-   },
-   {
-    "q": "Look ...! There's a car coming!",
-    "a": "out"
-   },
-   {
-    "q": "I need to find ... when the store opens",
-    "a": "out"
-   },
-   {
-    "q": "The concert tickets sold ... in one hour",
-    "a": "out"
-   },
-   {
-    "q": "I need to think ... this proposal carefully",
-    "a": "over"
-   },
-   {
-    "q": "Cheer ...! Things will get better",
-    "a": "up"
-   },
-   {
-    "q": "I've used ... all the paper for printing",
-    "a": "up"
-   },
-   {
-    "q": "Please fill ... your personal details here",
-    "a": "in"
-   },
-   {
-    "q": "We need to do something ... this situation",
-    "a": "about"
-   },
-   {
-    "q": "The big company wants to take ... our small business",
-    "a": "over"
-   },
-   {
-    "q": "Don't hold ... your emotions",
-    "a": "back"
-   },
-   {
-    "q": "Let's put ... some money for our vacation",
-    "a": "aside"
-   },
-   {
-    "q": "Quick, put ... the fire!",
-    "a": "out"
-   },
-   {
-    "q": "Cross ... the wrong answer and write the correct one",
-    "a": "out"
-   },
-   {
-    "q": "He decided to drop out ... college and start working",
-    "a": "of"
-   },
-   {
-    "q": "You need to face up ... your responsibilities",
-    "a": "to"
-   },
-   {
-    "q": "All our efforts finally paid ...",
-    "a": "off"
-   },
-   {
-    "q": "Water consists ... hydrogen and oxygen",
-    "a": "of"
-   },
-   {
-    "q": "The teacher gave ... the exam papers",
-    "a": "out"
-   },
-   {
-    "q": "Calm ...! Everything will be fine",
-    "a": "down"
-   },
-   {
-    "q": "We have to deal ... this problem immediately",
-    "a": "with"
-   },
-   {
-    "q": "It took me weeks to get ... the flu",
-    "a": "over"
-   },
-   {
-    "q": "This song brings ... childhood memories",
-    "a": "back"
-   },
-   {
-    "q": "I need to brush up ... my French before the trip",
-    "a": "on"
-   },
-   {
-    "q": "Don't leave ... any important details",
-    "a": "out"
-   },
-   {
-    "q": "We've gone ... a lot of difficulties recently",
-    "a": "through"
-   },
-   {
-    "q": "They decided to settle ... and buy a house",
-    "a": "down"
-   },
-   {
-    "q": "Can I try ... this dress before buying it?",
-    "a": "on"
-   },
-   {
-    "q": "The old book fell ... in my hands",
-    "a": "apart"
-   },
-   {
-    "q": "I need to cut down ... smoking",
-    "a": "on"
-   },
-   {
-    "q": "It turned ... that he was right all along",
-    "a": "out"
-   },
-   {
-    "q": "I was taken aback ... the news",
-    "a": "by"
-   },
-   {
-    "q": "Let's get down ... business",
-    "a": "to"
-   },
-   {
-    "q": "The old building burned ... in the fire",
-    "a": "down"
-   },
-   {
-    "q": "I'm shopping around ... a new laptop",
-    "a": "for"
-   },
-   {
-    "q": "The product doesn't measure up ... our standards",
-    "a": "to"
-   },
-   {
-    "q": "It's up ... you to decide",
-    "a": "to"
-   },
-   {
-    "q": "Can you wrap ... this gift for me?",
-    "a": "up"
-   },
-   {
-    "q": "I stick ... my original plan",
-    "a": "to"
-   },
-   {
-    "q": "His grandfather passed ... last year",
-    "a": "away"
-   },
-   {
-    "q": "Don't hang ... on me, I need to tell you something important",
-    "a": "up"
-   },
-   {
-    "q": "The soldiers had to blow ... the bridge",
-    "a": "up"
-   },
-   {
-    "q": "I need to get rid ... these old clothes",
-    "a": "of"
-   },
-   {
-    "q": "Be careful, they might rip you ... in that market",
-    "a": "off"
-   },
-   {
-    "q": "Please keep ... the grass",
-    "a": "off"
-   },
-   {
-    "q": "Sorry I'm late, I was held ... in traffic",
-    "a": "up"
-   },
-   {
-    "q": "The medicine made me throw ...",
-    "a": "up"
-   },
-   {
-    "q": "My computer is acting ... again",
-    "a": "up"
-   },
-   {
-    "q": "The government had to bail ... the bank",
-    "a": "out"
-   },
-   {
-    "q": "Don't answer ... to your parents",
-    "a": "back"
-   },
-   {
-    "q": "I need to take ... some money from the ATM",
-    "a": "out"
-   },
-   {
-    "q": "The war broke ... in 1939",
-    "a": "out"
-   },
-   {
-    "q": "Her talent stood ... among other candidates",
-    "a": "out"
-   },
-   {
-    "q": "The government will clamp down ... illegal activities",
-    "a": "on"
-   },
-   {
-    "q": "We need to take ... two new employees",
-    "a": "on"
-   },
-   {
-    "q": "He wants to ask her ... for dinner",
-    "a": "out"
-   },
-   {
-    "q": "He got away ... cheating on the exam",
-    "a": "with"
-   },
-   {
-    "q": "She burst ... laughing when she saw the costume",
-    "a": "out"
-   },
-   {
-    "q": "The noise gradually died ...",
-    "a": "down"
-   },
-   {
-    "q": "He tore ... the letter in anger",
-    "a": "up"
-   },
-   {
-    "q": "He finally owned up ... breaking the window",
-    "a": "to"
-   }
-  ]
- },
- {
-  "id": "prepositions_by",
-  "topic": "Usage of 'by' preposition.",
-  "notes": "We use 'by' to answer 'how' it happened<br>With a few exceptions: 'pay in cash',<br>'done on purpose', 'on foot'.<br>By a margin, i.e. 'by 100 meters', 'by $100 increase'.<br>Means of transportation (e.g. I came by taxi)",
-  "cards": [
-   {
-    "q": "I sent %arg2 mail ... %arg1",
-    "a": "by",
-    "opts": [
-     "by",
-     "at",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "post",
-     "courier",
-     "DHL Express",
-     "FedEx"
-    ],
-    "arg2": [
-     "",
-     "the"
-    ]
-   },
-   {
-    "q": "I did that ... %arg1",
-    "a": "by",
-    "opts": [
-     "by",
-     "at",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "hand"
-    ]
-   },
-   {
-    "q": "Do you accept payments ... %arg1?",
-    "a": "by",
-    "opts": [
-     "by",
-     "at",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "cheque",
-     "credit card"
-    ]
-   },
-   {
-    "q": "Could you pay ... %arg1?",
-    "a": "in",
-    "opts": [
-     "by",
-     "at",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "cash"
-    ]
-   },
-   {
-    "q": "I did that ... %arg1",
-    "a": "by",
-    "opts": [
-     "by",
-     "at",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "mistake",
-     "accident",
-     "chance"
-    ]
-   },
-   {
-    "q": "I did that ... %arg1",
-    "a": "by",
-    "opts": [
-     "by",
-     "on",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "mistake",
-     "accident",
-     "chance"
-    ]
-   },
-   {
-    "q": "I did that ... purpose",
-    "a": "on",
-    "opts": [
-     "by",
-     "on",
-     "in",
-     "with"
-    ]
-   },
-   {
-    "q": "I came here ... %arg1",
-    "a": "by",
-    "opts": [
-     "by",
-     "on",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "car",
-     "train",
-     "plane",
-     "boat",
-     "ship",
-     "ferrow",
-     "bus",
-     "bicycle",
-     "road",
-     "rail",
-     "air",
-     "sea",
-     "underground"
-    ]
-   },
-   {
-    "q": "I came here ... %arg1",
-    "a": "by",
-    "opts": [
-     "by",
-     "on",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "a taxi",
-     "car"
-    ]
-   },
-   {
-    "q": "I came here ... the 6.45 %arg1",
-    "a": "on",
-    "opts": [
-     "by",
-     "on",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "train",
-     "bus"
-    ]
-   },
-   {
-    "q": "Have you ever been bitten ... %arg1?",
-    "a": "by",
-    "opts": [
-     "by",
-     "on",
-     "in",
-     "with"
-    ],
-    "arg1": [
-     "a dog",
-     "a horse"
-    ]
-   },
-   {
-    "q": "The football game was watched ... millions of people",
-    "a": "by",
-    "opts": [
-     "by",
-     "on",
-     "in",
-     "with"
-    ]
-   },
-   {
-    "q": "I cracked it ... a hammer",
-    "a": "with",
-    "opts": [
-     "by",
-     "on",
-     "in",
-     "with"
-    ]
-   },
-   {
-    "q": "Last book I read was ... Agatha Christie",
-    "a": "by",
-    "opts": [
-     "by",
-     "of",
-     "from"
-    ]
-   },
-   {
-    "q": "Last play I visited was ... Anton Checkhov",
-    "a": "by",
-    "opts": [
-     "by",
-     "of",
-     "from"
-    ]
-   },
-   {
-    "q": "Your place is ... my side",
-    "a": "by",
-    "opts": [
-     "by",
-     "at"
-    ]
-   },
-   {
-    "q": "The light switch is ... the fridge",
-    "a": "by",
-    "opts": [
-     "by",
-     "at"
-    ]
-   },
-   {
-    "q": "He won in the race ... %arg1",
-    "a": "by",
-    "opts": [
-     "by",
-     "with"
-    ],
-    "arg1": [
-     "five metres",
-     "0.2 second"
-    ]
-   },
-   {
-    "q": "Over the year, I increased my salary ... %arg1",
-    "a": "by",
-    "opts": [
-     "by",
-     "with",
-     "on"
-    ],
-    "arg1": [
-     "$300",
-     "20 per cent"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_in_on_time_at_in_the_end",
-  "topic": "In/on time, at/in the end/beginning.",
-  "notes": "",
-  "cards": [
-   {
-    "q": "The 11:30 %arg1 left ... time",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "bus",
-     "train",
-     "flight"
-    ]
-   },
-   {
-    "q": "Let's meet at 21:30. Ok, please be ... time",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ]
-   },
-   {
-    "q": "We %arg1 ... time",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "started",
-     "finished"
-    ]
-   },
-   {
-    "q": "Will you be home ... time for %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "dinner",
-     "Christmas Eve"
-    ]
-   },
-   {
-    "q": "I sent her a present. I hope it arrives ... time",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ]
-   },
-   {
-    "q": "I want to get home ... time to %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "watch the footbal"
-    ]
-   },
-   {
-    "q": "We got here just ... time %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "to catch the train",
-     "to catch the bus"
-    ]
-   },
-   {
-    "q": "I'm going away ... the end of %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "my contract",
-     "May",
-     "Summer"
-    ]
-   },
-   {
-    "q": "... the end of performance, there was %arg1 applause",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "long",
-     "great",
-     "loud"
-    ]
-   },
-   {
-    "q": "Contesters shook hands ... the end of the match",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ]
-   },
-   {
-    "q": "He came here ... the beginning of %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "January",
-     "Febrary",
-     "March",
-     "April",
-     "May",
-     "June",
-     "July",
-     "August",
-     "September",
-     "October",
-     "November",
-     "December",
-     "winter",
-     "spring",
-     "summer",
-     "autumn",
-     "fall"
-    ]
-   },
-   {
-    "q": "... the end we %arg1 it",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "sold",
-     "bought",
-     "made"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_of_place",
-  "topic": "Prepositions of place.",
-  "notes": "",
-  "cards": [
-   {
-    "q": "She is ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "school",
-     "university",
-     "college",
-     "a church",
-     "work",
-     "home"
-    ]
-   },
-   {
-    "q": "She is ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "prison",
-     "bed"
-    ]
-   },
-   {
-    "q": "She is ... %arg1",
-    "a": [
-     "at",
-     "in"
-    ],
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the hospital"
-    ]
-   },
-   {
-    "q": "I was %arg1 ... a church",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "confessed",
-     "married",
-     "working"
-    ]
-   },
-   {
-    "q": "... a church I saw a beautiful mosaic, early 15th century",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ]
-   },
-   {
-    "q": "We should wait ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the corner",
-     "the bus stop",
-     "the door",
-     "the entrance",
-     "the crossroads"
-    ]
-   },
-   {
-    "q": "He stopped ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the top of the page",
-     "the end of the page"
-    ]
-   },
-   {
-    "q": "He sat ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the front desk",
-     "the rear desk"
-    ]
-   },
-   {
-    "q": "She was reading ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the garden",
-     "the house"
-    ]
-   },
-   {
-    "q": "The statue of Petr the Great is located ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Moscow",
-     "Saint-Petersburg",
-     "Nizhnii Novgorod"
-    ]
-   },
-   {
-    "q": "French language is official ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "France",
-     "Tunisia",
-     "Mali"
-    ]
-   },
-   {
-    "q": "There is something ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "my pocket"
-    ]
-   },
-   {
-    "q": "The money was ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "my wallet",
-     "my pocket"
-    ]
-   },
-   {
-    "q": "I lost my keys ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "a building",
-     "my car"
-    ]
-   },
-   {
-    "q": "There is a painting ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the wall",
-     "the door",
-     "the ceiling"
-    ]
-   },
-   {
-    "q": "There is a picture ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the cover",
-     "the carpet",
-     "a page"
-    ]
-   },
-   {
-    "q": "There is a puddle ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the floor"
-    ]
-   },
-   {
-    "q": "He is ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the top",
-     "the bottom",
-     "the reception"
-    ]
-   },
-   {
-    "q": "We both were ... %arg1 this day",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "a car",
-     "a taxi",
-     "a helicopter",
-     "a boat"
-    ]
-   },
-   {
-    "q": "We talked ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "a lift",
-     "an elevator"
-    ]
-   },
-   {
-    "q": "There is the Moon ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the sky"
-    ]
-   },
-   {
-    "q": "The interview was published ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the newspaper"
-    ]
-   },
-   {
-    "q": "They killed a few people ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "a row"
-    ]
-   },
-   {
-    "q": "We met each other ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Oxford Street"
-    ]
-   },
-   {
-    "q": "We came here ... %arg1",
-    "a": "by",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "a bus",
-     "a train",
-     "a plane",
-     "a ship"
-    ]
-   },
-   {
-    "q": "This time I came ... %arg1",
-    "a": "by",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "an elephant",
-     "a motorcycle",
-     "a bike",
-     "a horse"
-    ]
-   },
-   {
-    "q": "I heard her interview ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the radio",
-     "TV"
-    ]
-   },
-   {
-    "q": "... the way here he made %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "a mistake",
-     "a prototype"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_of_time",
-  "topic": "Prepositions of time.",
-  "notes": "",
-  "cards": [
-   {
-    "q": "We are gonna have a party ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Monday",
-     "Tuesday",
-     "Wednesday",
-     "Thursday",
-     "Friday",
-     "Saturday",
-     "Sunday"
-    ]
-   },
-   {
-    "q": "We play cards ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Saturday evenings",
-     "Sunday evenings",
-     "Friday evenings",
-     "Fridays"
-    ]
-   },
-   {
-    "q": "We have English lessons ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Monday evenings",
-     "Wednesday evenings"
-    ]
-   },
-   {
-    "q": "We play basketball ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Saturday afternoons",
-     "Sunday afternoons"
-    ]
-   },
-   {
-    "q": "We make pancakes ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Saturday mornings",
-     "Sunday mornings"
-    ]
-   },
-   {
-    "q": "We play basketball ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Saturday afternoons",
-     "Sunday afternoons"
-    ]
-   },
-   {
-    "q": "Pushkin was born ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "June 6, 1799"
-    ]
-   },
-   {
-    "q": "We are going home ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Christmas day",
-     "Christmas eve",
-     "Thanksgiving day",
-     "Independence Day"
-    ]
-   },
-   {
-    "q": "We are going home ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "Christmas",
-     "Thanksgiving",
-     "Easter"
-    ]
-   },
-   {
-    "q": "We are going to aqua park ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "my birthday"
-    ]
-   },
-   {
-    "q": "We were called to arms ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "24 February",
-     "22 September",
-     "22 Sep. 2022",
-     "24 Feb. 2022"
-    ]
-   },
-   {
-    "q": "I got a new lego ... %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "my birthday",
-     "New Year's Eve",
-     "Christmas' Eve"
-    ]
-   },
-   {
-    "q": "We got married ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "January",
-     "Febrary",
-     "March",
-     "April",
-     "May",
-     "June",
-     "July",
-     "August",
-     "September",
-     "October",
-     "November",
-     "December"
-    ]
-   },
-   {
-    "q": "We did it ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the morning",
-     "the afternoon",
-     "the evening"
-    ]
-   },
-   {
-    "q": "We do that ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the mornings",
-     "the afternoons",
-     "the evenings"
-    ]
-   },
-   {
-    "q": "We made this ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in",
-     "no preposition"
-    ],
-    "arg1": [
-     "the 2010s",
-     "the 19th century"
-    ]
-   },
-   {
-    "q": "Humankind invented this ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in",
-     "no preposition"
-    ],
-    "arg1": [
-     "the Ice Age",
-     "the Bronze Age"
-    ]
-   },
-   {
-    "q": "Humankind ... %arg1",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "on",
-     "at",
-     "in",
-     "no preposition"
-    ],
-    "arg1": [
-     "has invented it last century",
-     "will invent it next century",
-     "has invented it this century",
-     "invented it every century"
-    ]
-   },
-   {
-    "q": "We made it ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the past"
-    ]
-   },
-   {
-    "q": "We hope to achieve it ... %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "at",
-     "in",
-     "no preposition"
-    ],
-    "arg1": [
-     "the future"
-    ]
-   },
-   {
-    "q": "We hope to achieve it ... %arg1",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "on",
-     "at",
-     "in",
-     "no preposition"
-    ],
-    "arg1": [
-     "next century"
-    ]
-   },
-   {
-    "q": "We usually drink tea ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "3 o'clock",
-     "5 o'clock"
-    ]
-   },
-   {
-    "q": "We have a daily meeting ... %arg1. Don't be late!",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "11 o'clock",
-     "10:30am"
-    ]
-   },
-   {
-    "q": "I like to take a nap ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "dinnertime",
-     "lunchtime"
-    ]
-   },
-   {
-    "q": "We are gonna ride a bike today ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "noon",
-     "sunrise",
-     "sunset",
-     "midnight"
-    ]
-   },
-   {
-    "q": "We are gonna drive a car today ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "noon",
-     "sunrise",
-     "sunset",
-     "midnight"
-    ]
-   },
-   {
-    "q": "I read fairytales to my children ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "bedtime"
-    ]
-   },
-   {
-    "q": "I can't help you ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the moment"
-    ]
-   },
-   {
-    "q": "I usually write articles ... weekends",
-    "a": [
-     "at",
-     "on"
-    ],
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ]
-   },
-   {
-    "q": "Stars shine ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "night"
-    ]
-   },
-   {
-    "q": "Knock-knock. Who is there? The Wolf. Is The Pig at home ... %arg1?",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the present moment",
-     "present"
-    ]
-   },
-   {
-    "q": "We finished ... %arg1",
-    "a": "at",
-    "opts": [
-     "on",
-     "at",
-     "in"
-    ],
-    "arg1": [
-     "the same time"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_on_in_at",
-  "topic": "On/in/at (other uses).",
-  "notes": "We say 'be/go on holiday/business/a trip/a tour/a cruise'<br>Also can say 'for a holiday/ for my holiday'<br>On TV, and on the radio<br>On the phone/telephone<br>be/go on strike/a diet<br>be on fire<br>on the whole (=in general)<br>on purpose(=intentionally)<br>but: by mistake/by chance/by accident<br>in the rain/sun (sunshine)/the shade/dark/bad weather<br>write in ink/biro/pencil<br>in words/figures/in letters; in love; in opinion<br>in cash, but by cheque / by credit card<br>at the age of/at a speed of/at a temp of<br>",
-  "cards": [
-   {
-    "q": "I am %arg1 ... holiday in %arg2",
-    "a": "on",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "for"
-    ],
-    "arg1": [
-     "",
-     "going"
-    ],
-    "arg2": [
-     "Europe",
-     "America"
-    ]
-   },
-   {
-    "q": "I am leaving ... a holiday in %arg1",
-    "a": "for",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "for"
-    ],
-    "arg1": [
-     "Europe",
-     "America"
-    ]
-   },
-   {
-    "q": "I am not available ... the %arg1",
-    "a": "on",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "for"
-    ],
-    "arg1": [
-     "phone",
-     "telephone"
-    ]
-   },
-   {
-    "q": "Delivery is not working. Wolt couriers are ... strike",
-    "a": "on",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "for"
-    ]
-   },
-   {
-    "q": "She doesn't eat ice-cream. She's ... a diet",
-    "a": "on",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "for"
-    ]
-   },
-   {
-    "q": "%arg1 is ... fire!",
-    "a": "on",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "for"
-    ],
-    "arg1": [
-     "The police car",
-     "The train",
-     "The bus"
-    ]
-   },
-   {
-    "q": "... the whole I %arg1 %arg2",
-    "a": "on",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "for"
-    ],
-    "arg1": [
-     "prefer",
-     "like",
-     "dislike"
-    ],
-    "arg2": [
-     "Western music",
-     "meat",
-     "wine"
-    ]
-   },
-   {
-    "q": "He did that ... purpose!",
-    "a": "on",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "with",
-     "by"
-    ]
-   },
-   {
-    "q": "We often walk ... the %arg1",
-    "a": "in",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "with"
-    ],
-    "arg1": [
-     "rain",
-     "sun",
-     "shade",
-     "dark"
-    ]
-   },
-   {
-    "q": "We often walk ... bad weather",
-    "a": "in",
-    "opts": [
-     "on",
-     "in",
-     "at",
-     "with"
-    ]
-   },
-   {
-    "q": "You are not allowed to sign ... pencil",
-    "a": "in",
-    "opts": [
-     "on",
-     "in",
-     "by",
-     "with"
-    ]
-   },
-   {
-    "q": "Fill in the form ... block letters, please",
-    "a": "in",
-    "opts": [
-     "on",
-     "in",
-     "by",
-     "with"
-    ]
-   },
-   {
-    "q": "I want to pay ... cash",
-    "a": "in",
-    "opts": [
-     "in",
-     "by",
-     "with"
-    ]
-   },
-   {
-    "q": "I fall ... love with every beautiful girl",
-    "a": "in",
-    "opts": [
-     "in",
-     "by",
-     "with",
-     "at"
-    ]
-   },
-   {
-    "q": "... my opinion, that smells bad",
-    "a": "in",
-    "opts": [
-     "in",
-     "by",
-     "with",
-     "at"
-    ]
-   },
-   {
-    "q": "A girl laughted ... a clown in the circus",
-    "a": "at",
-    "opts": [
-     "at",
-     "on",
-     "on"
-    ]
-   },
-   {
-    "q": "I left %arg1 ... %arg2",
-    "a": "at",
-    "opts": [
-     "in",
-     "by",
-     "with",
-     "at"
-    ],
-    "arg1": [
-     "school",
-     "university",
-     "school",
-     "university"
-    ],
-    "arg2": [
-     17,
-     22,
-     "the age of 17",
-     "the age of 21"
-    ],
-    "tied": true
-   },
-   {
-    "q": "I graduated %arg1 ... %arg2",
-    "a": "in",
-    "opts": [
-     "in",
-     "by",
-     "with",
-     "at"
-    ],
-    "arg1": [
-     "school",
-     "university"
-    ],
-    "arg2": [
-     2008,
-     2013
-    ],
-    "tied": true
-   },
-   {
-    "q": "I graduated from MIT %arg1 ... %arg2",
-    "a": "in",
-    "opts": [
-     "in",
-     "by",
-     "with",
-     "at"
-    ],
-    "arg1": [
-     "school",
-     "university"
-    ],
-    "arg2": [
-     2008,
-     2013
-    ],
-    "tied": true
-   },
-   {
-    "q": "... that speed he could get a fee",
-    "a": "at",
-    "opts": [
-     "in",
-     "by",
-     "with",
-     "at"
-    ]
-   },
-   {
-    "q": "... the speed of 90 km/h he would be fined",
-    "a": "at",
-    "opts": [
-     "in",
-     "by",
-     "with",
-     "at"
-    ]
-   },
-   {
-    "q": "Water freezes ... 0 degrees celsius",
-    "a": "at",
-    "opts": [
-     "in",
-     "by",
-     "with",
-     "at"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_to_at_in_into",
-  "topic": "To/at/in/into.",
-  "notes": "We say 'go/come/travel to a place or event'<br>We say 'on my way to/a journey(trip) to'<br>We say 'Going to, come to a place'<br>We say 'Get to city/building/event'<br>We say 'I'have been to a place'<br>But arrive in a country or town/city<br>But arrive at places or events<br>Go/come/get/arrive/on the way home doesn't require prep<br>But 'be/stay/do smth at home'<br>Go into, get into = 'enter'<br>Acceptable: Come in(to) house<br>Enter doesnt req prep! eg Enter a house<br>The opp: ouf of smth<br>Get on/off a bus/train/plane<br>",
-  "cards": [
-   {
-    "q": "I want to go ... %arg1",
-    "a": "to",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "Europe",
-     "America"
-    ]
-   },
-   {
-    "q": "I need to go ... %arg1",
-    "a": "to",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "bed",
-     "the bank",
-     "hospital"
-    ]
-   },
-   {
-    "q": "We are going ... %arg1",
-    "a": "to",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "a concert",
-     "a party"
-    ]
-   },
-   {
-    "q": "Are you coming ... %arg1",
-    "a": "to",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "a concert",
-     "a party"
-    ]
-   },
-   {
-    "q": "A person was sent ... %arg1",
-    "a": "to",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "prison",
-     "jail"
-    ]
-   },
-   {
-    "q": "Injured people were taken ... hospital",
-    "a": "to",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ]
-   },
-   {
-    "q": "I've [never] been ... %arg1",
-    "a": "to",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "Italy",
-     "Rome",
-     "a hockey match",
-     "the dealership"
-    ]
-   },
-   {
-    "q": "How did they get ... %arg1?",
-    "a": "to",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "Paris",
-     "work",
-     "the party"
-    ]
-   },
-   {
-    "q": "When did you arrive ... %arg1?",
-    "a": "in",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "Madrid",
-     "Spain",
-     "Columbia"
-    ]
-   },
-   {
-    "q": "When did you arrive ... %arg1?",
-    "a": "at",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "the hotel",
-     "the party",
-     "work"
-    ]
-   },
-   {
-    "q": "It's late. We should %arg1 ... home",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into",
-     "no preposition"
-    ],
-    "arg1": [
-     "go",
-     "come",
-     "be on the way"
-    ]
-   },
-   {
-    "q": "We arrive ... home late",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "How did you arrive ... %arg1?",
-    "a": "at",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "the hotel",
-     "the party",
-     "work"
-    ]
-   },
-   {
-    "q": "%arg1 ... home today",
-    "a": "at",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "Be",
-     "Stay",
-     "Just do something"
-    ]
-   },
-   {
-    "q": "He got ... the car and drove away",
-    "a": "into",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ]
-   },
-   {
-    "q": "%arg1 flew ... the kitchen through the window",
-    "a": "into",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into"
-    ],
-    "arg1": [
-     "A bat",
-     "A bird",
-     "An owl"
-    ]
-   },
-   {
-    "q": "He got out ... the %arg1 and went into a shop",
-    "a": "of",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into",
-     "of"
-    ],
-    "arg1": [
-     "car",
-     "taxi"
-    ]
-   },
-   {
-    "q": "He got ... the bus and the bus carried him away",
-    "a": "into",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into",
-     "on"
-    ]
-   },
-   {
-    "q": "He got ... the bus and went into a building",
-    "a": "off",
-    "opts": [
-     "to",
-     "at",
-     "in",
-     "into",
-     "off"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_with_adjectives",
-  "topic": "Prepositions with adjectives.",
-  "notes": "Nice/kind/good/generous/polite/silly/stupid OF smbd (to do smth)<br>But! be nice/kind/friendly/cruel TO smbd<br>Angry/annoyed/furious ABOUT smth<br>Angry/annoyed/furious WITH smbd FOR doing smth<br>Excited/worried/upset/nervous ABOUT smth<br>Delighted/pleased/satisfied/disappointed WITH smth<br>Surprised/shocked/amazed/astonished AT/BY smth<br>Impressed WITH/BY smbd/smth<br>fed up/bored WITH smth<br>Sorry ABOUT smth<br>Sorry FOR doing smth<br>Acceptable: 'I'm sorry I did smth<br>Feel/to be sorry FOR smbd<br>",
-  "cards": [
-   {
-    "q": "It was %arg1 ... you to help me with that",
-    "a": "of",
-    "opts": [
-     "of",
-     "from",
-     "by",
-     "to"
-    ],
-    "arg1": [
-     "nice",
-     "kind"
-    ]
-   },
-   {
-    "q": "It was %arg1 ... him to go out in such weather",
-    "a": "of",
-    "opts": [
-     "of",
-     "from",
-     "by",
-     "to"
-    ],
-    "arg1": [
-     "stupid",
-     "relentless"
-    ]
-   },
-   {
-    "q": "She was always %arg1 ... me",
-    "a": "to",
-    "opts": [
-     "of",
-     "by",
-     "at",
-     "to"
-    ],
-    "arg1": [
-     "kind",
-     "good",
-     "friendly"
-    ]
-   },
-   {
-    "q": "It's stupid to be %arg1 ... %arg2",
-    "a": "about",
-    "opts": [
-     "about",
-     "of",
-     "by",
-     "at",
-     "with"
-    ],
-    "arg1": [
-     "angry",
-     "annoyed",
-     "furious"
-    ],
-    "arg2": [
-     "bad weather",
-     "injustice"
-    ]
-   },
-   {
-    "q": "I'm %arg1 ... her for being late to the lesson",
-    "a": "with",
-    "opts": [
-     "about",
-     "of",
-     "by",
-     "at",
-     "with"
-    ],
-    "arg1": [
-     "angry",
-     "annoyed",
-     "furious"
-    ]
-   },
-   {
-    "q": "I'm %arg1 ... my next speech",
-    "a": "about",
-    "opts": [
-     "about",
-     "of",
-     "by",
-     "at",
-     "with"
-    ],
-    "arg1": [
-     "excited",
-     "worried",
-     "upset",
-     "nervous",
-     "happy"
-    ]
-   },
-   {
-    "q": "I'm %arg1 ... the gift I got at Xmas",
-    "a": "with",
-    "opts": [
-     "about",
-     "of",
-     "by",
-     "at",
-     "with"
-    ],
-    "arg1": [
-     "delighted",
-     "pleased",
-     "satisfied",
-     "disappointed"
-    ]
-   },
-   {
-    "q": "I'm %arg1 ... news",
-    "a": [
-     "at",
-     "by"
-    ],
-    "opts": [
-     "about",
-     "of",
-     "by",
-     "at",
-     "with"
-    ],
-    "arg1": [
-     "suprpised",
-     "shocked",
-     "amazed",
-     "astonished"
-    ]
-   },
-   {
-    "q": "I'm impressed ... his productivity",
-    "a": [
-     "with",
-     "by"
-    ],
-    "opts": [
-     "about",
-     "of",
-     "by",
-     "at",
-     "with"
-    ]
-   },
-   {
-    "q": "I'm impressed ... her",
-    "a": [
-     "with",
-     "by"
-    ],
-    "opts": [
-     "about",
-     "of",
-     "by",
-     "at",
-     "with"
-    ]
-   },
-   {
-    "q": "I'm %arg1 ... his behaviour",
-    "a": "with",
-    "opts": [
-     "about",
-     "of",
-     "by",
-     "at",
-     "with"
-    ],
-    "arg1": [
-     "fed up",
-     "bored"
-    ]
-   },
-   {
-    "q": "Hey, neighbor! I'm sorry ... the party last night. It was noisy",
-    "a": "for",
-    "opts": [
-     "about",
-     "for",
-     "by",
-     "at",
-     "with"
-    ]
-   },
-   {
-    "q": "I'm sorry ... shooting you last night",
-    "a": "for",
-    "opts": [
-     "about",
-     "for",
-     "by",
-     "at",
-     "with"
-    ]
-   },
-   {
-    "q": "I'm sorry ... I shot you last night",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "about",
-     "for",
-     "by",
-     "at",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I feel sorry ... my colleague. He was fired",
-    "a": "for",
-    "opts": [
-     "about",
-     "for",
-     "by",
-     "at",
-     "no preposition"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_with_adjectives2",
-  "topic": "Prepositions with adjectives (p2)",
-  "notes": "Afraid/frightened/terrified/scared OF<br>Fond/proud/ashamed/jealous/envious OF<br>Suspicious/critical/(in)tolerant OF<br>Aware/conscious OF<br>Capable/incapable OF<br>Full/Short OF<br>Typical/Tired OF<br>Certain/sure OF/ABOUT<br>Good/bad/excellent/hopeless/etc AT<br>Married/engaged TO<br>Similar TO, but different FROM/TO<br>Interested IN, keen ON<br>Dependent ON, but independent OF<br>Crowded WITH<br>Famous/well known FOR, responsible FOR<br>",
-  "cards": [
-   {
-    "q": "I am %arg1 ... %arg2",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to"
-    ],
-    "arg1": [
-     "afraid",
-     "frightened",
-     "terrified",
-     "scared"
-    ],
-    "arg2": [
-     "spiders",
-     "height",
-     "fire"
-    ]
-   },
-   {
-    "q": "I am %arg1 ... %arg2",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to"
-    ],
-    "arg1": [
-     "fond",
-     "proud",
-     "ashamed"
-    ],
-    "arg2": [
-     "my game",
-     "my article"
-    ]
-   },
-   {
-    "q": "I am %arg1 ... %arg2",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ],
-    "arg1": [
-     "jelaous",
-     "envious"
-    ],
-    "arg2": [
-     "other people's success"
-    ]
-   },
-   {
-    "q": "I am %arg1 ... %arg2",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ],
-    "arg1": [
-     "suspicious",
-     "critical",
-     "tolerant",
-     "intolerant"
-    ],
-    "arg2": [
-     "everything new"
-    ]
-   },
-   {
-    "q": "I am %arg1 ... %arg2",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ],
-    "arg1": [
-     "aware",
-     "conscious"
-    ],
-    "arg2": [
-     "the vulnerability"
-    ]
-   },
-   {
-    "q": "I am %arg1 ... %arg2",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ],
-    "arg1": [
-     "capable",
-     "incapable"
-    ],
-    "arg2": [
-     "killing a person"
-    ]
-   },
-   {
-    "q": "The shop is %arg1 ... %arg2",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ],
-    "arg1": [
-     "full",
-     "short"
-    ],
-    "arg2": [
-     "goods",
-     "merchandise"
-    ]
-   },
-   {
-    "q": "I am tired ... %arg1",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ],
-    "arg1": [
-     "her being late"
-    ]
-   },
-   {
-    "q": "It's typical ... me not to do my homework",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ]
-   },
-   {
-    "q": "I am %arg1 ... %arg2",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ],
-    "arg1": [
-     "certain",
-     "sure"
-    ],
-    "arg2": [
-     "that fact",
-     "I could do that"
-    ]
-   },
-   {
-    "q": "I am %arg1 ... %arg2",
-    "a": "at",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ],
-    "arg1": [
-     "good",
-     "bad",
-     "excellent",
-     "brilliant",
-     "hopeless"
-    ],
-    "arg2": [
-     "English grammar",
-     "writing",
-     "storytelling",
-     "public speechs"
-    ]
-   },
-   {
-    "q": "I have never been %arg1 ... a woman",
-    "a": "to",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ],
-    "arg1": [
-     "married",
-     "engaged"
-    ]
-   },
-   {
-    "q": "You have a bike similar ... mine",
-    "a": "to",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "to",
-     "at"
-    ]
-   },
-   {
-    "q": "You have a bike different ... mine",
-    "a": [
-     "to",
-     "from"
-    ],
-    "opts": [
-     "of",
-     "with",
-     "from",
-     "to",
-     "at"
-    ]
-   },
-   {
-    "q": "I am keen ... gamedev",
-    "a": "on",
-    "opts": [
-     "of",
-     "with",
-     "on",
-     "to",
-     "in"
-    ]
-   },
-   {
-    "q": "I am interested ... gamedev",
-    "a": "in",
-    "opts": [
-     "of",
-     "with",
-     "on",
-     "to",
-     "in"
-    ]
-   },
-   {
-    "q": "I am dependent ... salary",
-    "a": "on",
-    "opts": [
-     "of",
-     "with",
-     "on",
-     "to",
-     "in"
-    ]
-   },
-   {
-    "q": "I am independent ... anybody's opinion",
-    "a": "of",
-    "opts": [
-     "of",
-     "with",
-     "on",
-     "to",
-     "in"
-    ]
-   },
-   {
-    "q": "The bar was crowded ... people",
-    "a": "with",
-    "opts": [
-     "of",
-     "with",
-     "by"
-    ]
-   },
-   {
-    "q": "I am %arg1 ... %arg2",
-    "a": "for",
-    "opts": [
-     "of",
-     "with",
-     "by",
-     "for"
-    ],
-    "arg1": [
-     "well known",
-     "famous",
-     "responsible"
-    ],
-    "arg2": [
-     "the game about Teutons",
-     "article about Ekb"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_with_nouns",
-  "topic": "Prepositions with nouns.",
-  "notes": "Cheque, demand, need, reason FOR<br>[Dis]advantage of, cause of, photo/map/picture of<br>",
-  "cards": [
-   {
-    "q": "I got a %arg1 cheque ... %arg2",
-    "a": "for",
-    "opts": [
-     "for",
-     "with",
-     "by",
-     "on"
-    ],
-    "arg1": [
-     "$750"
-    ],
-    "arg2": [
-     "for my game"
-    ],
-    "tied": true
-   },
-   {
-    "q": "I got a cheque for %arg1 ... %arg2",
-    "a": "for",
-    "opts": [
-     "for",
-     "with",
-     "by",
-     "on"
-    ],
-    "arg1": [
-     "$750"
-    ],
-    "arg2": [
-     "for my game"
-    ],
-    "tied": true
-   },
-   {
-    "q": "We got a great demand ... the product",
-    "a": "for",
-    "opts": [
-     "for",
-     "of",
-     "by",
-     "on"
-    ]
-   },
-   {
-    "q": "Plastic bag? There is no need ... it",
-    "a": "for",
-    "opts": [
-     "for",
-     "of",
-     "by",
-     "on"
-    ]
-   },
-   {
-    "q": "I don't have a reason ... it",
-    "a": "for",
-    "opts": [
-     "for",
-     "of",
-     "by",
-     "on"
-    ]
-   },
-   {
-    "q": "I don't have any reason ... it",
-    "a": "for",
-    "opts": [
-     "for",
-     "of",
-     "by",
-     "on"
-    ]
-   },
-   {
-    "q": "The advantage ... %arg1 over Nintendo Switch 2 is 'free' games",
-    "a": [
-     "of",
-     "in"
-    ],
-    "opts": [
-     "of",
-     "in",
-     "to",
-     "by"
-    ],
-    "arg1": [
-     "Steamdeck",
-     "GPD Win"
-    ]
-   },
-   {
-    "q": "The advantage ... having Steamdeck is 'free' PC games",
-    "a": [
-     "of",
-     "in",
-     "to"
-    ],
-    "opts": [
-     "of",
-     "in",
-     "to",
-     "by"
-    ]
-   },
-   {
-    "q": "The cause ... death is the blood loss",
-    "a": "of",
-    "opts": [
-     "of",
-     "in",
-     "to",
-     "by"
-    ]
-   },
-   {
-    "q": "A map ... the castle was made in the XIX century",
-    "a": "of",
-    "opts": [
-     "of",
-     "in",
-     "to",
-     "by"
-    ]
-   },
-   {
-    "q": "%arg1 ... the number of players was significant last year",
-    "a": "in",
-    "opts": [
-     "of",
-     "in",
-     "to",
-     "by"
-    ],
-    "arg1": [
-     "An increase",
-     "a decrease",
-     "a rise",
-     "a fall"
-    ]
-   },
-   {
-    "q": "Damage ... the car is significant",
-    "a": "to",
-    "opts": [
-     "of",
-     "in",
-     "to",
-     "by"
-    ]
-   },
-   {
-    "q": "Invitation ... the party is still valid",
-    "a": "to",
-    "opts": [
-     "of",
-     "in",
-     "to",
-     "by"
-    ]
-   },
-   {
-    "q": "A solution ... the problem is killing them all",
-    "a": "to",
-    "opts": [
-     "of",
-     "to",
-     "for"
-    ]
-   },
-   {
-    "q": "A key ... the problem is killing them all",
-    "a": "to",
-    "opts": [
-     "of",
-     "to",
-     "for"
-    ]
-   },
-   {
-    "q": "An answer ... the question is the year of 1255",
-    "a": "to",
-    "opts": [
-     "of",
-     "to",
-     "for"
-    ]
-   },
-   {
-    "q": "A reply ... the letter was sent last week",
-    "a": "to",
-    "opts": [
-     "of",
-     "to",
-     "for"
-    ]
-   },
-   {
-    "q": "The reaction ... a light was checked",
-    "a": "to",
-    "opts": [
-     "of",
-     "to",
-     "for"
-    ]
-   },
-   {
-    "q": "His attitude ... lessons is inappropriate",
-    "a": [
-     "to",
-     "towards"
-    ],
-    "opts": [
-     "of",
-     "to",
-     "for"
-    ]
-   },
-   {
-    "q": "A %arg1 ... his subordeenee was drawn to the light",
-    "a": "with",
-    "opts": [
-     "with",
-     "to",
-     "for"
-    ],
-    "arg1": [
-     "relationship",
-     "contact",
-     "connection"
-    ]
-   },
-   {
-    "q": "There is no difference ... Evil and Good",
-    "a": "between",
-    "opts": [
-     "with",
-     "to",
-     "for",
-     "between"
-    ],
-    "arg1": [
-     "relationship",
-     "contact",
-     "connection"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_with_verbs",
-  "topic": "Prepositions with verbs.",
-  "notes": "(Have a ) look/stare/glance AT<br>Laugh/smile AT<br>Aim/point (smth) AT, shoot/fire (smth) AT<br>Talk/speak TO (WITH possible) smb<br>Listen/write TO, invite TO<br>But: phone/telephone/telegramm(?) smb (no article!)<br>Shout AT smb, when you angry<br>Shout TO smb, when you trying attract/signal/communicate with them<br>Throw smth AT smd (to hit), throw smth TO smbd (to catch)<br>Explain/describe/apologise TO smb<br>But: thank smb (no article!), ask smb (no article!)<br>",
-  "cards": [
-   {
-    "q": "Look ... her! She is so gorgeous",
-    "a": "at",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "A cat stared ... food until I fed the cat",
-    "a": "at",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I glanced ... the question and shouted the answer",
-    "a": "at",
-    "opts": [
-     "at",
-     "to",
-     "on",
-     "over"
-    ]
-   },
-   {
-    "q": "She never came. She laughted ... the weirdo",
-    "a": "at",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "He %arg1 the gun ... him",
-    "a": "at",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ],
-    "arg1": [
-     "aimed",
-     "pointed"
-    ]
-   },
-   {
-    "q": "He %arg1 ... ducks",
-    "a": "at",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ],
-    "arg1": [
-     "shot",
-     "fired"
-    ]
-   },
-   {
-    "q": "I talked ... my father yesterday",
-    "a": [
-     "to",
-     "with"
-    ],
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "A baby listened ... the lullaby",
-    "a": "to",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I wrote an enquery ... the company",
-    "a": "to",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "Dell? I work ... the company",
-    "a": "at",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I invited them ... the party",
-    "a": "to",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "You need to %arg1 ... him now!",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "at",
-     "to",
-     "on",
-     "no preposition"
-    ],
-    "arg1": [
-     "phone",
-     "telephone",
-     "call",
-     "telegramm"
-    ]
-   },
-   {
-    "q": "She shouted... him with angry face",
-    "a": "at",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "She shouted ... him: 'faster'",
-    "a": "to",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I threw a knife ... the target, and hit 10",
-    "a": "at",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I threw a hook ... the friends' supboard",
-    "a": "to",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "Explain ... the guest how to use the boiler",
-    "a": "to",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "Describe the look of the thief ... the officer ",
-    "a": "to",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "Describe ... the officer how the thief looks",
-    "a": "to",
-    "opts": [
-     "at",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "Thanks ... God, I survived",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "at",
-     "to",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "Ask ... him about the game",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "at",
-     "from",
-     "on",
-     "no preposition"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_with_verbs2",
-  "topic": "Prepositions with verbs (p2).",
-  "notes": "Talk/read/tell/have a discussion ABOUT<br>But: discuss smth (no prep)<br>Care about smb/smt (think smb/smt is important)<br>Care what/where/how/question<br>Care FOR (questions/negative answers)<br>Care FOR smb  / Take care OF smb<br>Ask smb FOR or !no prep!<br>I asked the HR for more info about the job<br>She asked me the way to the bus station<br>Aply TO (a person, a company) FOR (a job)<br>Wait FOR, search FOR, leave (a place) FOR (another place)<br>Look FOR (search smth), look AFTER (smbd)<br>",
-  "cards": [
-   {
-    "q": "She %arg1 ... her neighbors",
-    "a": "about",
-    "opts": [
-     "about",
-     "to",
-     "on",
-     "no preposition"
-    ],
-    "arg1": [
-     "talks",
-     "reads",
-     "tells",
-     "has a discussion"
-    ]
-   },
-   {
-    "q": "We discussed ... the war",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "about",
-     "to",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I don't care ... people",
-    "a": "about",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I don't care what ... you're saying",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "Do you care ... a cup of coffee?",
-    "a": "for",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I don't care ... cold. I am used to it",
-    "a": "for",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "He is old and need a person to care ... him",
-    "a": "for",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "Are you aon a moto? Take care ... yourself!",
-    "a": "of",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I asked her ... go out",
-    "a": "for",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "to"
-    ]
-   },
-   {
-    "q": "Are you on a moto again? Take care ... yourself!",
-    "a": "of",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I applied to MegfaFon ... a job",
-    "a": "for",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I'm looking ... keys!",
-    "a": "for",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "after"
-    ]
-   },
-   {
-    "q": "I'm looking ... him. He is my younger bro",
-    "a": "after",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "after"
-    ]
-   },
-   {
-    "q": "I'm looking ... the cat. It's my treasure!",
-    "a": "after",
-    "opts": [
-     "about",
-     "for",
-     "of",
-     "after"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_with_verbs3",
-  "topic": "Prepositions with verbs (p3).",
-  "notes": "Dream ABOUT (while sleeping), OF (while imaginating)<br>Hear ABOUT (be told about smth)<br>Hear OF (know thath smd/smth exists<br>Hear FROM (receive letter/call from smb)<br>Think ABOUT smth (consider/concentrate)<br>Think OF smth (idea popping)<br>Sometimes you could use both<br>Remind ABOUT (not to forget)<br>Remind OF (cause smbd to remember)<br>Complain TO smbd ABOUT smth (being not satisfied)<br>Complain TO smdd OF pain/illness<br>Warn smb OF/ABOUT danger/bad to happen<br>Warn smb about dangerous/unusual<br>",
-  "cards": [
-   {
-    "q": "Last night I was dreaming ... taking an exam. Terrific experience!",
-    "a": "about",
-    "opts": [
-     "about",
-     "of",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "Sometimes I'm daydreaming ... moving to Mexico",
-    "a": "of",
-    "opts": [
-     "about",
-     "of",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I heard ... of the last competition",
-    "a": "about",
-    "opts": [
-     "about",
-     "of",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I heard ... those spiders. Their venom is the best!",
-    "a": "of",
-    "opts": [
-     "about",
-     "of",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I have never heard ... of her. Who is she?",
-    "a": "of",
-    "opts": [
-     "about",
-     "of",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I thought ... writing a book for 2 weeks",
-    "a": "about",
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I thought ... going there for a moment",
-    "a": "of",
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I am thinking ... moving to Mexico",
-    "a": [
-     "about",
-     "of"
-    ],
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "Could you remind me ... our agreement 2 days in advance",
-    "a": "about",
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "This photo reminded me ... my hometown",
-    "a": "of",
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I'm always complaining to Sonya ... girls freezing out",
-    "a": "about",
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I'm always complaining to Sonya ... my spine aching",
-    "a": "of",
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "Everybody has been warned ... the dangers of smoking",
-    "a": [
-     "of",
-     "about"
-    ],
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I was warned ... her. She is an ex-sniper",
-    "a": "about",
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "Google Maps warned me ... a traffic jam",
-    "a": "about",
-    "opts": [
-     "about",
-     "of",
-     "for",
-     "no preposition"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_with_verbs4",
-  "topic": "Prepositions with verbs (p4).",
-  "notes": "Accuse/suspect/approve OF<br>Die OF (reason); consist OF<br>Pay (smb) FOR<br>But: pay a bill/fine/tax/fare/rent/sum of money<br>Thank/forgive smb FOR<br>Apologise FOR<br>blame FOR smth, <b>BUT</b> blame smth ON smbd<br>Suffer FROM, protect FROM/AGAINST<br>Depend/rely ON<br>Depend what/where/... ON/NO_PREP smth<br>Live ON (money/food)<br>Congratulate/compliment ON smth<br>",
-  "cards": [
-   {
-    "q": "I accused girls ... being cruel",
-    "a": "of",
-    "opts": [
-     "about",
-     "of",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I suspect ... they tried to cheat me with prices",
-    "a": "of",
-    "opts": [
-     "about",
-     "of",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I appove ... how he loves to create games",
-    "a": "of",
-    "opts": [
-     "about",
-     "of",
-     "on",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "He died ... %arg1",
-    "a": "of",
-    "opts": [
-     "by",
-     "of",
-     "on",
-     "no preposition"
-    ],
-    "arg1": [
-     "suffocation",
-     "asphyxiation",
-     "three bullets in chest"
-    ]
-   },
-   {
-    "q": "A human body consists ... flesh and 200 bones",
-    "a": "of",
-    "opts": [
-     "by",
-     "of",
-     "from"
-    ]
-   },
-   {
-    "q": "I will pay ... this meal",
-    "a": "for",
-    "opts": [
-     "for",
-     "on",
-     "by",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I need to pay ... the unitilities bill",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "for",
-     "on",
-     "by",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I need to pay ... %arg1",
-    "a": [
-     "",
-     "no preposition"
-    ],
-    "opts": [
-     "for",
-     "on",
-     "by",
-     "no preposition"
-    ],
-    "arg1": [
-     "an unitilities bill",
-     "a fine",
-     "a speed ticket",
-     "a travel fare",
-     "rent for the flat",
-     "money for a new image for my game"
-    ]
-   },
-   {
-    "q": "I thank you ... the invitation",
-    "a": "for",
-    "opts": [
-     "for",
-     "on",
-     "by",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I forgive her ... a cruel joke",
-    "a": "for",
-    "opts": [
-     "for",
-     "on",
-     "by",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "She never apologised ... that",
-    "a": "for",
-    "opts": [
-     "for",
-     "on",
-     "by",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "You could blame me ... that",
-    "a": "for",
-    "opts": [
-     "for",
-     "on",
-     "by",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "All blamed the incident ... me",
-    "a": "on",
-    "opts": [
-     "for",
-     "on",
-     "by",
-     "no preposition"
-    ]
-   },
-   {
-    "q": "I suffer ... backache",
-    "a": "from",
-    "opts": [
-     "from",
-     "on",
-     "by",
-     "for"
-    ]
-   },
-   {
-    "q": "I wanna something to protect my skin ... the sun",
-    "a": [
-     "from",
-     "against"
-    ],
-    "opts": [
-     "from",
-     "on",
-     "against",
-     "for"
-    ]
-   },
-   {
-    "q": "It depends ...  how good the article is",
-    "a": "on",
-    "opts": [
-     "from",
-     "on",
-     "by",
-     "for"
-    ]
-   },
-   {
-    "q": "My success relies ... whether I could complete the task",
-    "a": "on",
-    "opts": [
-     "from",
-     "on",
-     "by",
-     "for"
-    ]
-   },
-   {
-    "q": "The tunnel relies ... SSH connection",
-    "a": "on",
-    "opts": [
-     "from",
-     "on",
-     "by",
-     "for"
-    ]
-   },
-   {
-    "q": "The author barely lives ... donations",
-    "a": "on",
-    "opts": [
-     "from",
-     "on",
-     "by",
-     "for"
-    ]
-   },
-   {
-    "q": "I live ... pastry from Zorpas and Papantoniou",
-    "a": "on",
-    "opts": [
-     "from",
-     "on",
-     "by",
-     "for"
-    ]
-   },
-   {
-    "q": "I congratulated him ... his promotion",
-    "a": "on",
-    "opts": [
-     "from",
-     "on",
-     "by",
-     "for"
-    ]
-   },
-   {
-    "q": "She complimented me ... being smart.<br>Well, I said, it was pleasant",
-    "a": "on",
-    "opts": [
-     "from",
-     "on",
-     "by",
-     "for"
-    ]
-   }
-  ]
- },
- {
-  "id": "prepositions_with_verbs5",
-  "topic": "Prepositions with verbs (p5).",
-  "notes": "Believe/specialise/succeed IN<br>Break INTO<br>Crash/drive/bump/run INTO<br>Divide/cut/split INTO<br>Translate INTO<br>Collide WITH; Fill smth WITH, <b>BUT</b> full OF<br>Provide/supply smb WITH<br>Happen TO, prefer one thing TO another<br>Concentrate/insist/spend ON<br>",
-  "cards": [
-   {
-    "q": "Do you believe ... God?",
-    "a": "in",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I could admin anything and code anything,<br>but I do specialise ... databases",
-    "a": "in",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I kinda succeed ... failures. I do it regularly and with a pleasure",
-    "a": "in",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "Somebody broke ... a shop in Uralmash",
-    "a": "into",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I %arg1 a car ... barrier arm",
-    "a": "into",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ],
-    "arg1": [
-     "crashed",
-     "drived",
-     "bumped",
-     "ran"
-    ]
-   },
-   {
-    "q": "I %arg1 an apple ... two pieces",
-    "a": "into",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ],
-    "arg1": [
-     "cut",
-     "divided",
-     "split"
-    ]
-   },
-   {
-    "q": "I translated my game ... Turkish",
-    "a": "into",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "A school bus collided ... a car",
-    "a": "with",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "A school bus crahsed ... a car",
-    "a": "into",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "Did you fill the glass ... a wine?",
-    "a": "with",
-    "opts": [
-     "with",
-     "by",
-     "of"
-    ]
-   },
-   {
-    "q": "Is your glass full ... wine?",
-    "a": "of",
-    "opts": [
-     "with",
-     "by",
-     "of"
-    ]
-   },
-   {
-    "q": "Could you %arg1 us ... fuel?",
-    "a": "with",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ],
-    "arg1": [
-     "provide",
-     "supply"
-    ]
-   },
-   {
-    "q": "What happened ... you? You look bad",
-    "a": "to",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I prefer flavoured tea ... coffee",
-    "a": "to",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I didn't visit last game,<br>because I wanted to concentrate ... my work",
-    "a": "on",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I insisted ... visiting the shooting range",
-    "a": "on",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   },
-   {
-    "q": "I spend a lot ... gadgets and Lego",
-    "a": "on",
-    "opts": [
-     "in",
-     "into",
-     "with",
-     "to",
-     "on"
-    ]
-   }
-  ]
- }
-];
+// Copyright © 2026 Hammad Ashraf. All rights reserved. Original questions and notes, written for this site.
+//
+// How a topic is written:
+//   topic(id, name, notes, choices, questions)
+// Each question is one line:  sentence with ___ for the gap = answer
+//   "a / b" after the = means both are accepted; the first one is shown as the answer.
+//   " | x, y, z" at the end gives that question its own choices.
+// choices is the list of buttons, or null when the answer is typed.
+const GRAMMAR = [];
+function topic(id, name, notes, choices, questions) {
+  const cards = questions.trim().split("\n").map(line => {
+    const [main, own] = line.split(" | ");
+    const cut = main.lastIndexOf(" = ");
+    const answers = main.slice(cut + 3).split(" / ").map(x => x.trim());
+    return { q: main.slice(0, cut).trim(), a: answers, opts: own ? own.split(",").map(x => x.trim()) : choices };
+  });
+  GRAMMAR.push({ id, topic: name, notes, cards });
+}
+
+topic("comparing", "Comparing things",
+  "Short adjectives take <b>-er</b> and <b>the -est</b>: cheap, cheaper, the cheapest. Longer ones take <b>more</b> and <b>the most</b>: more careful, the most careful. Watch the spelling (thin, thinner; early, earlier) and learn the odd ones: good, better, the best; bad, worse, the worst; far, further, the furthest.", null, `
+The night train is ___ (cheap) than the morning one. = cheaper
+This is the ___ (thin) laptop our shop sells. = thinnest
+Today's queue is ___ (long) than yesterday's. = longer
+Of the three essays, Marta's was the ___ (good). = best
+My handwriting is ___ (bad) than my brother's. = worse
+The second exam felt ___ (easy) than the first. = easier
+July is usually the ___ (hot) month here. = hottest
+Taking the stairs is ___ (healthy) than using the lift. = healthier
+It was the ___ (bad) storm in thirty years. = worst
+Our new flat is ___ (far) from the station than the old one. = further / farther
+The library is ___ (quiet) after nine than it is at noon. = quieter / more quiet
+This chapter is ___ (difficult) than the last one. = more difficult
+She gave the ___ (interesting) talk of the whole day. = most interesting
+The blue sofa is ___ (comfortable) than the grey one. = more comfortable
+Who is the ___ (young) player on the team? = youngest
+The road gets ___ (narrow) after the bridge. = narrower / more narrow
+My suitcase is ___ (heavy) than yours. = heavier
+That was the ___ (funny) film I saw last year. = funniest
+Email is ___ (reliable) than the office phone. = more reliable
+He is not as ___ (tall) as his sister. = tall
+The ___ (early) you book, the less you pay. = earlier
+Her second novel sold ___ (good) than her first. = better
+Which is the ___ (busy) airport in the country? = busiest
+Fresh pasta cooks ___ (quickly) than dried pasta. = more quickly`);
+
+topic("articles", "A, an, the or nothing",
+  "Use <b>a</b> before a consonant sound and <b>an</b> before a vowel sound, so listen to the word rather than look at it: a uniform, an hour. Use <b>the</b> when the listener knows which one you mean. Use <b>no article</b> for things in general, in the plural or uncountable: Cats sleep a lot. Water is heavy.", ["a", "an", "the", "no article"], `
+We waited for nearly ___ hour. = an
+She wears ___ uniform to work. = a
+Please close ___ door behind you. = the
+___ honest answer would save us time. = An
+Is there ___ pharmacy near here? = a
+I read a poem and a story. ___ story was better. = The
+___ gold is heavier than iron. = no article
+He wants to become ___ engineer. = an
+___ moon looks huge tonight. = The
+We need ___ new umbrella before the trip. = a
+Most people enjoy ___ music. = no article
+My aunt keeps ___ owl that cannot fly. = an
+Could you pass me ___ salt on that shelf? = the
+Bees make ___ honey. = no article
+It was ___ unusual request. = an
+He studied at ___ university in Poland for a year. = a
+This is ___ best soup I have ever tasted. = the
+She has ___ X-ray appointment on Monday. = an
+___ patience is useful for teachers. = no article
+Who was ___ first person to arrive? = the
+There is ___ European film festival in May. = a
+I left my keys in ___ kitchen. = the
+What ___ lovely garden! = a
+They have lunch at ___ noon. = no article
+Turn left at ___ end of the street. = the
+He drives sixty miles ___ day. = a
+My neighbour plays ___ violin in an orchestra. = the
+We go to work by ___ bus. = no article`);
+
+topic("articles-places", "The with names and places",
+  "Most countries, cities, streets, lakes and single mountains take <b>no article</b>. Use <b>the</b> with rivers, seas, oceans, deserts, mountain ranges and groups of islands, and with country names that contain a word like Kingdom, States or Republic, or that are plural.", ["the", "no article"], `
+They spent two weeks in ___ Portugal. = no article
+___ Netherlands is mostly flat. = The
+The ship crossed ___ Atlantic in six days. = the
+He climbed ___ Mount Kenya last winter. = no article
+___ Danube runs through four capital cities. = The
+She moved to ___ United Arab Emirates for work. = the
+We swam in ___ Lake Garda. = no article
+___ Sahara gets very cold at night. = The
+Her family comes from ___ Peru. = no article
+___ Himalayas can be seen from the plane. = The
+Our office is on ___ Baker Street. = no article
+They sailed around ___ Canary Islands. = the
+___ Tokyo is busier than I expected. = no article
+The film was shot in ___ Czech Republic. = the
+___ Africa has more than fifty countries. = no article
+Cairo stands on ___ Nile. = the
+We flew over ___ Alps at sunset. = the
+He teaches in ___ South Korea. = no article
+Ferries cross ___ English Channel all day. = the
+She was born in ___ Philippines. = the
+___ Jupiter is the largest planet. = no article
+A cable runs under ___ Pacific Ocean. = the`);
+
+topic("make-do", "Make, do, have or take",
+  "<b>Make</b> is often about producing something: make a list, make a noise. <b>Do</b> is often about work and tasks: do research, do the dishes. <b>Have</b> and <b>take</b> go with many fixed phrases, such as have a rest and take notes. Learn each phrase as one piece.", ["make", "do", "have", "take"], `
+Can you ___ me a favour? = do
+Please ___ your homework before dinner. = do
+I need to ___ a phone call. = make
+Try not to ___ a noise; the baby is asleep. = make
+Did you ___ any notes in the lecture? = take / make
+We should ___ a decision today. = make / take
+They ___ business with firms in Asia. = do
+Everyone can ___ a mistake. = make
+Let's ___ a photo of the view. = take
+I'll ___ the washing-up tonight. = do
+She wants to ___ friends at her new school. = make
+You must ___ your best in the interview. = do
+He offered to ___ breakfast for everyone. = make
+Did you ___ fun at the beach? = have
+It will ___ an hour to get there. = take
+Regular exercise can ___ a big difference. = make
+We need to ___ some research first. = do
+Please ___ care on the icy path. = take
+They hope to ___ a profit this year. = make
+Who will ___ the shopping this week? = do
+I'd like to ___ a complaint. = make
+Can we ___ a chat after class? = have
+Don't ___ promises you can't keep. = make
+A little sugar won't ___ any harm. = do
+The class will ___ part in a science fair. = take
+Let's ___ a plan for the weekend. = make
+She has to ___ a speech at the wedding. = make
+You should ___ advantage of the free course. = take
+I'll ___ the ironing while you cook. = do
+We always ___ dinner at seven. = have / make
+Could you ___ an effort to be on time? = make
+Which subjects did you ___ at school? = do / take
+Do you ___ time to help me now? = have`);
+
+topic("irregular-verbs", "Irregular verbs",
+  "Type the past form and the past participle with a space between them. For <b>speak</b>, type <b>spoke spoken</b>.", null, [
+  "arise arose arisen", "be was been", "bear bore borne", "beat beat beaten", "become became become", "begin began begun", "bend bent bent", "bet bet bet", "bind bound bound", "bite bit bitten",
+  "bleed bled bled", "blow blew blown", "break broke broken", "breed bred bred", "bring brought brought", "broadcast broadcast broadcast", "build built built", "burst burst burst", "buy bought bought", "catch caught caught",
+  "choose chose chosen", "cling clung clung", "come came come", "cost cost cost", "creep crept crept", "cut cut cut", "deal dealt dealt", "dig dug dug", "do did done", "draw drew drawn",
+  "drink drank drunk", "drive drove driven", "eat ate eaten", "fall fell fallen", "feed fed fed", "feel felt felt", "fight fought fought", "find found found", "flee fled fled", "fly flew flown",
+  "forbid forbade forbidden", "forget forgot forgotten", "forgive forgave forgiven", "freeze froze frozen", "give gave given", "go went gone", "grind ground ground", "grow grew grown", "hang hung hung", "have had had",
+  "hear heard heard", "hide hid hidden", "hit hit hit", "hold held held", "hurt hurt hurt", "keep kept kept", "know knew known", "lay laid laid", "lead led led", "leave left left",
+  "lend lent lent", "let let let", "lie (on a bed) lay lain", "lose lost lost", "make made made", "mean meant meant", "meet met met", "pay paid paid", "put put put", "quit quit quit",
+  "read read read", "ride rode ridden", "ring rang rung", "rise rose risen", "run ran run", "say said said", "see saw seen", "seek sought sought", "sell sold sold", "send sent sent",
+  "set set set", "shake shook shaken", "shine (give light) shone shone", "shoot shot shot", "shrink shrank shrunk", "shut shut shut", "sing sang sung", "sink sank sunk", "sit sat sat", "sleep slept slept",
+  "slide slid slid", "speak spoke spoken", "spend spent spent", "spin spun spun", "split split split", "spread spread spread", "stand stood stood", "steal stole stolen", "stick stuck stuck", "sting stung stung",
+  "strike struck struck", "swear swore sworn", "sweep swept swept", "swim swam swum", "swing swung swung", "take took taken", "teach taught taught", "tear tore torn", "tell told told", "think thought thought",
+  "throw threw thrown", "understand understood understood", "wake woke woken", "wear wore worn", "weave wove woven", "weep wept wept", "win won won", "withdraw withdrew withdrawn", "wring wrung wrung", "write wrote written",
+].map(row => {
+  const words = row.split(" "), past = words.slice(-2).join(" "), verb = words.slice(0, -2).join(" ");
+  const also = { be: "was/were been", burst: "", get: "" }[verb];
+  return `${verb}: ___ = ${past}${also ? " / " + also : ""}`;
+}).join("\n"));
+
+topic("prefixes", "Prefixes that mean not or wrongly",
+  "There is no perfect rule, but sound helps. <b>im-</b> comes before m and p (impolite), <b>il-</b> before l (illegal), <b>ir-</b> before r (irregular). <b>un-</b> is the most common with adjectives. <b>dis-</b> often reverses a verb, and <b>mis-</b> means wrongly.", ["un", "in", "im", "il", "ir", "dis", "mis"], `
+It is ___possible to park here on Saturdays. = im
+Your answer is ___correct. = in
+Selling fireworks without a permit is ___legal. = il
+He was ___happy with the hotel. = un
+Being late every day is ___responsible. = ir
+I ___agree with the last speaker. = dis
+She ___understood the question and wrote about dogs. = mis
+Don't be so ___patient; the bus is coming. = im
+The signature was completely ___legible. = il
+The rabbit ___appeared behind the hedge. = dis
+It seems ___fair to charge students twice. = un
+The clock is ___accurate by two minutes. = in
+Her heartbeat was slightly ___regular. = ir
+You ___spelled my surname on the form. = mis
+The two stories are ___connected; only the titles match. = un
+He is ___capable of telling a lie. = in
+The report was ___complete, so we sent it back. = in
+Some teenagers feel ___secure in new groups. = in
+It's ___polite to interrupt. = im
+My grandmother ___likes loud restaurants. = dis
+The new keyboard feels ___familiar. = un
+That old law is ___relevant today. = ir
+The company was accused of ___leading its customers. = mis
+His argument was ___logical from start to finish. = il
+The dentist said the pain was ___usual. = un
+She is ___dependent and lives alone at eighteen. = in
+Please ___connect the printer before you clean it. = dis
+The statue is made of an ___perfect block of marble. = im
+We were ___able to reach him by phone. = un
+The hikers ___judged the distance and arrived after dark. = mis
+It is ___likely to rain before evening. = un
+It is ___honest to copy someone else's work. = dis
+The two drugs are ___similar in price but not in effect. = dis
+The boxes were ___packed in an hour. = un`);
+
+topic("phrasal-daily", "Phrasal verbs: daily life",
+  "A phrasal verb is a verb with a small word such as up, off or out. Together they often mean something new: <b>give up</b> means stop trying. Read the whole sentence before you choose.", null, `
+I usually wake ___ before my alarm. = up
+Take ___ your wet shoes at the door. = off
+She put ___ a warm coat and went out. = on
+Please turn ___ the lights when you leave. = off
+We ran ___ of milk this morning. = out
+Can you look ___ my cat while I'm away? = after
+He grew ___ on a small island. = up
+Sit ___ and make yourself comfortable. = down / back
+I'm looking ___ my glasses. Have you seen them? = for
+The milk smells bad; throw it ___. = away / out
+Hurry ___ or we'll miss the start. = up
+She tried ___ three jackets and bought none. = on
+We need to clean ___ the kitchen after the party. = up
+The alarm went ___ at six. = off
+He lay ___ on the sofa and fell asleep. = down / back
+This is our stop, so let's get ___ the bus. = off
+I get ___ well with my flatmates. = on / along
+Let's eat ___ tonight; I'm too tired to cook. = out
+She gave ___ sugar for a month. = up
+The children dressed ___ as pirates. = up
+Turn the radio ___; I can't hear it. = up
+The neighbours asked us to turn our speakers ___ because they couldn't sleep. = down / off
+Wait here. I'll be ___ in a minute. = back
+They stayed ___ until two to watch the match. = up
+He picked ___ the coins from the floor. = up
+The baby finally calmed ___. = down
+Watch ___! There's ice on the step. = out
+She hung ___ her coat behind the door. = up
+We're getting ___ early tomorrow for the ferry. = up
+Can you wash ___ if I cook? = up
+I dropped ___ my sister at the station. = off
+He goes ___ for a run every evening. = out`);
+
+topic("phrasal-work", "Phrasal verbs: work and study",
+  "These are common at school and in offices. Many can be split: <b>hand in your essay</b> or <b>hand your essay in</b>. With a pronoun you must split them: <b>hand it in</b>.", null, `
+Please fill ___ this form in black ink. = in / out
+Hand ___ your essays by Friday. = in
+She looked ___ the word in a dictionary. = up
+The meeting was put ___ until next week. = off / back
+They called ___ the match because of snow. = off
+I worked ___ the answer in my head. = out
+Write ___ the address before you forget it. = down
+He carried ___ working after the bell. = on
+The firm set ___ a new office in Lima. = up
+We must find ___ who sent this letter. = out
+She takes ___ her mother; both are fast readers. = after
+Could you point ___ the mistake? = out
+The company laid ___ forty people. = off
+I have to catch ___ on the reading I missed. = up
+He dropped ___ of college after a year. = out
+They turned ___ my offer, so I kept the car. = down
+Go ___ your notes again before the exam. = over / through
+We ended ___ agreeing with each other. = up
+The scientists carried ___ a survey of 900 homes. = out
+Hold ___, please. I'll connect you. = on
+She came ___ with a clever idea. = up
+Check the list so that we don't leave anyone ___. = out
+He was asked to stand ___ for the absent manager. = in
+Cut ___ on coffee if you can't sleep. = down
+The printer has broken ___ again. = down
+Let's sum ___ the main points. = up
+I'm counting ___ you to finish this. = on
+Mr Cole will take ___ as director in May. = over
+Log ___ with your school password. = in / on
+She handed ___ the worksheets to the class. = out
+We'll have to speed ___ to meet the deadline. = up
+Read the contract, then cross ___ anything you don't accept. = out / off`);
+
+topic("phrasal-travel", "Phrasal verbs: travel and people",
+  "Some phrasal verbs have more than one meaning. A plane <b>takes off</b>, but you also <b>take off</b> your hat. The sentence tells you which one it is.", null, `
+Our plane took ___ an hour late. = off
+We checked ___ to the hotel at three. = in
+You have to check ___ by eleven on Sunday. = out
+We set ___ at dawn to avoid the traffic. = off / out
+My parents saw me ___ at the airport. = off
+The car broke ___ in the desert. = down
+Slow ___! There's a school ahead. = down
+We're looking ___ to seeing you. = forward
+They fell ___ over money and stopped talking. = out
+He asked her ___ to dinner. = out
+Come ___, Sam, the taxi is outside! = on
+She got ___ her cold in a few days. = over
+I ran ___ an old friend at the market. = into
+They split ___ after ten years together. = up
+We stopped ___ in Dubai on the way to Sydney. = over
+A stranger let us ___ when we were locked out. = in
+Get ___ the taxi and close the door. = in / into
+I can't put ___ with this noise. = up
+He showed ___ two hours after the party began. = up
+They made ___ the next day and hugged. = up
+Look ___! A bike is coming. = out
+She came ___ a gold ring in the sand. = across
+We'll drop ___ on our way home to say hello. = in / by
+Please move ___ so I can sit down. = over / up
+The town grew ___ around the harbour. = up
+The thieves got ___ with two paintings. = away
+He let his friends ___ by not turning up. = down
+Our guide told us to keep ___ from the edge. = away / back`);
+
+topic("time-prepositions", "In, on, at and other time words",
+  "Use <b>at</b> for clock times and points (at six, at lunchtime), <b>on</b> for days and dates (on Monday, on 4 May) and <b>in</b> for longer periods (in June, in 2020, in the morning). Say <b>at night</b>. Use no preposition before next, last, this and every.", ["in", "on", "at", "no word needed"], `
+The shop opens ___ nine o'clock. = at
+Her birthday is ___ 12 August. = on
+We moved here ___ 2019. = in
+It's quiet ___ night. = at
+I play tennis ___ Tuesdays. = on
+The leaves fall ___ autumn. = in
+See you ___ next week. = no word needed
+The concert is ___ Saturday evening. = on
+She drinks tea ___ the afternoon. = in
+They married ___ a sunny day in May. = on
+Dinner will be ready ___ ten minutes. = in
+What are you doing ___ this weekend? = no word needed
+The bells ring ___ midnight. = at
+He was born ___ the 1980s. = in
+We have a day off ___ New Year's Day. = on
+I called you ___ last night. = no word needed
+Banks are often closed ___ lunchtime. = at
+The museum is free ___ the first Sunday of the month. = on
+He learned to read ___ three months. = in
+She's busy ___ the moment. = at
+The bus leaves ___ sunrise. = at
+We go camping ___ every summer. = no word needed
+The course starts ___ September. = in
+I was still awake ___ 3 a.m. = at
+Few people could read ___ the twelfth century. = in
+They always argue ___ breakfast. = at`);
+
+topic("time-length", "For, since, during, by and until",
+  "<b>For</b> gives a length: for two years. <b>Since</b> gives a starting point: since May. <b>During</b> goes with a noun: during the film. <b>By</b> means not later than, and <b>until</b> means all the time up to a point.", ["for", "since", "during", "by", "until"], `
+I have lived here ___ six years. = for
+She has been ill ___ Sunday. = since
+Nobody spoke ___ the film. = during
+Finish the report ___ Friday at the latest. = by
+We waited ___ midnight, then went home. = until
+He hasn't eaten ___ breakfast. = since
+They talked ___ almost three hours. = for
+My phone rang twice ___ the exam. = during
+The shop stays open ___ eight, then it closes. = until
+You need to be at the gate ___ 7.15 or you'll miss the flight. = by
+It hasn't rained ___ March. = since
+Boil the eggs ___ four minutes. = for
+Many shops closed ___ the war. = during
+Don't open the oven ___ the timer rings. = until
+We've known each other ___ we were at school. = since
+___ the time we arrived, the food had gone. = By
+He slept ___ most of the journey. = for / during
+Please stay in your seat ___ the bus stops. = until`);
+
+topic("place-prepositions", "Prepositions of place",
+  "<b>In</b> means inside an area or space, <b>on</b> means touching a surface, and <b>at</b> marks a point or an event: in the box, on the wall, at the door, at a party.", ["in", "on", "at"], `
+There's a spider ___ the ceiling. = on
+Your passport is ___ the top drawer. = in
+Someone is standing ___ the door. = at
+We met ___ a wedding in Leeds. = at
+She lives ___ the third floor. = on
+The cows are ___ the field. = in
+Turn right ___ the traffic lights. = at
+There's a good photo ___ page 40. = on
+He has a tattoo ___ his arm. = on
+I left my umbrella ___ the bus. = on
+They are waiting ___ the taxi with the bags. = in
+The answers are ___ the back of the book. = at / in
+What do you have ___ your pocket? = in
+Is there any soup ___ the fridge? = in
+The children are ___ school until three. = at
+Write your name ___ the top of the page. = at
+There's a small island ___ the middle of the lake. = in
+She hung the calendar ___ the wall. = on
+We sat ___ the grass and ate lunch. = on
+He spends too long ___ the computer. = at / on
+The nearest hospital is ___ Bristol. = in
+Put a clean cloth ___ the table. = on
+I'll meet you ___ the bus stop. = at
+There were two horses ___ the road, so we stopped. = on / in
+You can see a face ___ this painting. = in
+She works ___ a farm. = on`);
+
+topic("position-movement", "Position and movement",
+  "Some words show where something is (between, behind, opposite) and some show movement (through, across, towards). <b>Across</b> means from one side of a surface to the other. <b>Through</b> means in one side of a space and out of the other.", null, `
+The train went ___ a long tunnel. = through | through, across, over, between
+We swam ___ the river to the other bank. = across | across, along, into, between
+The café is ___ the bank and the florist. = between | between, among, through, behind
+The dog jumped ___ the fence. = over | over, through, along, under
+He walked ___ the road for a mile until he found a garage. = along | along, across, through, above
+The sun went ___ a cloud. = behind | behind, among, along, across
+She took the letter ___ the envelope. = out of | out of, off, from under, along
+The cat is asleep ___ the bed, among the shoes. = under | under, over, along, between
+The plane flew ___ the clouds. = above | above, on, along, beside
+Their house is ___ ours, on the other side of the street. = opposite | opposite, among, along, over
+He fell ___ his bike and hurt his knee. = off | off, out, away, under
+We drove ___ the coast with the sea on our left. = along | along, through, over, between
+The ball rolled ___ the hill and into the pond. = down | down, up, above, across
+Can you see her ___ all those people? = among | among, between, along, across
+The bird flew ___ the open window and landed on my desk. = through | through, across, along, over
+He walked straight ___ me without saying hello. = past | past, along, over, among
+The path goes ___ the lake, so you finish where you started. = around | around, through, into, above
+The thief ran ___ the police, not away from them. = towards | towards, along, past, off
+She put her hand ___ her pocket and found a key. = into | into, onto, along, across
+Leave your boots ___ the front door, on the mat. = beside | beside, above, through, among`);
+
+topic("adjective-prepositions", "Adjective + preposition",
+  "Learn the adjective and its preposition together: good <b>at</b>, afraid <b>of</b>, interested <b>in</b>, famous <b>for</b>. If a verb follows, use the -ing form: She is good at drawing.", ["of", "at", "in", "for", "with", "to", "about", "from"], `
+My uncle is afraid ___ snakes. = of
+She's very good ___ chess. = at
+Are you interested ___ history? = in
+The town is famous ___ its cheese. = for
+He's proud ___ his daughter's work. = of
+I'm tired ___ eating sandwiches. = of
+This one is different ___ the one I ordered. = from / to
+We were pleased ___ the result. = with / about
+Smoking is bad ___ your lungs. = for
+The bucket was full ___ rainwater. = of
+Our teacher is always kind ___ new students. = to
+She's worried ___ the interview. = about
+He was married ___ a pilot. = to
+Who is responsible ___ this mess? = for
+I'm bored ___ this game. Let's stop. = with / of
+They are excited ___ the trip. = about
+You are capable ___ much better work. = of
+The hotel is close ___ the beach. = to
+I'm not used ___ getting up at five. = to
+She's allergic ___ nuts. = to
+He was angry ___ me for being late. = with / at
+The city is rich ___ history. = in
+We are short ___ time today. = of
+His story is similar ___ mine. = to
+Everyone was surprised ___ the news. = at / about
+Is the river safe ___ swimming? = for
+She is jealous ___ her cousin's success. = of
+I wasn't aware ___ the new rule. = of
+Milk is rich ___ calcium. = in
+The museum is popular ___ families. = with
+He's hopeless ___ remembering names. = at
+Are you ready ___ the test? = for
+She was absent ___ two lessons. = from
+I'm sorry ___ the noise last night. = about / for`);
+
+topic("verb-prepositions", "Verb + preposition",
+  "Many verbs need a fixed preposition before an object: listen <b>to</b> music, wait <b>for</b> a bus, depend <b>on</b> the weather. Some verbs, such as discuss, enter and reach, need none.", ["to", "for", "on", "of", "at", "in", "about", "from", "with"], `
+Listen ___ this song. = to
+We're waiting ___ the doctor. = for
+It depends ___ the weather. = on
+Who does this bag belong ___? = to
+I don't believe ___ ghosts. = in
+She apologised ___ being rude. = for
+He's looking ___ the map to find the way. = at
+Concentrate ___ your driving. = on
+Did you pay ___ the tickets? = for
+I agree ___ you completely. = with
+They complained ___ the cold food. = about
+This cake consists ___ only three ingredients. = of
+She succeeded ___ passing the test. = in
+Don't laugh ___ his accent. = at
+He applied ___ a job at the zoo. = for
+My sister insisted ___ paying. = on
+What are you thinking ___? = about / of
+A stranger smiled ___ me on the train. = at
+Please reply ___ my message today. = to
+I dreamed ___ flying last night. = about / of
+We asked ___ the bill. = for
+He suffers ___ headaches. = from
+She spends too much ___ shoes. = on
+Would you like to take part ___ the race? = in
+They blamed the driver ___ the accident. = for
+The noise prevented me ___ sleeping. = from
+Can I borrow a pen ___ you? = from
+He reminded me ___ my grandfather. = of
+I explained the problem ___ the manager. = to
+She accused him ___ stealing her idea. = of
+Congratulations ___ winning the prize! = on
+I prefer tea ___ coffee. = to
+They provided us ___ maps. = with
+Someone has been shouting ___ the referee all match. = at
+He specialises ___ heart surgery. = in
+We rely ___ the bus to get to school. = on
+Compare your answer ___ mine. = with / to
+She recovered ___ the operation quickly. = from`);
+
+topic("noun-prepositions", "Noun + preposition",
+  "Nouns have partners too: a reason <b>for</b>, an answer <b>to</b>, a rise <b>in</b>, the cause <b>of</b>. A noun often keeps the preposition of its verb: rely on, reliance on.", ["of", "for", "to", "in", "on", "between", "with"], `
+What is the reason ___ the delay? = for
+Do you know the answer ___ question six? = to
+There has been a rise ___ food prices. = in
+The cause ___ the fire is unknown. = of
+What's the difference ___ jam and jelly? = between
+There is a big demand ___ electric bikes. = for
+Rain had a bad effect ___ the harvest. = on
+We found a solution ___ the problem. = to
+I have no experience ___ this kind of work. = of / in / with
+She has a good relationship ___ her boss. = with
+Is there any need ___ all this noise? = for
+We saw a fall ___ the number of visitors. = in
+Have you got the key ___ this cupboard? = to
+He wrote an article ___ sleep. = on
+The advantage ___ living here is the view. = of
+There's a train connection ___ Paris and Lille. = between
+Her reaction ___ the news surprised us. = to
+Thank you for your interest ___ our course. = in
+I'd like some advice ___ choosing a phone. = on
+They have a lack ___ clean water. = of
+The invitation ___ the party came late. = to
+He has respect ___ his teachers. = for
+We made contact ___ the ship. = with
+Take a photo ___ the whole group. = of
+Damage ___ the roof was serious. = to
+Is there a cure ___ the illness? = for`);
+
+topic("fixed-phrases", "Fixed phrases with prepositions",
+  "These small phrases never change, so learn each one whole: <b>on purpose</b>, <b>by mistake</b>, <b>in a hurry</b>, <b>at least</b>.", ["in", "on", "at", "by", "for", "out of"], `
+I took your coat ___ mistake. = by
+He broke it ___ purpose. = on
+Sorry, I'm ___ a hurry. = in
+You need ___ least two photos for the form. = at
+The lift is ___ order, so use the stairs. = out of
+She learned the poem ___ heart. = by
+The house on the corner is ___ sale. = for
+Our neighbours are ___ holiday. = on
+Is Dr Shah ___ duty tonight? = on
+We met ___ chance at the airport. = by
+The building is ___ fire! = on
+___ first I didn't like the town, but now I do. = At
+Can I pay ___ card? = by
+They are ___ love. = in
+Shall we go ___ a walk? = for
+He was ___ trouble with his teacher. = in
+We went to the island ___ boat. = by
+The new timetable is ___ the website. = on
+___ my opinion, the first plan was better. = In
+The shop had no bread left; it was ___ stock. = out of
+She stood ___ silence and looked at the sea. = in
+___ example, you could walk to work. = For
+The train left exactly ___ time, to the second. = on
+He runs a business ___ his own. = on
+My keys are here ___ last! I've looked everywhere. = at
+The two countries are ___ war. = at`);
+
+topic("past-or-perfect", "Past simple or present perfect",
+  "Use the <b>past simple</b> for a finished time: yesterday, in 2015, last week, two days ago. Use the <b>present perfect</b> (have or has + past participle) when the time is not finished or not said, often with just, already, yet, ever, never, for and since.", null, `
+I ___ my keys yesterday. = lost | lost, have lost
+She ___ in Rome since 2018. = has lived | lived, has lived
+We ___ that film last night. = saw | saw, have seen
+___ you ever ridden a camel? = Have | Did, Have
+They ___ to Cairo in 2012. = went | went, have been
+He ___ his homework yet. = hasn't finished | didn't finish, hasn't finished
+I ___ just made some coffee. = have | did, have
+Shakespeare ___ many plays. = wrote | wrote, has written
+My parents ___ married for thirty years, and still are. = have been | were, have been
+When ___ you buy that jacket? = did | did, have
+We ___ three tests so far this term. = have had | had, have had
+The bus ___ ten minutes ago. = left | left, has left
+I ___ sushi. What's it like? = have never tried | never tried, have never tried
+She ___ her first job when she was sixteen. = got | got, has got
+Look! Someone ___ the window. = has broken | broke, has broken
+Nobody ___ me on my last birthday. = called | called, has called
+How long ___ you known Peter? = have | did, have
+It ___ a lot last winter. = snowed | snowed, has snowed
+This is the best soup I ___. = have ever eaten | ever ate, have ever eaten
+He ___ back from Oslo on Monday. = came | came, has come
+The film ___ already started. Be quiet! = has | has, did
+Before phones, people ___ more letters. = wrote | wrote, have written`);
+
+topic("conditionals", "If sentences",
+  "Real future: <b>If it rains, we will stay in.</b> Imagined now: <b>If I had time, I would help.</b> Imagined past: <b>If we had left earlier, we would have caught the train.</b> Always true: <b>If you heat ice, it melts.</b> Don't put will or would straight after if.", null, `
+If it ___ tomorrow, we'll cancel the picnic. = rains | rains, will rain, rained
+If I ___ rich, I would travel all year. = were / was | were, was, am, will be
+You ___ ill if you eat all that chocolate. = will feel | will feel, would have felt, felt
+If you mix blue and yellow, you ___ green. = get | get, got, would have got
+If she had studied, she ___ the exam. = would have passed | would have passed, will pass, passes
+What would you do if you ___ a wallet? = found | found, find, had been finding
+If we ___ earlier, we would have caught the train. = had left | had left, left, leave
+I ___ you if I hear any news. = will call | will call, called, would have called
+If he ___ his phone more often, he'd see my messages. = checked | checked, checks, had checked
+Unless you ___, you'll miss the bus. = hurry | hurry, will hurry, don't hurry
+If I were you, I ___ to the doctor. = would go | would go, will go, went
+Plants die if they ___ water. = don't get | don't get, won't get, hadn't got
+If they had asked, I ___ them. = would have helped | would have helped, will help, help
+We'll start as soon as everyone ___. = arrives | arrives, will arrive, arrived
+If I ___ how to drive, I would take you there. = knew | knew, know, had known
+If you ___ so loudly, you wouldn't have woken the baby. = hadn't shouted | hadn't shouted, don't shout, won't shout
+She'll be upset if you ___ her birthday. = forget | forget, will forget, forgot
+If the shop is closed, we ___ online. = will order | will order, ordered, would have ordered
+I would call him if I ___ his number. = had | had, have, will have
+If water reaches 100°C at sea level, it ___. = boils | boils, boiled, would boil
+Take a coat in case it ___ cold later. = gets | gets, will get, got`);
+
+topic("ing-or-to", "Verb + -ing or to",
+  "After <b>enjoy, finish, avoid, mind, suggest, keep</b> and <b>practise</b>, use -ing. After <b>want, hope, decide, agree, refuse, promise</b> and <b>learn</b>, use to + verb. After any preposition, use -ing. After <b>make</b>, <b>let</b> and modal verbs, use the plain verb.", null, `
+I enjoy ___ in the rain. = walking | walking, to walk, walk
+She decided ___ her job. = to change | to change, changing, change
+Would you mind ___ the window? = opening | opening, to open, open
+We hope ___ you again soon. = to see | to see, seeing, see
+He avoided ___ my question. = answering | answering, to answer, answer
+They agreed ___ us with the move. = to help | to help, helping, help
+Have you finished ___ that book? = reading | reading, to read, read
+My boss let me ___ early. = leave | leave, to leave, leaving
+I can't afford ___ a new car. = to buy | to buy, buying, buy
+She suggested ___ a taxi. = taking | taking, to take, take
+He refused ___ the form. = to sign | to sign, signing, sign
+Keep ___! You're almost there. = running | running, to run, run
+The film made everyone ___. = cry | cry, to cry, crying
+I'm thinking of ___ French. = learning | learning, to learn, learn
+They promised ___ quiet. = to be | to be, being, be
+You should ___ more water. = drink | drink, to drink, drinking
+Practise ___ your answers aloud. = saying | saying, to say, say
+I'm looking forward to ___ you. = meeting | meeting, meet, met
+He learned ___ at the age of four. = to swim | to swim, swimming, swim
+It's no use ___ about it now. = worrying | worrying, to worry, worry
+She left without ___ goodbye. = saying | saying, to say, say
+We managed ___ the last seats. = to get | to get, getting, get
+I'd rather ___ at home tonight. = stay | stay, to stay, staying
+He admitted ___ the vase. = breaking | breaking, to break, break
+It's too cold ___ outside. = to eat | to eat, eating, eat
+Imagine ___ on the moon! = living | living, to live, live
+The teacher asked us ___ a poem. = to write | to write, writing, write
+Do you feel like ___ a film? = watching | watching, to watch, watch`);
+
+topic("quantity", "Much, many, few and little",
+  "Use <b>many</b> and <b>few</b> with things you can count, and <b>much</b> and <b>little</b> with things you can't. <b>A few</b> and <b>a little</b> mean some; <b>few</b> and <b>little</b> on their own mean not enough. <b>A lot of</b> works with both.", null, `
+How ___ sugar do you take? = much | much, many, few
+There aren't ___ seats left. = many | many, much, little
+I have ___ friends in Madrid, so I'm never lonely there. = a few | a few, few, a little
+Could I have ___ milk in my tea? = a little | a little, a few, many
+Very ___ people know this path, so it's always empty. = few | few, little, much
+We have ___ time left, so we must run. = little | little, few, many
+How ___ languages do you speak? = many | many, much, little
+There is too ___ traffic in the centre. = much | much, many, few
+She has ___ homework tonight. = a lot of | a lot of, many, a few
+There are fewer ___ on the road at night. = cars | cars, traffic, noise
+Can you give me some ___? = advice | advice, advices, an advice
+I need a new ___ of furniture for this corner. = piece | piece, few, many
+There's less ___ in this bottle than I thought. = water | water, bottles, cups
+___ of the students passed; only two failed. = Most | Most, Much, Little
+There isn't ___ bread in the cupboard. = any | any, some, many
+Would you like ___ soup? = some | some, many, a few
+He made too ___ mistakes to pass. = many | many, much, little
+___ student has a locker. = Every | Every, All, Most
+Both ___ are open on Sunday. = shops | shops, shop, of shops
+We only need ___ more eggs. = a few | a few, a little, much
+Neither answer ___ correct. = is | is, are, were
+I bought two ___ of milk. = cartons | cartons, carton, milks`);
+
+topic("modals", "Can, must, should and other modals",
+  "<b>Must</b> and <b>have to</b> show that something is necessary. <b>Mustn't</b> means it is not allowed, but <b>don't have to</b> means it is not necessary. <b>Should</b> gives advice. <b>Might</b> and <b>could</b> show something is possible. <b>Can't</b> can mean you are sure something is not true.", null, `
+You ___ wear a seat belt. It's the law. = must | must, might, could
+You ___ smoke here. It's forbidden. = mustn't | mustn't, don't have to, might not
+It's free, so you ___ pay. = don't have to | don't have to, mustn't, can't
+You look tired. You ___ go to bed. = should | should, can't, might
+Take an umbrella; it ___ rain later. = might | might, must, can't
+She ___ be at home. Her car isn't there and no one answers. = can't | can't, must, should
+He ___ be hungry. He hasn't eaten all day. = must | must, can't, mustn't
+___ you swim when you were five? = Could | Could, Can, Must
+___ I borrow your pen, please? = Can / May | Can, May, Must, Should
+Passengers ___ leave bags on the seats. It isn't allowed. = mustn't | mustn't, don't have to, needn't have
+I ___ find my glasses anywhere. = can't | can't, mustn't, shouldn't
+You ___ have told me sooner! I had no time to prepare. = should | should, must, can
+Tomorrow is a holiday, so I ___ get up early. = don't have to | don't have to, mustn't, can't
+They ___ have left already; the house is empty. = must | must, can't, should
+She speaks quietly, so we ___ hear her yesterday. = couldn't | couldn't, can't, mustn't
+When I was a child, we ___ walk to school every day. = had to | had to, must, have to
+You ___ see a doctor about that cough. That's my advice. = ought to | ought to, might, can't
+We ___ be able to finish by six if everyone helps. = should | should, can, must
+He ___ have taken the wrong bus. I'm not sure. = may | may, must, can't
+Students ___ use a dictionary in Part 2, but only on paper. = may | may, ought, needn't`);
+
+topic("linking", "Linking words",
+  "<b>Although</b> joins two clauses, while <b>despite</b> is followed by a noun or -ing form. <b>However</b> usually starts a new sentence and has a comma after it. <b>Because</b> comes before a clause, and <b>because of</b> before a noun.", null, `
+___ it was raining, we went for a walk. = Although | Although, Despite, Because of
+We stayed inside ___ the storm. = because of | because of, because, although
+___ being tired, she finished the race. = Despite | Despite, Although, However
+The hotel was small. ___, it was very comfortable. = However | However, Although, Despite
+I was hungry, ___ I made a sandwich. = so | so, because, although
+He failed ___ he didn't study. = because | because, so, despite
+Bring a map ___ you get lost. = in case | in case, so, despite
+She speaks Greek ___ well as Turkish. = as | as, so, too
+We can go by train ___ by bus. = or | or, so, but
+The camera is cheap, ___ it takes good photos. = yet | yet, or, because
+___ of waiting, let's start now. = Instead | Instead, Despite, Although
+The road was closed. ___, we had to turn back. = Therefore | Therefore, Although, In case
+He saved money ___ he could visit his family. = so that | so that, because of, despite
+My brother is loud, ___ I am quiet. = whereas | whereas, despite, in case
+You can borrow it ___ you bring it back. = as long as | as long as, despite, so that
+Neither Tom ___ his sister eats meat. = nor | nor, or, and
+The food was cold. ___, the waiter was rude. = In addition | In addition, On the other hand, For example
+Many fruits, ___ oranges, contain vitamin C. = such as | such as, so as, as well
+I'll wait here ___ you park the car. = while | while, during, despite
+She not only sings ___ also dances. = but | but, and, or
+The match was cancelled ___ to fog. = due | due, because, so
+City life is exciting. ___, it can be expensive. = On the other hand | On the other hand, For example, As a result`);
+
+topic("relative-clauses", "Who, which, where and whose",
+  "Use <b>who</b> for people, <b>which</b> for things, <b>where</b> for places, <b>when</b> for times and <b>whose</b> for something that belongs to someone. <b>That</b> can replace who or which, but not after a comma.", ["who", "which", "where", "whose", "when"], `
+The woman ___ lives upstairs is a nurse. = who
+That's the café ___ we first met. = where
+I know a boy ___ father is a magician. = whose
+This is the key ___ opens the shed. = which
+Do you remember the day ___ we got lost? = when
+The town ___ I grew up has no cinema. = where
+People ___ exercise often sleep better. = who
+My bike, ___ I bought last year, has been stolen. = which
+She's the writer ___ books sell in millions. = whose
+Autumn is the season ___ many birds leave. = when
+The man ___ called you is my dentist. = who
+He failed again, ___ surprised nobody. = which
+Here is the drawer ___ we keep the knives. = where
+The dog ___ tail is white belongs to Ann. = whose
+Is there a time ___ you're free? = when
+The students ___ arrived late missed the test. = who
+The bridge, ___ was built in 1890, needs repairs. = which
+I met a couple ___ house overlooks the sea. = whose`);
+
+topic("agreement", "Making the verb agree",
+  "Find the real subject first. In <b>The box of nails is heavy</b>, the subject is box. Words such as <b>everyone</b>, <b>nobody</b>, <b>each</b> and <b>news</b> take a singular verb. <b>People</b>, <b>police</b> and <b>scissors</b> take a plural verb.", null, `
+Everyone ___ here now. = is | is, are
+The box of old letters ___ under the bed. = is | is, are
+The police ___ looking for a white van. = are | is, are
+The news ___ not good today. = is | is, are
+My scissors ___ missing. = are | is, are
+Each of the rooms ___ a window. = has | has, have
+One of my teeth ___. = hurts | hurts, hurt
+There ___ two reasons for this. = are | is, are
+Maths ___ my best subject. = is | is, are
+Nobody ___ the answer. = knows | knows, know
+People ___ often afraid of change. = are | is, are
+Ten kilometres ___ a long way to walk. = is | is, are
+Both my sisters ___ in Canada. = live | lives, live
+The number of cars ___ rising. = is | is, are
+A number of trees ___ fallen. = have | has, have
+Rice and beans ___ both cheap to buy. = are | is, are
+Where ___ your glasses? = are | is, are
+Somebody ___ left the tap on. = has | has, have
+The information on these pages ___ old. = is | is, are
+Swimming in cold lakes ___ dangerous. = is | is, are`);
+
+topic("passive", "The passive",
+  "Use the passive when what happens matters more than who does it: <b>be + past participle</b>. The form of be shows the time: is made, was made, has been made, will be made.", null, `
+This bridge ___ in 1932. = was built | was built, built, is built
+Coffee ___ in Brazil. = is grown | is grown, grows by, was growing
+The winner ___ tomorrow. = will be announced | will be announced, will announce, was announced
+My phone ___ on the train last week. = was stolen | was stolen, stole, is stolen
+The room ___ right now, so please wait. = is being cleaned | is being cleaned, is cleaning, was cleaned
+All the tickets ___ already. = have been sold | have been sold, have sold, are selling
+The song was written ___ two brothers. = by | by, from, with
+English ___ in many countries. = is spoken | is spoken, speaks, spoken
+Dinner ___ when we arrived. = was being served | was being served, was serving, serves
+The letter should ___ by hand. = be delivered | be delivered, deliver, delivered
+The roof was damaged ___ the wind. = by | by, of, for
+Nobody ___ in the accident. = was hurt | was hurt, hurt by, was hurting
+These toys ___ of recycled plastic. = are made | are made, make, are making
+The road can't ___ until spring. = be repaired | be repaired, repair, repaired
+We ___ to wait outside. = were told | were told, told, were telling
+The cake was cut ___ a bread knife. = with | with, by, from
+The painting has never ___ in public. = been shown | been shown, shown, being shown
+Your order ___ yesterday afternoon. = was sent | was sent, sent, has sent`);
+
+topic("spelling", "Words people mix up",
+  "Many pairs sound the same or nearly the same but mean different things. Check what the word does in the sentence: <b>affect</b> is usually a verb and <b>effect</b> a noun; <b>its</b> shows belonging and <b>it's</b> means it is.", null, `
+The company changed ___ logo. = its | its, it's
+___ going to be a long day. = It's | Its, It's
+They left ___ bags in the hall. = their | their, there, they're
+Noise can ___ your sleep. = affect | affect, effect
+The medicine had no ___. = effect | affect, effect
+This soup is hotter ___ I expected. = than | than, then
+Don't ___ your temper. = lose | lose, loose
+My new trousers are too ___. = loose | lose, loose
+Her mother gave her good ___ about money. = advice | advice, advise
+I ___ you to book early. = advise | advice, advise
+Everyone came ___ Omar, who was ill. = except | except, accept
+Please ___ my apology. = accept | except, accept
+I need a ___ room to study in. = quiet | quiet, quite
+We walked ___ the old market. = past | past, passed
+She ___ her driving test. = passed | past, passed
+___ coat is this? = Whose | Whose, Who's
+___ coming to the cinema? = Who's | Whose, Who's
+Can I ___ your charger? = borrow | borrow, lend
+Could you ___ me ten pounds? = lend | borrow, lend
+He said ___ he was busy. = that | that, what
+Prices ___ every winter. = rise | rise, raise
+Please ___ your hand if you know. = raise | rise, raise
+The ___ of our school is Mrs Bell. = principal | principal, principle
+I'm going to ___ down for an hour. = lie | lie, lay`);
