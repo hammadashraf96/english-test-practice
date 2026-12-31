@@ -77,7 +77,7 @@ The test-style questions are original and written for practice. They are not rea
 
 ## Credits and license
 
-**All rights reserved, use by permission.** The questions, their audio, the tips, the grammar exercises, the drawing, the design and the code are © 2026 Hammad Ashraf. You're welcome to practice on the site. To use any part of it elsewhere, ask first: see [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
+The questions, their audio, the tips, the grammar exercises, the drawing, the design and the code are © 2026 Hammad Ashraf. Free for a person or freelancer (paid work included), a company of 3 people or fewer, and a nonprofit. A company of 4 or more needs a license: $25 a month for each person who uses it, no minimum. [Write to buy one](https://hammadashraf96.github.io/#contact). Nobody may copy the questions into another product. The full terms are in [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
 
 These parts were made by other people and keep their own licenses:
 

@@ -1395,7 +1395,7 @@ function credits() {
   stopAll(); window.scrollTo(0, 0);
   app.innerHTML = `<div class="pagehead"><h1>Credits</h1></div>
     <div class="card"><h2>Copyright</h2>
-    <p class="meta">All practice questions, the question banks and their audio are original and © 2026 hammadashraf96, all rights reserved. Use them freely to practice here, but don't copy or republish them without permission. The grammar questions, drawings and code are covered too. <a href="COPYRIGHT.md" target="_blank" rel="noopener">Full copyright notice</a>.</p></div>
+    <p class="meta">All practice questions, the question banks and their audio are original and © 2026 hammadashraf96, all rights reserved. Use them freely to practice here, but don't copy or republish them without permission. The site is free for people and small teams; <a href="https://github.com/hammadashraf96/english-test-practice/blob/main/LICENSE" target="_blank" rel="noopener">companies of 4 or more pay</a>. <a href="COPYRIGHT.md" target="_blank" rel="noopener">Full copyright notice</a>.</p></div>
     <div class="card">
     <p class="meta">Every photo is CC0 or in the public domain, from Wikimedia Commons.</p>
     <table class="tbl"><tr><th>Photo</th><th>By</th><th>License</th></tr>
