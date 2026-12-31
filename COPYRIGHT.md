@@ -15,7 +15,7 @@ You're welcome to use the site to practice. Don't copy, republish, sell or redis
 
 ## Code, design and drawings
 
-The site's code, design and drawings are also © 2026 Hammad Ashraf, all rights reserved. See [LICENSE](LICENSE).
+The site's code, design and drawings are also © 2026 Hammad Ashraf, free for people and small teams and paid for companies of 4 or more. See [LICENSE](LICENSE).
 
 ## What this copyright does not cover
 
